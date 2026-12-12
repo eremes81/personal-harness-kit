@@ -4,6 +4,8 @@
 
 [← README repositori](../../README.id.md)
 
+**Kasus nyata lain:** ["Sudah dinyalakan" tidak sama dengan "berjalan"](case-enable.id.md): kesalahan yang terulang tiga kali dari retro pribadi · permintaan yang sama sebelum dan sesudah aturan kandidat · keputusan yang sudah dipensiunkan kembali lagi dan aturan yang diperbaiki
+
 ## Catatan yang dipublikasikan dan batas contoh ini
 
 Bagian §3.1.4 dari [AI dan Claude Code untuk Praktik Game Design edisi bahasa Indonesia](https://github.com/eremes81/game-design-ai-practice-id), karya Minsoo Lee dan Jihee Jo, mencatat pemeriksaan kolom `effect_id` pada data skill. Laporan pertama memakai data hasil ekspor dan menandai satu baris skill pasif dengan `effect_id: 0` untuk ditinjau. Perancang menjelaskan bahwa di proyek ini `0` adalah nilai sah yang berarti “tanpa efek”. Setelah aturan itu diberikan, dengan masukan yang sama, hasil pemeriksaan (C) untuk nilai kosong atau nol berubah **dari satu pelanggaran yang dilaporkan menjadi tidak ada**. Ini hasil sebelum dan sesudah untuk satu baris yang dipublikasikan dalam buku, bukan bukti penurunan kesalahan pada pemeriksaan lain atau pekerjaan berikutnya.

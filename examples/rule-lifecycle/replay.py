@@ -1,4 +1,8 @@
-"""Replay rule promotion and retirement using the kit's actual index and hook."""
+"""Replay rule promotion and retirement using the kit's actual index and hook.
+
+Part 1 (effect_id) follows README.md. Part 2 (verify after enable) follows case-enable.md:
+it shows only how injection changes when a pending rule is promoted. In the real memory
+that rule is still pending, and model output is not replayed here."""
 from __future__ import annotations
 
 import json
@@ -17,6 +21,15 @@ PROMPTS = {
     "export": "[EXPORT-QA] Check effect_id rows: passive zero, passive null, and an unknown ID.",
     "glossary": "Translate the glossary entry effect_id. Do not run data QA.",
 }
+ENABLE = "verify_after_enable"
+ENABLE_RX = "(다시 )?켜 ?줘|띄워 ?줘|재개해 ?줘"
+ENABLE_PROMPTS = {
+    "enable": "화면보호기 다시 켜줘.",
+    "explain": "화면보호기가 왜 안 켜졌는지 설명해 줘.",
+}
+ENABLE_TEXT = ("After turning something on, report one observation that shows it works "
+               "(a log line, a request from another device, a measured wait). "
+               "If you cannot observe it now, write 'not verified' and how to check on the first line.")
 
 
 def replay(work: Path) -> None:
@@ -104,8 +117,31 @@ def replay(work: Path) -> None:
     if not (archive / legacy.name).exists() or not (archive / "decision.md").exists():
         raise AssertionError("Missing retired rule or decision record")
 
+    # Part 2: a pending candidate is not injected; once promoted it reaches only enable requests.
+    def check_enable(label: str, *, enable: list[str], explain: list[str]) -> None:
+        for key, expected in (("enable", enable), ("explain", explain)):
+            res = run(hook, payload={"hook_event_name": "UserPromptSubmit", "prompt": ENABLE_PROMPTS[key]})
+            if res.returncode or res.stderr:
+                raise RuntimeError(f"{label}/{key}: hook failed: {res.stderr}")
+            context = json.loads(res.stdout)["hookSpecificOutput"]["additionalContext"] if res.stdout else ""
+            got = re.findall(r"(?m)^=== \[JIT Inject\] (\w+) \(", context)
+            if got != expected:
+                raise AssertionError(f"{label}/{key}: expected {expected}, got {got}")
+            if ENABLE in got and "not verified" not in context:
+                raise AssertionError("Enable guidance was not included in context")
+            print(f"{label:>17} / {key:<8} -> {', '.join(got) or '-'}")
+
+    check_enable("enable baseline", enable=[], explain=[])
+    atom(ENABLE, ENABLE_RX, ENABLE_TEXT, "pending")
+    build()
+    check_enable("enable pending", enable=[], explain=[])
+    atom(ENABLE, ENABLE_RX, ENABLE_TEXT)
+    build()
+    build("--check")
+    check_enable("enable promoted", enable=[ENABLE], explain=[])
+
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="harness-rule-replay-") as tmp:
         replay(Path(tmp))
-    print("PASS: 8 hook checks and stale-manifest detection")
+    print("PASS: 8 hook checks, stale-manifest detection, and 6 enable-case checks")

@@ -4,6 +4,8 @@
 
 [← Repository README](../../README.en.md)
 
+**Another real case:** ["Turned on" is not "working"](case-enable.en.md): a mistake repeated three times, taken from private retros · the same request before and after the candidate rule · a retired decision that came back and the rule fixed as a result
+
 ## What the published record shows, and what the replay adds
 
 In §3.1.4 of [*AI Workflow for Game Designers*](https://github.com/eremes81/game-design-ai-practice-en), Minsoo Lee and Jihee Jo describe a check of the `effect_id` field in skill data. The first report, based on the exported data, flagged one passive-skill row with `effect_id: 0` for review. The designer clarified that zero was a valid value meaning “no effect” in this project. With that rule and the same input, check (C), for empty or zero values, went **from one reported violation to none**. This is the published before-and-after result for one row. It does not establish a reduction in other checks or subsequent work.
