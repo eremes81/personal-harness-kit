@@ -1,0 +1,45 @@
+{
+  "//": "OpenAI Codex(CLI·앱) 용. 이 폴더(키트 루트)에서 codex 를 실행하면 읽힙니다. 처음 한 번 '이 프로젝트의 훅을 신뢰할지' 승인이 필요합니다. 지침 파일은 AGENTS.md(= CLAUDE.md 의 자동 사본).",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/inject_memory.py",
+            "commandWindows": "python .claude/hooks/inject_memory.py",
+            "timeout": 60,
+            "statusMessage": "관련 메모리 주입"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/role_line.py",
+            "commandWindows": "python .claude/hooks/role_line.py",
+            "timeout": 60,
+            "statusMessage": "세션 역할"
+          },
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/retro_check.py",
+            "commandWindows": "python .claude/hooks/retro_check.py",
+            "timeout": 60,
+            "statusMessage": "회고 밀림 점검"
+          },
+          {
+            "type": "command",
+            "command": "python3 .claude/hooks/hub_git_sync.py start",
+            "commandWindows": "python .claude/hooks/hub_git_sync.py start",
+            "timeout": 60,
+            "statusMessage": "메모리 저장소 동기화"
+          }
+        ]
+      }
+    ]
+  }
+}

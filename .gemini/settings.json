@@ -1,0 +1,47 @@
+{
+  "//": "Gemini CLI 용 프로젝트 설정. 이 폴더에서 gemini 를 실행하면 읽힙니다. 지침 파일은 GEMINI.md(= CLAUDE.md 의 자동 사본). 프롬프트 훅 이벤트 이름만 BeforeAgent 입니다.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "role_line",
+            "type": "command",
+            "command": "python .claude/hooks/role_line.py || python3 .claude/hooks/role_line.py",
+            "timeout": 60000,
+            "description": "세션 역할"
+          },
+          {
+            "name": "retro_check",
+            "type": "command",
+            "command": "python .claude/hooks/retro_check.py || python3 .claude/hooks/retro_check.py",
+            "timeout": 60000,
+            "description": "회고 밀림 점검"
+          },
+          {
+            "name": "hub_git_sync",
+            "type": "command",
+            "command": "python .claude/hooks/hub_git_sync.py start || python3 .claude/hooks/hub_git_sync.py start",
+            "timeout": 60000,
+            "description": "메모리 저장소 동기화"
+          }
+        ]
+      }
+    ],
+    "BeforeAgent": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "name": "inject_memory",
+            "type": "command",
+            "command": "python .claude/hooks/inject_memory.py || python3 .claude/hooks/inject_memory.py",
+            "timeout": 60000,
+            "description": "관련 메모리 주입"
+          }
+        ]
+      }
+    ]
+  }
+}

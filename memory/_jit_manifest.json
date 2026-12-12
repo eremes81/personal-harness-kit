@@ -1,0 +1,49 @@
+{
+  "version": "1.0",
+  "description": "JIT atom 주입 manifest 예시 — 가상 atom 3개. path 는 ~/.claude 기준 상대 경로, <프로젝트 키> 는 자기 메모리 폴더 이름으로 바꾼다.",
+  "created": "2026-01-05",
+  "atoms": [
+    {
+      "name": "collab_rules",
+      "path": "collab_rules.md",
+      "regex": ".",
+      "score": 100.0,
+      "scores": {
+        "orchestrator": 100,
+        "worker": 100
+      },
+      "description": "상시 작업 규칙 — 모든 발화에 매치(regex '.')해 항상 주입"
+    },
+    {
+      "name": "user_preferences",
+      "path": "user_preferences.md",
+      "regex": "선호|말투|존대|보고 형식|확인 질문|사용자 정보|협업",
+      "score": 90.0,
+      "scores": {
+        "orchestrator": 85,
+        "worker": 90
+      },
+      "description": "사용자 정보 · 협업 선호"
+    },
+    {
+      "name": "project_sample",
+      "path": "project_sample.md",
+      "regex": "사이드 프로젝트|프로젝트 A|일정 공유|달력|SQLite",
+      "score": 70.0,
+      "scores": {
+        "orchestrator": 50,
+        "worker": 75
+      },
+      "description": "가상 프로젝트 「사이드 프로젝트 A」 — 목표 · 결정 · 진입 파일"
+    }
+  ],
+  "config": {
+    "max_matches": 3,
+    "max_atom_body": 6000,
+    "case_insensitive": true,
+    "log_enabled": true,
+    "default_role": "worker",
+    "_role_schema": "atom 마다 scores{orchestrator,worker} 를 두면 역할별 점수로 정렬해 주입한다. scores 가 없으면 score 하나를 쓴다. 훅의 기본 역할은 default_role(worker)이고 환경변수 MEMORY_INJECT_ROLE 로 바꾼다. 역할 점수가 0 이하인 atom 은 그 역할에서 주입하지 않는다."
+  },
+  "_autoscored": "2026-01-05"
+}

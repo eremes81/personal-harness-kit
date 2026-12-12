@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""UserPromptSubmit hook — 개인 PC 메모리 JIT 주입.
+
+업무 PC 의 atom 주입 훅 패턴 차용 (2026-05-23).
+개인 PC 전용 재작성 — 절대 경로·도메인 의존 제거, manifest 외부화, score 기반 우선순위.
+
+설계 원칙:
+- 항상 exit 0 (실패해도 사용자 흐름 방해 금지)
+- 매칭 안 되면 빈 응답 (정상)
+- score 내림차순으로 최대 3개 atom 주입
+- atom 본문 6000자 초과 시 truncate
+
+PC 분리 원칙: 본 스크립트는 개인 PC 전용. 업무 PC 경로 절대 참조 금지.
+"""
+from __future__ import annotations
+
+import io
+import json
+import os
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+# Windows 콘솔 UTF-8 강제
+if sys.platform == "win32":
+    try:
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+        sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+CLAUDE_ROOT = Path(__file__).resolve().parents[1]  # ~/.claude
+PROJECT_KEY = os.environ.get("CLAUDE_MEMORY_PROJECT_KEY", "<프로젝트 키>")  # ~/.claude/projects/ 아래 메모리 폴더 이름
+
+
+def _memory_dir():
+    """메모리 폴더 찾기 — ① 환경변수 HARNESS_MEMORY_DIR ② 이 키트 안의 memory/
+    ③ 열린 폴더(CLAUDE_PROJECT_DIR · GEMINI_PROJECT_DIR · 현재 폴더)의 memory/
+    ④ 전역 설치: ~/.claude/projects/<CLAUDE_MEMORY_PROJECT_KEY>/memory"""
+    env = os.environ.get("HARNESS_MEMORY_DIR")
+    if env:
+        return Path(env).expanduser()
+    bases = [Path(__file__).resolve().parents[2]]
+    for var in ("CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR"):
+        if os.environ.get(var):
+            bases.append(Path(os.environ[var]))
+    bases.append(Path.cwd())
+    for base in bases:
+        if (base / "memory" / "_jit_manifest.json").exists():
+            return base / "memory"
+    return Path.home() / ".claude" / "projects" / PROJECT_KEY / "memory"
+
+
+def _atom_path(rel):
+    """manifest 의 atom 경로 풀기 — 메모리 폴더 기준 → 파일 이름만 → ~/.claude 기준(전역 설치 manifest)."""
+    p = Path(rel)
+    if p.is_absolute():
+        return p
+    mem = _memory_dir()
+    for cand in (mem / p, mem / p.name, Path.home() / ".claude" / p):
+        if cand.exists():
+            return cand
+    return mem / p
+
+
+MANIFEST_PATH = _memory_dir() / "_jit_manifest.json"
+LOG_PATH = CLAUDE_ROOT / "hooks" / "_injection_log.txt"
+
+
+def emit_empty() -> None:
+    sys.exit(0)
+
+
+def safe_log(hits: list, prompt: str) -> None:
+    try:
+        ts = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
+        head = prompt[:80].replace("\n", " ")
+        with LOG_PATH.open("a", encoding="utf-8") as f:
+            f.write(f"{ts} | hits: {' '.join(hits)} | prompt_head: {head}\n")
+    except Exception:
+        pass
+
+
+def main() -> None:
+    try:
+        # Windows stdin UTF-8 강제 (한글 prompt 처리)
+        if hasattr(sys.stdin, "buffer"):
+            raw_bytes = sys.stdin.buffer.read()
+            raw = raw_bytes.decode("utf-8", errors="replace")
+        else:
+            raw = sys.stdin.read()
+        if not raw.strip():
+            emit_empty()
+            return
+        payload = json.loads(raw)
+    except Exception:
+        emit_empty()
+        return
+
+    prompt = ""
+    if isinstance(payload, dict):
+        # 도구마다 키 이름이 조금씩 다르다(Claude Code · Codex · Gemini CLI · Grok Build).
+        for key in ("prompt", "user_prompt", "userPrompt", "message"):
+            val = payload.get(key)
+            if isinstance(val, str) and val.strip():
+                prompt = val
+                break
+    # 들어온 이벤트 이름을 그대로 돌려준다(Gemini CLI 는 BeforeAgent, 나머지는 UserPromptSubmit).
+    event_name = ((payload.get("hook_event_name") or payload.get("hookEventName")) if isinstance(payload, dict) else None) or "UserPromptSubmit"
+    if not prompt:
+        emit_empty()
+        return
+
+    try:
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        atoms = manifest.get("atoms", [])
+        cfg = manifest.get("config", {})
+        max_matches = cfg.get("max_matches", 3)
+        max_body = cfg.get("max_atom_body", 6000)
+        log_enabled = cfg.get("log_enabled", True)
+        default_role = cfg.get("default_role", "worker")
+    except Exception:
+        emit_empty()
+        return
+
+    # ── 역할 인식 (관리자/작업자 가중치 차등) ──
+    # 이 hook은 Claude Code 세션에서 돈다 → 기본 역할 = worker(작업자).
+    # 환경변수 MEMORY_INJECT_ROLE로 재정의 가능(orchestrator|worker).
+    # Hermes(관리자)가 같은 manifest를 읽을 땐 orchestrator로 호출하면 됨.
+    role = os.environ.get("MEMORY_INJECT_ROLE", default_role).strip().lower()
+    if role not in ("orchestrator", "worker"):
+        role = "worker"
+
+    def role_score(atom: dict) -> float:
+        # scores{orchestrator,worker} 있으면 역할값, 없으면 단일 score 폴백(하위호환).
+        scores = atom.get("scores")
+        if isinstance(scores, dict) and role in scores:
+            return scores.get(role, 0)
+        return atom.get("score", 0)
+
+    # 역할 점수 내림차순 정렬 후 매칭
+    atoms_sorted = sorted(atoms, key=role_score, reverse=True)
+
+    matches = []
+    for atom in atoms_sorted:
+        if len(matches) >= max_matches:
+            break
+        # 역할 점수 0 이하면 그 역할에 무의미한 atom → 주입 제외
+        if role_score(atom) <= 0:
+            continue
+        try:
+            if re.search(atom["regex"], prompt, re.IGNORECASE):
+                matches.append(atom)
+        except re.error:
+            continue
+
+    if not matches:
+        emit_empty()
+        return
+
+    chunks = []
+    hits = []
+    for atom in matches:
+        atom_path = _atom_path(atom["path"])
+        try:
+            body = atom_path.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        if len(body) > max_body:
+            body = body[:max_body] + "\n\n[...truncated]\n"
+        name = atom["name"]
+        score = role_score(atom)
+        chunks.append(
+            f"\n\n=== [JIT Inject] {name} (role {role}, score {score}) ===\n\n"
+            f"{body}\n\n=== /end {name} ===\n"
+        )
+        hits.append(name)
+
+    if not chunks:
+        emit_empty()
+        return
+
+    if log_enabled:
+        safe_log(hits, prompt)
+
+    output = {
+        "hookSpecificOutput": {
+            "hookEventName": event_name,
+            "additionalContext": "".join(chunks),
+        }
+    }
+    sys.stdout.write(json.dumps(output, ensure_ascii=False))
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        emit_empty()

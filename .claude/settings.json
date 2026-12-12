@@ -1,0 +1,98 @@
+{
+  "//": "이 폴더를 Claude Code 로 열면 적용됩니다. Grok Build 도 이 파일을 그대로 읽습니다.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/inject_memory.py || python3 .claude/hooks/inject_memory.py"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/role_line.py || python3 .claude/hooks/role_line.py",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/retro_check.py || python3 .claude/hooks/retro_check.py"
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/hub_git_sync.py start || python3 .claude/hooks/hub_git_sync.py start",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/compact_handoff.py resume || python3 .claude/hooks/compact_handoff.py resume",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/hub_git_sync.py end || python3 .claude/hooks/hub_git_sync.py end",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/compact_handoff.py gate || python3 .claude/hooks/compact_handoff.py gate",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/compact_handoff.py gate || python3 .claude/hooks/compact_handoff.py gate",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/compact_handoff.py snapshot || python3 .claude/hooks/compact_handoff.py snapshot",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

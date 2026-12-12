@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+# ============================================================================
+#  kit_selfcheck.py  —  키트가 네 도구(Claude Code · Codex · Gemini CLI · Grok Build)에서
+#                       도는지 한 번에 검사한다.  실행: python tools/kit_selfcheck.py
+# ----------------------------------------------------------------------------
+#  1 문법 · 2 설정 3종(+전역 예시) · 3 훅 E2E(도구별 stdin 4종) · 4 SessionStart 훅
+#  5 압축 인계 훅(다른 도구 입력에 조용히 끝나는지) · 6 지침 사본 · 7 공개 게이트(+자기 시험)
+#  훅은 임시 홈 폴더에서 돌린다 — 이 PC 의 ~/.claude 를 건드리지 않는다.
+#  의존성: 파이썬 표준 라이브러리만.
+# ============================================================================
+from __future__ import annotations
+
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+if sys.platform == "win32":
+    try:
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
+ROOT = Path(__file__).resolve().parents[1]
+HOOKS = ROOT / ".claude" / "hooks"
+SAMPLE_PROMPT = "사이드 프로젝트 일정 공유 도구 진행 상황 정리해 줘"
+EXPECT_ATOM = "project_sample"          # 위 문장에 딸려 나와야 하는 예시 메모리
+
+# 도구별 stdin 모양(공식 문서 기준). 이벤트 이름이 다른 건 Gemini 뿐.
+CONTRACTS = {
+    "Claude Code": {"hook_event_name": "UserPromptSubmit", "prompt": SAMPLE_PROMPT, "cwd": "."},
+    "OpenAI Codex": {"hook_event_name": "UserPromptSubmit", "prompt": SAMPLE_PROMPT, "turn_id": "t1"},
+    "Gemini CLI": {"hook_event_name": "BeforeAgent", "prompt": SAMPLE_PROMPT, "session_id": "s1"},
+    "Grok Build": {"hookEventName": "UserPromptSubmit", "prompt": SAMPLE_PROMPT, "workspaceRoot": "."},
+}
+CONFIGS = {
+    ".claude/settings.json": ["hooks", "UserPromptSubmit"],
+    ".codex/hooks.json": ["hooks", "UserPromptSubmit"],
+    ".gemini/settings.json": ["hooks", "BeforeAgent"],
+    "global-settings.example.json": ["hooks", "UserPromptSubmit"],
+}
+GATE = [
+    ("이메일 주소", re.compile(r"[A-Za-z0-9._%+-]+@(?!example\.com)[A-Za-z0-9.-]+\.[A-Za-z]{2,}")),
+    ("휴대전화 번호", re.compile(r"\b01[016789]-?\d{3,4}-?\d{4}\b")),
+    ("개인 홈 경로", re.compile(r"(?:[A-Za-z]:\\Users\\[^\\\s]+|/Users/[^/\s]+|/home/[^/\s]+)")),
+    ("토큰", re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}")),
+]
+results: list[tuple[str, str, str]] = []
+
+
+def mark(state, item, note=""):
+    results.append((state, item, note))
+
+
+def env_for(home: Path) -> dict:
+    env = {k: v for k, v in os.environ.items()
+           if not k.startswith(("HARNESS_", "HUB_", "CLAUDE_", "GEMINI_", "MEMORY_INJECT", "PYTHONUTF8", "PYTHONIOENCODING"))}
+    env["USERPROFILE"] = env["HOME"] = str(home)       # Path.home() 이 임시 폴더를 보게
+    return env
+
+
+def run(script: str, payload, home: Path, *args):
+    data = payload if isinstance(payload, (bytes, str)) else json.dumps(payload, ensure_ascii=False)
+    if isinstance(data, str):
+        data = data.encode("utf-8")
+    p = subprocess.run([sys.executable, str(HOOKS / f"{script}.py"), *args], input=data,
+                       capture_output=True, env=env_for(home), cwd=str(ROOT), timeout=60)
+    out = p.stdout.decode("utf-8", errors="replace").strip()
+    return p.returncode, out, p.stderr.decode("utf-8", errors="replace")
+
+
+def parse(out: str):
+    if not out:
+        return None, "출력 없음"
+    try:
+        return json.loads(out), ""
+    except Exception as e:  # noqa: BLE001
+        return None, f"JSON 아님: {e}: {out[:80]!r}"
+
+
+def check_compile():
+    bad = []
+    files = [p for p in ROOT.rglob("*.py") if ".git" not in p.parts]
+    for p in files:
+        try:
+            compile(p.read_text(encoding="utf-8"), str(p), "exec")
+        except SyntaxError as e:
+            bad.append(f"{p.relative_to(ROOT)}: {e}")
+    mark("FAIL" if bad else "OK", "1 문법", "; ".join(bad) or f"{len(files)}개 파일")
+
+
+def check_configs():
+    for name, path in CONFIGS.items():
+        f = ROOT / name
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except Exception as e:  # noqa: BLE001
+            mark("FAIL", f"2 설정 {name}", f"읽기·JSON 오류: {e}")
+            continue
+        node = data
+        for key in path:
+            node = node.get(key) if isinstance(node, dict) else None
+        if not node:
+            mark("FAIL", f"2 설정 {name}", f"{'.'.join(path)} 없음")
+            continue
+        missing = set()
+        for entries in data["hooks"].values():
+            for entry in entries:
+                for h in entry.get("hooks", []):
+                    for key in ("command", "commandWindows"):
+                        for tok in re.findall(r"hooks/(\w+)\.py", h.get(key, "")):
+                            if not (HOOKS / f"{tok}.py").exists():
+                                missing.add(tok)
+        mark("FAIL" if missing else "OK", f"2 설정 {name}", f"없는 훅: {sorted(missing)}" if missing else "JSON · 훅 파일 OK")
+
+
+def check_inject(home: Path):
+    log = HOOKS / "_injection_log.txt"
+    had_log = log.exists()
+    try:
+        _check_inject(home)
+    finally:
+        if not had_log and log.exists():   # 검사로 생긴 주입 로그는 지운다
+            log.unlink()
+
+
+def _check_inject(home: Path):
+    for agent, payload in CONTRACTS.items():
+        rc, out, err = run("inject_memory", payload, home)
+        data, why = parse(out)
+        if data is None:
+            mark("FAIL", f"3 주입 {agent}", f"{why} (rc={rc}, {err[:100]!r})")
+            continue
+        h = data.get("hookSpecificOutput", {})
+        want = payload.get("hook_event_name") or payload.get("hookEventName")
+        if h.get("hookEventName") != want:
+            mark("FAIL", f"3 주입 {agent}", f"이벤트 이름 {h.get('hookEventName')} ≠ {want}")
+        elif EXPECT_ATOM not in h.get("additionalContext", ""):
+            mark("FAIL", f"3 주입 {agent}", f"'{EXPECT_ATOM}' 가 주입되지 않음")
+        else:
+            mark("OK", f"3 주입 {agent}", f"{want} → {len(h['additionalContext'])}자")
+    # 걸려야 하는 입력: 빈 입력·깨진 JSON 은 조용히 exit 0
+    for label, payload in (("빈 입력", b""), ("깨진 JSON", b"{not json")):
+        rc, out, _ = run("inject_memory", payload, home)
+        mark("OK" if rc == 0 and not out else "FAIL", f"3 주입 {label}", f"rc={rc}, 출력 {len(out)}자")
+
+
+def check_session_start(home: Path):
+    ss = {"hook_event_name": "SessionStart", "source": "startup"}
+    for script, args in (("role_line", ()), ("retro_check", ()), ("hub_git_sync", ("start",))):
+        rc, out, err = run(script, ss, home, *args)
+        data, why = parse(out)
+        if rc != 0:
+            mark("FAIL", f"4 {script}", f"rc={rc} {err[:100]!r}")
+        elif data is None and why != "출력 없음":
+            mark("FAIL", f"4 {script}", why)
+        elif data is not None and "additionalContext" not in data.get("hookSpecificOutput", {}):
+            mark("FAIL", f"4 {script}", "additionalContext 없음")
+        else:
+            note = "조용히 종료" if data is None else data["hookSpecificOutput"]["additionalContext"][:50]
+            mark("OK", f"4 {script}", note)
+
+
+def check_compact(home: Path):
+    cases = [("gate", {"hookEventName": "Stop"}), ("gate", {"hook_event_name": "PostToolUse"}),
+             ("snapshot", {"hook_event_name": "PreCompact"}), ("resume", b"")]
+    bad = []
+    for arg, payload in cases:
+        rc, out, err = run("compact_handoff", payload, home, arg)
+        if rc != 0:
+            bad.append(f"{arg}: rc={rc} {err[:80]!r}")
+    mark("FAIL" if bad else "OK", "5 compact_handoff(Claude Code 전용)",
+         "; ".join(bad) or "다른 도구·빈 입력에서 조용히 종료")
+
+
+def check_mirrors():
+    sys.path.insert(0, str(ROOT / "tools"))
+    import sync_agent_docs  # noqa: E402
+    stale = sync_agent_docs.sync(check_only=True)
+    mark("FAIL" if stale else "OK", "6 지침 사본 AGENTS.md · GEMINI.md",
+         f"어긋남: {stale} → python tools/sync_agent_docs.py" if stale else "CLAUDE.md 와 일치")
+
+
+def gate_scan(base: Path) -> list[str]:
+    hits = []
+    for p in base.rglob("*"):
+        if not p.is_file() or ".git" in p.parts or p.name == "kit_selfcheck.py" or p.suffix in (".gz", ".png"):
+            continue
+        try:
+            text = p.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError):
+            continue
+        for label, rx in GATE:
+            m = rx.search(text)
+            if m:
+                hits.append(f"{p.relative_to(base)}: {label} {m.group(0)[:30]}")
+    return hits
+
+
+def check_gate():
+    with tempfile.TemporaryDirectory() as t:            # 자기 시험: 걸려야 하는 입력
+        Path(t, "probe.md").write_text("연락 someone@gmail.com · C:\\Users\\someone\\x", encoding="utf-8")
+        probe = len(gate_scan(Path(t)))
+    hits = gate_scan(ROOT)
+    if probe < 2:
+        mark("FAIL", "7 공개 게이트", f"자기 시험 실패(걸린 {probe}/2) — 검사가 돌지 않음")
+    else:
+        mark("FAIL" if hits else "OK", "7 공개 게이트", "; ".join(hits[:5]) or "이메일·전화·홈 경로·토큰 0건(자기 시험 2/2 통과)")
+
+
+def main() -> int:
+    check_compile()
+    check_configs()
+    with tempfile.TemporaryDirectory() as t:
+        home = Path(t)
+        check_inject(home)
+        check_session_start(home)
+        check_compact(home)
+    check_mirrors()
+    check_gate()
+    for state, item, note in results:
+        print(f"{'✅' if state == 'OK' else '❌'} {item} — {note}")
+    fails = sum(1 for s, _, _ in results if s != "OK")
+    print(f"\n{'전부 통과' if not fails else f'실패 {fails}건'} ({len(results)}항목)")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
