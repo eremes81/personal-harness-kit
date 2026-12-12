@@ -22,7 +22,7 @@ The public edition of the harness a game designer with 24 years in the industry 
 > 📖 **The book this kit comes from** — [AI Workflow for Game Designers](https://github.com/eremes81/game-design-ai-practice-en) (full text free on GitHub · 7 language editions)
 > 🧰 **If you are new**, you can also start with [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md), the smallest skeleton.
 
-**When should a rule be retired?** [Replay a worked example](examples/rule-lifecycle/README.md) with the actual hook: an export QA rule also fires on a glossary translation, then stays out of that request after replacement.
+**When should a rule be retired?** [Replay a worked example](examples/rule-lifecycle/README.en.md) with the actual hook: an export QA rule also fires on a glossary translation, then stays out of that request after replacement.
 
 ---
 

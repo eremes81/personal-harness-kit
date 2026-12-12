@@ -1,6 +1,8 @@
-# 규칙은 언제 버리나? / When should a rule be retired?
+# 규칙은 언제 버리나?
 
-[한국어 README](../../README.md) · [English README](../../README.en.md)
+**한국어** · [English](README.en.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+
+[← 저장소 README](../../README.md)
 
 ## 실제 공개 기록과 이 예제의 경계
 
@@ -28,9 +30,3 @@ python examples/rule-lifecycle/replay.py
 **폐기 절차:** 활성 메모리 경로에서 옛 규칙을 빼고, 주입되지 않는 곳에 원본과 폐기 사유를 남깁니다. `MEMORY.md`가 옛 규칙을 여전히 가리키면 활성 색인에서도 뺍니다. 목록을 다시 만들기 전에는 `build_manifest.py --check`가 어긋남을 잡고, 다시 만든 뒤에는 같은 두 요청에서 새 규칙만 올바르게 나오는지 확인합니다. 새 규칙까지 틀렸다면 곧장 넓은 옛 규칙으로 돌아가지 말고, 충돌한 입력과 기대 결과를 회고에 남긴 뒤 후보로 되돌립니다.
 
 **검증한 범위:** 주입 동작 8건과 오래된 매니페스트 감지. 위 두 입력에서 불필요한 주입이 사라진 것은 검증했습니다. 모델이 규칙을 지키는 비율이나 실무 오류 감소율을 측정한 것은 아닙니다. 실제 채택 여부를 판단하려면 같은 자료로 만든 출력까지 대조해야 합니다.
-
-## English summary
-
-The published example in §3.1.4 of [*AI Workflow for Game Designers*](https://github.com/eremes81/game-design-ai-practice-en), by Minsoo Lee and Jihee Jo, checks skill references against exported data. After the designer explained that zero deliberately meant “no effect” on this project, the reported empty-or-zero violations on the same input went from one to none. This is a single published before/after result for that check, not a measured error reduction across later tasks. The replay above is a new synthetic fixture, not an account of a real promotion or retirement.
-
-Run `python examples/rule-lifecycle/replay.py`. It uses the actual manifest builder and injection hook with temporary files; there are no model calls or Git sync. A pending rule stays out. Once active, a broad `effect_id` trigger injects on both export QA and glossary translation. Retiring it and requiring an explicit `[EXPORT-QA]` marker keeps the check on the intended request and out of the glossary request. The old rule and reason are retained outside active memory. The replay checks for a stale manifest before rebuilding and checks which rule reaches the context afterwards. It verifies selection on these inputs, not model compliance or real-world error reduction.
