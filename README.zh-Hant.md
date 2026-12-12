@@ -1,70 +1,221 @@
-# 個人駕馭套件 (Personal Harness Kit)
+<div align="center">
+
+# 🧭 個人駕馭套件 · Personal Harness Kit
+
+**讓 AI 程式設計代理「記住我的規則，並自我改進」的工作環境**
+
+一位從業 24 年的遊戲策劃實際在用的駕馭系統（harness），去掉個人資訊與公司資料後的公開版。
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
+![dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen)
+![Claude Code](https://img.shields.io/badge/Claude_Code-ready-D97757)
+![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-ready-412991)
+![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-ready-4285F4)
+![Grok Build](https://img.shields.io/badge/Grok_Build-ready-000000)
 
 **🌐 語言：** [한국어 — 原文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [简体中文](README.zh-Hans.md) · **繁體中文**
 
-📖 本套件出自這本書 → **[遊戲策劃實務即用的 AI · Claude Code 活用法](https://github.com/eremes81/game-design-ai-practice-zh-hant)**（GitHub 全文免費）
+</div>
 
-> 一位從業 24 年的遊戲策劃實際在用的 AI 程式設計代理個人駕馭系統（harness），去掉個人資訊與公司資料後的公開版。
-> 每次對話時先注入相關規則，復盤拖延時提醒，對話被壓縮時留下交接，並把記憶自動推送到私有倉庫。
-> 同一個資料夾可直接在 **Claude Code · OpenAI Codex · Gemini CLI · Grok Build** 中執行。
+> [!TIP]
+> 📖 **本套件出自這本書** — [遊戲策劃實務即用的 AI · Claude Code 活用法](https://github.com/eremes81/game-design-ai-practice-zh-hant)（GitHub 全文免費 · 7 種語言版本）
+> 🧰 **如果剛開始**，也可以從最小的骨架 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hant.md) 起步。
 
 ---
 
-## 0. 這是什麼套件
+## ✨ 一覽
 
-| | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hant.md) | **personal-harness-kit**（本倉庫） |
+| | 功能 | 一句話說明 |
+|:-:|---|---|
+| 🧠 | **只在需要時注入需要的記憶** | 每次輸入時，找出與對話相符的規則 · 決策 · 回饋（atom），先交給 AI |
+| 🔁 | **復盤變成規則的循環** | 在日 → 週 → 月復盤中，只有反覆出現超過三次的發現，才會經過驗證晉升為正式規則 |
+| 📌 | **對話被壓縮也不中斷** | 長對話被壓縮之前先留下紀錄，壓縮後重新注入接下來要做的事 |
+| 🔒 | **記憶放在私有倉庫** | 每次會話開始 · 結束時，自動把記憶資料夾推送到私有 git 倉庫 |
+| 🧭 | **每個會話一行角色** | 即使同時開啟多個會話，也事先定好由誰寫入共享檔案，彼此不會互相覆寫 |
+| 🧪 | **會自我檢查的套件** | 用四個工具的實際輸入格式執行鉤子，並確認連故意弄壞的輸入也能抓到 |
+
+---
+
+## 🤔 為什麼做這個
+
+不管給 AI 寫多少規則，**沒被讀到的規則就等於不存在**。
+
+作者的實測：規則檔超過 5 萬字後，被注入上限（6 千字）截斷，**後面 89% 一次也沒有傳到 AI。** 所以不再多寫規則，而是改成只在需要的時刻注入需要的規則。然後再透過復盤確認那條規則從哪裡來、現在是否仍然正確。本套件就是把這兩件事——**「及時注入」與「靠復盤修正」**——綁在一起的東西。
+
+---
+
+## 🗺️ 一天是怎麼運轉的
+
+```mermaid
+flowchart LR
+    A([🌅 會話開始]) --> B[一行角色<br/>role_line]
+    A --> C[復盤拖延提醒<br/>retro_check]
+    A --> D[記憶倉庫同步<br/>hub_git_sync]
+    B & C & D --> E{{💬 每次輸入時}}
+    E --> F[注入相關 atom<br/>inject_memory]
+    F --> G[工作]
+    G -->|對話變長時| H[壓縮前紀錄 · 壓縮後交接<br/>compact_handoff]
+    H --> G
+    G -->|「結束會話」| I[session-end<br/>5 步收尾]
+    I --> J[retro<br/>日復盤 · 晉升候選]
+    J --> K([🌙 會話結束 → 推送到倉庫])
+```
+
+---
+
+## 📦 組成部分
+
+### 🪝 鉤子 — 在固定時機自動執行的裝置（`.claude/hooks/`）
+
+| 鉤子 | 何時 | 作用 | 工具 |
+|---|---|---|---|
+| `inject_memory.py` | 每次輸入時 | 找出與對話相符的 atom 並先行注入 | 四個工具皆可 |
+| `retro_check.py` | 會話開始 | 上一次復盤拖延超過 7 天時提醒 | 四個工具皆可 |
+| `role_line.py` | 會話開始 | 本會話的一行角色 | 四個工具皆可 |
+| `hub_git_sync.py` | 會話開始 · 結束 | 把記憶資料夾 commit · push 到私有倉庫 | 開始 = 四個工具 · 結束 = Claude Code |
+| `compact_handoff.py` | 壓縮前 · 後，回應 · 工具使用後 | 為壓縮預做的紀錄 · 交接 | Claude Code |
+
+<details>
+<summary><b>🧠 inject_memory.py — 只在需要時注入需要的記憶</b></summary>
+
+- `memory/_jit_manifest.json` 中的每個 atom 都有正規表示式（`regex`）與分數（`score`）。在正規表示式與提示詞相符的 atom 中依分數**最多選 3 個**（`max_matches`），把正文**最多 6 千字**（`max_atom_body`）附加到對話中。
+- 若設定了按角色的分數（`scores: {orchestrator, worker}`），會依 `MEMORY_INJECT_ROLE` 做不同的選擇。在分數為 0 以下的角色中不注入。
+- 常設規則用正規表示式 `"."` 始終注入。
+- 什麼內容在何時被注入，會留在 `.claude/hooks/_injection_log.txt`（不上傳到公開倉庫）。
+- 輸入為空或損壞時，什麼也不做，安靜地結束。不會阻擋會話。
+</details>
+
+<details>
+<summary><b>🔁 retro_check.py — 復盤拖延提醒</b></summary>
+
+- 開啟會話時，查看 `memory/retro/` 中最近一次復盤的日期。
+- 若空了超過 7 天（`STALE_DAYS`），就在上下文中放入一行「復盤拖延了」。復盤是這套駕馭系統自我改進的唯一管道，所以一中斷就立刻提醒。
+</details>
+
+<details>
+<summary><b>🧭 role_line.py — 會話角色</b></summary>
+
+- 在啟動腳本中設定 `CLAUDE_ROLE`（例如 `집허브`（中樞）· `집필`（寫作））後開啟會話，第一行就會用一句話告訴你這個會話可以寫入什麼。
+- 角色表在 `memory/rnr.md`（範例）。共享索引（MEMORY.md · 注入清單 · 復盤索引 · 全域技能）只由中樞會話寫入，以此避免同時開啟的會話互相覆寫。
+</details>
+
+<details>
+<summary><b>🔒 hub_git_sync.py — 私有記憶倉庫</b></summary>
+
+- 若記憶資料夾是 git 倉庫，每次會話開始 · 結束時執行 commit → fetch → push。
+- **不執行 pull · rebase。** 前提是只有一處寫入，所以遠端有不認識的提交時不推送，只發出警告。
+- 內建同時會話鎖（10 分鐘）、超過 5 分鐘的 `index.lock` 自動清理、單次 git 20 秒上限、阻擋驗證視窗。
+- 結果顯示在會話第一行：`[허브 …] 이번 시작: push 성공 · 미전송 0`。即使失敗也不會阻擋會話。
+</details>
+
+<details>
+<summary><b>📌 compact_handoff.py — 被壓縮也不中斷（Claude Code）</b></summary>
+
+- `gate`（回應 · 工具使用後）：上下文快滿到自動壓縮的邊緣時，要求 AI「先寫交接」。
+- `snapshot`（壓縮前一刻）：留下擷取使用者指令原文 · 修改過的檔案 · 提交的摘要，以及對話紀錄副本。不阻擋壓縮。
+- `resume`（壓縮後）：指向已寫好的交接；若沒有，就讓 AI 依摘要撰寫交接。
+- 離開座位期間發生的壓縮，也用 `snapshot` + `resume` 補上。自我測試 = `.claude/hooks/test_compact_handoff_after_compact.py`。
+</details>
+
+### 🧰 技能 — AI 依情境遵循的流程（`.claude/skills/`）
+
+| 技能 | 何時用 | 作用 |
 |---|---|---|
-| 性質 | 作為書的附錄製作的最小骨架 | 作者實際使用的駕馭系統的公開版 |
-| 鉤子 | 2 個（記憶注入 · 復盤提醒） | 5 個（+ 會話角色 · 記憶倉庫同步 · 壓縮交接） |
-| 技能 | 無 | 9 個（含復盤 · atom 晉升） |
-| 如果剛開始 | 從那裡開始 | 骨架跑起來後再按需取用 |
+| `session-end` | 「結束會話」 「收尾」 「復盤」 | 5 步收尾 — 日復盤 → atom 檢查 → 技能自動改進 → 驗證 → 交接 · 索引整理 |
+| `retro` | 「週復盤」 「atom 晉升」 | 日 · 週 · 月復盤與晉升關卡（下方 🔁 節） |
+| `session-recovery` | 「會話斷了」 | 擷取中斷會話的使用者發言 · 壓縮摘要 · 最後報告，讓新會話接手 |
+| `verify-gate` | 把 AI 結果放進報告之前 | 自我驗證 → 確定性 grep → 人工，三重驗證 |
+| `honest-prompt` | 撰寫工作指令時 | 用脈絡 · 輸出格式 · 阻止編造 · 要求驗證 4 格組裝並檢查提示詞 |
+| `decision-track` | 「之前是不是定過這個？」 | 把決策留成卡片（id · 負責人 · 依據），並回溯受影響的地方 |
+| `meeting-to-decisions` | 整理會議紀錄 | 擷取決策 · 負責人 · 依據 · 後續四欄，負責人空白則退回 |
+| `tool-curate` | 工具變得太多時 | 用版本控制紀錄為使用程度評分，挑出整理候選 |
+| `verified-handoff-backup` | 對外備份 · 交接時 | 用 SHA256 比對原始檔 ↔ 備份，揪出過時的備份 |
 
-## 1. 內容
+### 🛠️ 工具（`tools/`）· 命令（`.claude/commands/`）· 狀態列
 
-**鉤子**（`.claude/hooks/`）
-
-| 檔案 | 何時 | 作用 |
-|---|---|---|
-| `inject_memory.py` | 每次輸入 | 用 `memory/_jit_manifest.json` 中的正規表示式找出與目前對話相符的記憶（atom）並先行注入 |
-| `retro_check.py` | 會話開始 | 上一次復盤拖延時提醒 |
-| `role_line.py` | 會話開始 | 注入一行本會話的角色（中樞 · 寫作 · 單次）→ `memory/rnr.md` |
-| `hub_git_sync.py` | 會話開始 · 結束 | 把記憶資料夾 commit · push 到**私有** git 倉庫。遠端領先時不推送並發出警告 |
-| `compact_handoff.py` | 壓縮前後 · 工具使用後 | 壓縮前保存紀錄，壓縮後重新注入要接續的內容（僅 Claude Code） |
-
-**技能**（`.claude/skills/`）
-
-| 技能 | 作用 |
+| 工具 | 作用 |
 |---|---|
-| `session-end` | 會話收尾 5 步 — 復盤 · 記憶檢查 · 技能改進 · 驗證 · 交接 |
-| `retro` | 日 · 週 · 月復盤；反覆出現的發現 → 待晉升 atom → 衡量 → 正式 atom |
-| `session-recovery` | 新會話接手中斷的會話 |
-| `verify-gate` | AI 輸出進入決策、資料或報告前的三重驗證 |
-| `honest-prompt` | 檢查工作指令提示詞 |
-| `decision-track` | 把決策記成卡片（id · 負責人 · 依據） |
-| `meeting-to-decisions` | 從會議紀錄中擷取決策 |
-| `tool-curate` | 稽核不再使用的工具和腳本 |
-| `verified-handoff-backup` | 經過驗證的備份與交接 |
+| `new_atom.py` | 依前置中繼資料範本新建 atom，並在 `MEMORY.md` 索引中加一行 |
+| `build_manifest.py` | 依 atom 前置中繼資料的 `jit:` 區塊重建注入清單（`_jit_manifest.json`）· 用 `--check` 確認是否不一致 |
+| `lint_frontmatter.py` | 前置中繼資料檢查 — 必填欄位 · 允許值 · 名稱 = 檔名 · 正規表示式 · `related` 連結 · 復盤檔名 |
+| `jit_check.py` | 注入清單檢查 — 損壞路徑 · 未登錄 atom · 正規表示式 · 索引遺漏 · 正文長度 · 常設規則位置 |
+| `atom_autoscore.py` | 依在復盤中再次出現的次數 · 新近程度 · 手動權重 · 新項保護 · 老化衰減，重新為 atom 評分 |
+| `extract_session_digest.py` | 把當天的對話紀錄與復盤收件匣彙成一頁摘要（日復盤素材） |
+| `retro_inbox.py` | 把對話之外做的事 · 決策往復盤收件匣加一行 |
+| `sync_agent_docs.py` | 同步 `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` 副本（+ 技能清單） |
+| `kit_selfcheck.py` | 整個套件的自我檢查 |
 
-**規則 · 記憶範本 · 工具**
+- **6 個命令**：`memory`（檢視 · 搜尋 · 新增記憶）· `memory-optimize`（診斷損壞連結 · 重複 · 孤立檔案）· `scan-pii`（個人資訊掃描）· `clean-repo` · `explain` · `sync`（檢查私有記憶倉庫）
+- **狀態列** `.claude/statusline.py`：在最右端畫出上下文用量條（🟩 未滿 50% · 🟨 未滿 80% · 🟥 以上）與 token 數（Claude Code）。
 
-- `CLAUDE.md` — 常設工作規則。作者實際使用的規則，只刪去了事件描述。`AGENTS.md` · `GEMINI.md` 是自動副本。
-- `memory/` — 索引（`MEMORY.md`）、3 個範例 atom、1 個待晉升（pending）範例、會話角色表（`rnr.md`）、注入清單（`_jit_manifest.json`）、復盤範本。**全部是虛構範例（韓語）。**
-- `tools/kit_selfcheck.py` — 按四個工具的約定實際執行鉤子的自我檢查。
-- `tools/jit_check.py` — 檢查注入清單。
-- `tools/sync_agent_docs.py` — 同步指令檔副本。
-- `SCHEMA.md` — atom · 復盤 · 注入清單的前置中繼資料（YAML frontmatter）結構與允許值。
-- `tools/new_atom.py` — 新建 atom（含前置中繼資料與索引中的一行）。
-- `tools/build_manifest.py` — 依 atom 前置中繼資料的 `jit:` 區塊重建注入清單。
-- `tools/lint_frontmatter.py` — 前置中繼資料檢查（必填欄位 · 允許值 · 名稱 · 正規表示式 · 連結 · 復盤檔名）。
-- `tools/atom_autoscore.py` — 依 atom 在復盤中再次出現的次數與新近程度重新評分。
-- `tools/extract_session_digest.py` · `tools/retro_inbox.py` — 把當天對話紀錄與復盤收件匣彙成一頁 · 往收件匣加一行（復盤素材）。
-- `.claude/commands/` — 6 個命令：`memory` · `memory-optimize` · `scan-pii` · `clean-repo` · `explain` · `sync`（檢查私有記憶倉庫）。
-- `.claude/statusline.py` — 狀態列（上下文用量條，Claude Code）。
+### 🧠 記憶 — atom 與復盤（`memory/`）
 
-## 2. 用法（開啟整個資料夾）
+```
+memory/
+├── MEMORY.md               # 索引 — 每個會話都會讀取。只放一行指標
+├── collab_rules.md         # atom：常設工作規則（始終注入）
+├── user_preferences.md     # atom：使用者資訊 · 偏好
+├── project_sample.md       # atom：進行中的工作
+├── rnr.md                  # atom：會話角色表
+├── pending-…md             # 待晉升 atom（不注入）
+├── _jit_manifest.json      # 注入清單 — 由 build_manifest.py 產生
+└── retro/
+    ├── daily/YYYY-MM-DD.md # 日復盤（+ inbox/ 收件匣）
+    ├── weekly/YYYY-Www.md  # 週復盤
+    └── YYYY-MM.md          # 月復盤
+```
 
-1. Python 3.8 以上、git。
-2. 複製本倉庫，在該資料夾中啟動代理。
+一個 atom 只放一條規則。前置中繼資料的格式如下（完整說明 = [`SCHEMA.md`](SCHEMA.md)）。
+
+```yaml
+---
+name: project_sample                 # 與檔名相同
+description: "虛構專案 — 目標 · 決策 · 入口檔案"
+metadata: {node_type: memory, type: project}   # user | feedback | project | reference
+status: pending                      # （選填）待晉升時不注入
+jit:                                 # （選填）有此區塊就會列入注入清單
+  regex: "사이드 프로젝트|일정 공유"
+  score: 70
+created: 2026-01-05                  # （選填）用於計算分數
+---
+```
+
+> 範例 atom · 復盤**全部是虛構的**，並以韓語撰寫。刪掉後換成你自己的內容即可。
+
+---
+
+## 🔁 復盤變成規則的循環
+
+```mermaid
+flowchart LR
+    A[📝 日復盤<br/>一行「反覆出現的發現」] --> B{週：是否反覆出現<br/>超過三次？}
+    B -- 否 --> A
+    B -- 是 --> C[⏳ pending atom<br/>new_atom --pending]
+    C --> D[🧪 試運行 1~4 週<br/>在復盤中記錄是否有用]
+    D --> E{retro promote}
+    E -- 晉升 --> F[✅ 正式 atom<br/>jit 區塊 · build_manifest]
+    E -- 廢棄 --> G[🗑️ 刪除並寫一行理由]
+    E -- 暫緩 --> D
+    F --> H[🧠 從下一個會話起自動注入]
+    H --> A
+```
+
+- **一次是偶然，兩次也許還是偶然，三次就是模式**。如果把直覺直接變成規則，未經驗證的規則就會越積越多，最後誰都不再相信規則。
+- 分數由 `atom_autoscore.py` 讀取復盤後評定。經常且最近再次出現的 atom 會往上升，長期沒用到的 atom 會往下降。
+- 詳細步驟見 [`retro` 技能](.claude/skills/retro/SKILL.md) 第 4 節。
+
+---
+
+## 🚀 開始使用
+
+### 1) 開啟整個資料夾 — 四個工具通用
+
+```bash
+git clone https://github.com/eremes81/personal-harness-kit
+cd personal-harness-kit
+python tools/kit_selfcheck.py      # 所有項目都是 ✅ 就準備好了
+```
 
 | 工具 | 讀取的指令檔 | 鉤子設定 | 首次一次 |
 |---|---|---|---|
@@ -73,32 +224,105 @@
 | **Gemini CLI** | `GEMINI.md` | `.gemini/settings.json`（僅提示詞鉤子名為 `BeforeAgent`） | 在資料夾中執行 `gemini` |
 | **Grok Build** | `AGENTS.md` | 直接讀取 `.claude/settings.json` | `grok` → `/hooks-trust` |
 
-3. 確認：
-   - 執行 `python tools/kit_selfcheck.py`，看所有項是否都是 ✅。
-   - 向代理提問「사이드 프로젝트 일정 공유 도구 어디까지 했지?」。範例記憶是韓語，請用這句韓語測試。如果範例記憶先出現，就代表成功了。
+向代理提問「사이드 프로젝트 일정 공유 도구 어디까지 했지?」。範例記憶是韓語，所以用這句韓語來測試。如果範例 atom（`project_sample`）先出現，就代表成功了。
 
-- 四個工具的鉤子使用同一約定：從 stdin 接收 JSON，並把 stdout JSON 中的 `hookSpecificOutput.additionalContext` 附加到上下文。因此鉤子檔案只有一套，各工具只是設定檔與指令檔名不同。
-- Claude Code 會自己找到技能。其他工具讀取 `AGENTS.md` · `GEMINI.md` 末尾的技能清單，再依 `SKILL.md` 執行。
-- `compact_handoff.py` 依賴 Claude Code 的壓縮事件與對話紀錄格式，所以只在 Claude Code 中註冊。在其他工具中它會安靜地結束。
+> [!NOTE]
+> 四個工具都使用同一約定：「從 stdin 接收 JSON，並把 stdout JSON 中的 `hookSpecificOutput.additionalContext` 附加到上下文」。因此鉤子檔案只有一套，各工具只是設定檔與指令檔的名稱不同。Claude Code 會自己找到技能，其他工具則查看 `AGENTS.md` · `GEMINI.md` 末尾的技能清單，讀取 `SKILL.md` 並依其執行。
 
-## 3. 變成你自己的
+### 2) 變成你自己的
 
-1. 刪除 `memory/` 中的範例，把自己的規則、決策、回饋各寫成一個 atom。用 `python tools/new_atom.py <type> <name> "<一行>" --regex "<條件>"` 新建 atom，再依 `python tools/build_manifest.py` → `python tools/lint_frontmatter.py` → `python tools/jit_check.py` 的順序更新與檢查。前置中繼資料結構見 `SCHEMA.md`，復盤與晉升步驟見 `retro` 技能。
-2. 把 `CLAUDE.md` 改成自己的規則後，執行 `python tools/sync_agent_docs.py`。
-3. 若要私下保存記憶，在 `memory/` 中 `git init` 並加入**私有**遠端，`hub_git_sync.py` 會在每次會話開始與結束時推送。⚠ 不要把個人記憶提交到這個公開套件的 fork。
-4. 若要使用會話角色，在啟動腳本中設定 `CLAUDE_ROLE`（例如 `집허브` = 中樞）。角色表在 `memory/rnr.md`。
+```bash
+# ① 新建 atom → ② 更新注入清單 → ③ 檢查
+python tools/new_atom.py feedback report_table_first "보고는 변경 요약 표로 끝낸다" --regex "보고|요약 표"
+python tools/build_manifest.py
+python tools/lint_frontmatter.py && python tools/jit_check.py
 
-**全域安裝**（在任何資料夾中使用）
+# 修改規則（CLAUDE.md）後更新副本
+python tools/sync_agent_docs.py
 
-- 把鉤子複製到 `~/.claude/hooks/`，並把 `global-settings.example.json` 合併進 `~/.claude/settings.json`。
-- 記憶放在 `~/.claude/projects/<專案鍵>/memory/`，並把該資料夾名填入 `CLAUDE_MEMORY_PROJECT_KEY`。其他位置用 `HARNESS_MEMORY_DIR`。
-- 尋找記憶資料夾的順序：`HARNESS_MEMORY_DIR` → 套件內 `memory/` → 開啟的資料夾中的 `memory/` → `~/.claude/projects/<鍵>/memory/`
+# 把對話之外做的事放進復盤收件匣
+python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
+```
 
-## 4. 書
+**若要私下保存記憶**，在 `memory/` 中執行 `git init` 並加入**私有**遠端。`hub_git_sync.py` 會在每次會話開始 · 結束時推送。
 
-- 📖 **[遊戲策劃實務即用的 AI · Claude Code 活用法](https://github.com/eremes81/game-design-ai-practice-zh-hant)** — 從零打造這套駕馭系統的紀錄（1.3 記憶 · 權限 · 設定，第 21 部分 自我改進，第 24 部分 營運）。GitHub 全文免費 · 7 種語言版本。
-- 📕 **[직장인을 위한 AI 업무 설계의 기술](https://www.yes24.com/product/goods/196815993)**（Hanbit Media，2026，韓語）— 給非開發職場人的書，附錄是 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hant.md)。
+> [!WARNING]
+> 不要把個人記憶提交到這個公開套件的 fork。`memory/` 的前提是另外作為私有倉庫保存（復盤收件匣 `memory/retro/daily/inbox/` 已列入 `.gitignore`）。
 
-## 5. 授權
+### 3) 全域安裝 — 在任何資料夾中使用
 
-MIT — 見 `LICENSE`。可自由使用、修改和分享。
+1. 把 `.claude/hooks/` · `.claude/statusline.py` 複製到 `~/.claude/`，把技能 · 命令複製到 `~/.claude/skills/` · `~/.claude/commands/`。
+2. 把 `global-settings.example.json` 合併進 `~/.claude/settings.json`。
+3. 記憶放在 `~/.claude/projects/<專案鍵>/memory/`，並設定 `CLAUDE_MEMORY_PROJECT_KEY`。專案鍵是把開啟 Claude Code 的資料夾路徑中英數字 · `-` 以外的字元換成 `-` 後的名稱（例如 `D:\work\my-kit` → `D--work-my-kit`）。
+
+### ⚙️ 環境變數
+
+| 名稱 | 意義 | 預設 |
+|---|---|---|
+| `HARNESS_MEMORY_DIR` | 直接指定記憶資料夾 | — |
+| `CLAUDE_MEMORY_PROJECT_KEY` | 全域安裝時的記憶資料夾名稱 | — |
+| `CLAUDE_ROLE` | 會話角色（`memory/rnr.md`） | 단발（單次） |
+| `MEMORY_INJECT_ROLE` | 注入角色（`worker` · `orchestrator`） | `worker` |
+| `HUB_REPO` · `HUB_LABEL` | 記憶倉庫路徑 · 第一行顯示名稱 | 記憶資料夾 |
+| `CLAUDE_TRANSCRIPT_DIR` | 會話摘要要讀取的對話紀錄資料夾 | 自動搜尋 |
+| `COMPACT_HANDOFF_TEAM_REPO` 等 | 僅在使用團隊倉庫交接約定時 | — |
+
+尋找記憶資料夾的順序：`HARNESS_MEMORY_DIR` → 套件內 `memory/` → 開啟的資料夾中的 `memory/` → `~/.claude/projects/<鍵>/memory/`
+
+---
+
+## 🧪 自我檢查
+
+執行一次 `python tools/kit_selfcheck.py` 就會檢查下列全部項目。鉤子在臨時家目錄中執行，不會動到這台電腦的 `~/.claude`。
+
+- **語法 · 設定** — 所有 `.py` 的語法，各工具 4 種設定檔的 JSON · 鉤子檔案路徑
+- **四個工具的實際運作** — 以 Claude Code · Codex · Gemini CLI · Grok Build 的輸入格式執行注入鉤子（Gemini 還會確認事件名稱 `BeforeAgent` 是否原樣傳回），以及空輸入 · 損壞的 JSON 是否安靜結束
+- **會話開始鉤子 · 壓縮交接** — 角色 · 復盤提醒 · 倉庫同步的輸出，壓縮交接的自我測試
+- **記憶系統** — 前置中繼資料檢查（包括能否抓到故意弄壞的 atom）、注入清單 = atom 前置中繼資料、注入檢查、分數報告、復盤技能連結、收件匣 → 會話摘要
+- **公開關卡** — 電子郵件 · 電話號碼 · 個人家目錄路徑 · token（包括確認檢查器真的能抓到的自我測試）
+
+---
+
+## 📁 資料夾結構
+
+```
+personal-harness-kit/
+├── CLAUDE.md · AGENTS.md · GEMINI.md   # 常設規則（原版 + 自動副本）
+├── SCHEMA.md                           # 前置中繼資料（YAML frontmatter）結構
+├── .claude/
+│   ├── settings.json                   # Claude Code · Grok Build 鉤子 · 狀態列
+│   ├── hooks/                          # 5 個鉤子 + 壓縮交接自我測試
+│   ├── skills/                         # 9 個技能
+│   ├── commands/                       # 6 個命令
+│   └── statusline.py
+├── .codex/hooks.json                   # OpenAI Codex
+├── .gemini/settings.json               # Gemini CLI
+├── global-settings.example.json        # 全域安裝用範例
+├── memory/                             # atom · 復盤範例（虛構）
+└── tools/                              # 記憶 · 復盤工具與自我檢查
+```
+
+---
+
+## 🆚 與 harness-starter-kit 有何不同
+
+| | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hant.md) | **personal-harness-kit** |
+|---|---|---|
+| 性質 | 作為書的附錄製作的最小骨架 | 作者實際使用的駕馭系統的公開版 |
+| 鉤子 | 2 個（記憶注入 · 復盤提醒） | 5 個（+ 會話角色 · 記憶倉庫同步 · 壓縮交接） |
+| 技能 · 命令 | 無 | 9 個技能 · 6 個命令 |
+| 記憶工具 | 新建記憶 · 產生注入清單 | 新建 atom · 前置中繼資料檢查 · 評分 · 晉升關卡 · 會話摘要 |
+| 如果剛開始 | 從這裡開始 | 骨架跑起來後再按需取用 |
+
+---
+
+## 📚 書
+
+| | |
+|---|---|
+| 📖 **[遊戲策劃實務即用的 AI · Claude Code 活用法](https://github.com/eremes81/game-design-ai-practice-zh-hant)** | 從零打造這套駕馭系統的紀錄。1.3（記憶 · 權限 · 設定）· 第 21 部分（自我改進）· 第 24 部分（營運）。GitHub 全文免費 · 7 種語言版本 |
+| 📕 **[직장인을 위한 AI 업무 설계의 기술](https://www.yes24.com/product/goods/196815993)**（Hanbit Media，2026，韓語） | 給非開發職場人的書。附錄是 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hant.md) |
+
+## 📜 授權
+
+MIT — [`LICENSE`](LICENSE)。可自由使用、修改和分享。

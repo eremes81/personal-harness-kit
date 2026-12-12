@@ -1,104 +1,328 @@
-# Personal Harness Kit
+<div align="center">
+
+# 🧭 Personal Harness Kit
+
+**A work environment where your AI coding agent "remembers your rules and improves itself"**
+
+The public edition of the harness a game designer with 24 years in the industry actually uses, with only personal and company data removed.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Python 3.8+](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)
+![dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-brightgreen)
+![Claude Code](https://img.shields.io/badge/Claude_Code-ready-D97757)
+![OpenAI Codex](https://img.shields.io/badge/OpenAI_Codex-ready-412991)
+![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-ready-4285F4)
+![Grok Build](https://img.shields.io/badge/Grok_Build-ready-000000)
 
 **🌐 Languages:** [한국어 — Original](README.md) · **English** · [日本語](README.ja.md) · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
-📖 The book this kit comes from → **[AI Workflow for Game Designers](https://github.com/eremes81/game-design-ai-practice-en)** (full text free on GitHub)
+</div>
 
-> The personal AI-coding-agent harness a game designer with 24 years in the industry actually uses, with personal and company data removed.
-> Every time you talk to the agent it injects the matching rules first, reminds you when retrospectives fall behind, leaves a handoff when the conversation is compacted, and pushes your memory to a private repository.
-> The same folder runs in **Claude Code · OpenAI Codex · Gemini CLI · Grok Build**.
+> [!TIP]
+> 📖 **The book this kit comes from** — [AI Workflow for Game Designers](https://github.com/eremes81/game-design-ai-practice-en) (full text free on GitHub · 7 language editions)
+> 🧰 **If you are new**, you can also start with [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md), the smallest skeleton.
 
 ---
 
-## 0. Which kit is this?
+## ✨ At a glance
 
-| | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md) | **personal-harness-kit** (this repo) |
+| | Feature | In one line |
+|:-:|---|---|
+| 🧠 | **Inject only the memories you need, when you need them** | Every time you talk to the agent, it finds the rules · decisions · feedback (atoms) that fit the conversation and hands them to the AI first |
+| 🔁 | **A loop where retros become rules** | Across daily → weekly → monthly retros, only findings repeated more than three times are verified and promoted to formal rules |
+| 📌 | **Don't lose the thread when the conversation is compacted** | Just before a long conversation is compacted, it saves a record, and after compaction it re-injects what to pick up next |
+| 🔒 | **Memory lives in a private repository** | Automatically pushes the memory folder to a private git repository at every session start and end |
+| 🧭 | **One role line per session** | Even with several sessions open at once, it settles who writes the shared files so they don't overwrite each other |
+| 🧪 | **A kit that checks itself** | Runs the hooks with the four tools' actual input formats, and checks that deliberately broken input is caught too |
+
+---
+
+## 🤔 Why it was made
+
+No matter how many rules you write for an AI, **a rule that is never read is a rule that doesn't exist.**
+
+Measured by the author: once the rules file passed 50,000 characters, it was cut off at the injection limit (6,000 characters), and **the last 89% never reached the AI even once.** So instead of writing more rules, the author switched to injecting only the rules needed, at the moment they are needed. Retros then check again where each rule came from and whether it still holds. This kit bundles those two things: **"inject on time" and "fix through retros."**
+
+---
+
+## 🗺️ How a day runs
+
+```mermaid
+flowchart LR
+    A([🌅 Session start]) --> B[One role line<br/>role_line]
+    A --> C[Overdue-retro reminder<br/>retro_check]
+    A --> D[Memory repo sync<br/>hub_git_sync]
+    B & C & D --> E{{💬 Every time you talk to it}}
+    E --> F[Inject matching atoms<br/>inject_memory]
+    F --> G[Work]
+    G -->|When the conversation gets long| H[Record before compaction · handoff after<br/>compact_handoff]
+    H --> G
+    G -->|“end session”| I[session-end<br/>5-step wrap-up]
+    I --> J[retro<br/>daily retro · promotion candidates]
+    J --> K([🌙 Session end → push to repo])
+```
+
+---
+
+## 📦 Components
+
+### 🪝 Hooks — mechanisms that run automatically at set moments (`.claude/hooks/`)
+
+| Hook | When | What it does | Tools |
+|---|---|---|---|
+| `inject_memory.py` | Every prompt | Finds the atoms that fit the conversation and injects them first | All four tools |
+| `retro_check.py` | Session start | Alerts you if the last retro is more than 7 days overdue | All four tools |
+| `role_line.py` | Session start | One line stating this session's role | All four tools |
+| `hub_git_sync.py` | Session start · end | Commits · pushes the memory folder to a private repo | Start = all four tools · end = Claude Code |
+| `compact_handoff.py` | Before · after compaction, after responses · tool use | Records and hands off in preparation for compaction | Claude Code |
+
+<details>
+<summary><b>🧠 inject_memory.py — inject only the memories you need, when you need them</b></summary>
+
+- Each atom in `memory/_jit_manifest.json` has a regex (`regex`) and a score (`score`). It picks **up to 3** atoms (`max_matches`) whose regex matches the prompt, in score order, and attaches their bodies to the conversation **up to 6,000 characters** (`max_atom_body`).
+- If you give per-role scores (`scores: {orchestrator, worker}`), it picks differently depending on `MEMORY_INJECT_ROLE`. In a role where the score is 0 or below, the atom is not injected.
+- Standing rules use the regex `"."` so they are always injected.
+- What was injected and when is logged in `.claude/hooks/_injection_log.txt` (not uploaded to the public repository).
+- If the input is empty or broken, it does nothing and exits quietly. It never blocks the session.
+</details>
+
+<details>
+<summary><b>🔁 retro_check.py — overdue-retro reminder</b></summary>
+
+- When a session opens, it looks at the date of the most recent retro in `memory/retro/`.
+- If there has been none for more than 7 days (`STALE_DAYS`), it adds the one line "Retros are overdue" to the context. Retros are the only channel through which this harness improves itself, so it tells you as soon as they lapse.
+</details>
+
+<details>
+<summary><b>🧭 role_line.py — session role</b></summary>
+
+- If you open a session with `CLAUDE_ROLE` set in the launch script (e.g. `집허브` (hub) · `집필` (writing)), the first line tells you in one line what that session may write.
+- The role table is in `memory/rnr.md` (an example). With rules such as "only the hub session writes the shared indexes (MEMORY.md · injection list · retro index · global skills)," sessions open at the same time don't overwrite each other.
+</details>
+
+<details>
+<summary><b>🔒 hub_git_sync.py — private memory repository</b></summary>
+
+- If the memory folder is a git repository, it runs commit → fetch → push at every session start and end.
+- **It never pulls or rebases.** It assumes there is only one place that writes, so if the remote has commits it doesn't know about, it does not push and only raises an alert.
+- It includes a concurrent-session lock (10 minutes), self-cleanup of an `index.lock` older than 5 minutes, a 20-second limit per git call, and blocking of authentication prompts.
+- The result shows up in the session's first line as `[허브 …] 이번 시작: push 성공 · 미전송 0`. Even if it fails, it never blocks the session.
+</details>
+
+<details>
+<summary><b>📌 compact_handoff.py — don't lose the thread on compaction (Claude Code)</b></summary>
+
+- `gate` (after responses · tool use): when the context fills up to just short of automatic compaction, it asks the AI to "write the handoff first."
+- `snapshot` (just before compaction): saves a summary that pulls out the user's instructions verbatim · edited files · commits, plus a copy of the transcript. It does not block compaction.
+- `resume` (after compaction): points to the handoff already written or, if there is none, has the AI write one from the summary.
+- Compaction that happens while you are away is covered by `snapshot` + `resume` as well. Self-test = `.claude/hooks/test_compact_handoff_after_compact.py`.
+</details>
+
+### 🧰 Skills — procedures the AI follows to fit the situation (`.claude/skills/`)
+
+| Skill | When to use | What it does |
 |---|---|---|
-| What it is | The smallest skeleton, made as a book appendix | The public edition of the harness the author actually runs |
-| Hooks | 2 (memory injection · retro reminder) | 5 (+ session role · memory repo sync · compaction handoff) |
-| Skills | none | 9 (incl. retro · atom promotion) |
-| If you are new | Start there | Take what you need once the skeleton runs |
+| `session-end` | "end session", "wrap up", "retro" | Five-step wrap-up — daily retro → atom check → automatic skill improvement → verification → handoff · index cleanup |
+| `retro` | "weekly retro", "promote atom" | Daily · weekly · monthly retros and the promotion gate (🔁 section below) |
+| `session-recovery` | "my session got cut off" | Pulls the user's messages · compaction summary · last report from a disconnected session so a new session can take over |
+| `verify-gate` | Before putting AI output into a report | Triple check: self-verification → deterministic grep → human |
+| `honest-prompt` | When writing a task instruction | Builds · checks a prompt in four slots: context · output format · no fabrication · verification request |
+| `decision-track` | "Did we decide this before?" | Records decisions as cards (id · owner · rationale) and traces back what they affect |
+| `meeting-to-decisions` | Organizing meeting notes | Extracts four fields — decision · owner · rationale · follow-up — and rejects entries with no owner |
+| `tool-curate` | When you have too many tools | Scores usage from version-control history and picks cleanup candidates |
+| `verified-handoff-backup` | When backing up · handing off externally | Compares original ↔ backup with SHA256 to catch stale backups |
 
-## 1. What's inside
+### 🛠️ Tools (`tools/`) · commands (`.claude/commands/`) · status line
 
-**Hooks** (`.claude/hooks/`)
-
-| File | When | What it does |
-|---|---|---|
-| `inject_memory.py` | Every prompt | Finds the memories (atoms) matching the current prompt via regexes in `memory/_jit_manifest.json` and injects them first |
-| `retro_check.py` | Session start | Reminds you if the last retrospective is overdue |
-| `role_line.py` | Session start | Adds one line stating this session's role (hub · writing · one-off) → `memory/rnr.md` |
-| `hub_git_sync.py` | Session start · end | Commits and pushes the memory folder to a **private** git repo. If the remote is ahead, it warns instead of pushing |
-| `compact_handoff.py` | Before/after compaction, after tool use | Snapshots the record before compaction and re-injects what to pick up afterwards (Claude Code only) |
-
-**Skills** (`.claude/skills/`)
-
-| Skill | What it does |
+| Tool | What it does |
 |---|---|
-| `session-end` | Five-step session wrap-up — retro · memory check · skill improvement · verification · handoff |
-| `retro` | Daily · weekly · monthly retros; repeated findings → pending atom → measure → promoted atom |
-| `session-recovery` | A new session takes over a disconnected one |
-| `verify-gate` | Triple-check AI output before it goes into a decision, data or report |
-| `honest-prompt` | Lint a task-instruction prompt |
-| `decision-track` | Record decisions as cards (id · owner · rationale) |
-| `meeting-to-decisions` | Extract decisions from meeting notes |
-| `tool-curate` | Audit unused tools and scripts |
-| `verified-handoff-backup` | Verified backup and handoff |
+| `new_atom.py` | Creates a new atom from the frontmatter template and adds one line to the `MEMORY.md` index |
+| `build_manifest.py` | Rebuilds the injection list (`_jit_manifest.json`) from the `jit:` block in each atom's frontmatter · `--check` reports mismatches |
+| `lint_frontmatter.py` | Frontmatter lint — required fields · allowed values · name = file name · regexes · `related` links · retro file names |
+| `jit_check.py` | Injection list check — broken paths · unregistered atoms · regexes · missing index entries · body length · standing-rule slot |
+| `atom_autoscore.py` | Re-scores atoms by how often they reappear in retros · recency · manual weight · new-atom protection · aging decay |
+| `extract_session_digest.py` | Summarizes the day's transcript and the retro inbox on one page (material for the daily retro) |
+| `retro_inbox.py` | Adds one line to the retro inbox for work · decisions done outside the conversation |
+| `sync_agent_docs.py` | Syncs `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` copies (+ skill list) |
+| `kit_selfcheck.py` | Self-check of the whole kit |
 
-**Rules, memory template, tools**
+- **6 commands**: `memory` (view · search · add memory) · `memory-optimize` (diagnose broken links · duplicates · orphan files) · `scan-pii` (personal-data scan) · `clean-repo` · `explain` · `sync` (private memory repo check)
+- **Status line** `.claude/statusline.py`: draws a context usage bar at the right end (🟩 under 50% · 🟨 under 80% · 🟥 above that) and the token count (Claude Code).
 
-- `CLAUDE.md` — standing work rules. These are the author's real rules with incident details removed. `AGENTS.md` and `GEMINI.md` are auto-generated copies.
-- `memory/` — index (`MEMORY.md`), 3 sample atoms, 1 pending (awaiting promotion) sample, session role table (`rnr.md`), injection list (`_jit_manifest.json`), retro templates. **All fictional examples, written in Korean.**
-- `tools/kit_selfcheck.py` — self-check that actually runs the hooks under the four tools' contracts.
-- `tools/jit_check.py` — checks the injection list.
-- `tools/sync_agent_docs.py` — syncs the instruction-file copies.
-- `SCHEMA.md` — the frontmatter (YAML) structure and allowed values for atoms, retros and the injection list.
-- `tools/new_atom.py` — creates a new atom (frontmatter and an index line included).
-- `tools/build_manifest.py` — rebuilds the injection list from each atom's `jit:` block.
-- `tools/lint_frontmatter.py` — frontmatter lint (required fields · allowed values · names · regexes · links · retro file names).
-- `tools/atom_autoscore.py` — re-scores atoms by how often and how recently they reappear in retros.
-- `tools/extract_session_digest.py` · `tools/retro_inbox.py` — pull the day's transcript and retro inbox into one digest · add a line to the inbox (retro material).
-- `.claude/commands/` — 6 commands: `memory` · `memory-optimize` · `scan-pii` · `clean-repo` · `explain` · `sync` (private memory repo check).
-- `.claude/statusline.py` — status line (context usage bar, Claude Code).
+### 🧠 Memory — atoms and retros (`memory/`)
 
-## 2. Usage (open the folder)
+```
+memory/
+├── MEMORY.md               # index — read every session. one-line pointers only
+├── collab_rules.md         # atom: standing work rules (always injected)
+├── user_preferences.md     # atom: user info · preferences
+├── project_sample.md       # atom: work in progress
+├── rnr.md                  # atom: session role table
+├── pending-…md             # atom awaiting promotion (not injected)
+├── _jit_manifest.json      # injection list — made by build_manifest.py
+└── retro/
+    ├── daily/YYYY-MM-DD.md # daily retro (+ inbox/ retro inbox)
+    ├── weekly/YYYY-Www.md  # weekly retro
+    └── YYYY-MM.md          # monthly retro
+```
 
-1. Python 3.8+ and git.
-2. Clone this repo and start your agent in that folder.
+Each atom holds just one rule. The frontmatter looks like this (full spec = [`SCHEMA.md`](SCHEMA.md)).
+
+```yaml
+---
+name: project_sample                 # same as the file name
+description: "Fictional project — goal · decisions · entry files"
+metadata: {node_type: memory, type: project}   # user | feedback | project | reference
+status: pending                      # (optional) not injected while awaiting promotion
+jit:                                 # (optional) if present, it goes on the injection list
+  regex: "사이드 프로젝트|일정 공유"
+  score: 70
+created: 2026-01-05                  # (optional) used for scoring
+---
+```
+
+> The example atoms · retros are **all fictional** and written in Korean. Delete them and fill in your own.
+
+---
+
+## 🔁 The loop where retros become rules
+
+```mermaid
+flowchart LR
+    A[📝 Daily retro<br/>one line under “repeated findings”] --> B{Weekly: repeated more<br/>than three times?}
+    B -- No --> A
+    B -- Yes --> C[⏳ pending atom<br/>new_atom --pending]
+    C --> D[🧪 Run for 1–4 weeks<br/>record in retros whether it helped]
+    D --> E{retro promote}
+    E -- Promote --> F[✅ Promoted atom<br/>jit block · build_manifest]
+    E -- Discard --> G[🗑️ Delete it, with a one-line reason]
+    E -- Hold --> D
+    F --> H[🧠 Auto-injected from the next session on]
+    H --> A
+```
+
+- **Once is chance, twice may still be chance, three times is a pattern.** If you turn a hunch straight into a rule, unverified rules pile up until nobody trusts the rules anymore.
+- Scores are assigned by `atom_autoscore.py`, which reads the retros. Atoms that come up again often and recently rise to the top; atoms that go unused for a long time sink.
+- The detailed procedure is in section 4 of the [`retro` skill](.claude/skills/retro/SKILL.md).
+
+---
+
+## 🚀 Getting started
+
+### 1) Open the folder — same for all four tools
+
+```bash
+git clone https://github.com/eremes81/personal-harness-kit
+cd personal-harness-kit
+python tools/kit_selfcheck.py      # ready when every item is ✅
+```
 
 | Tool | Instruction file | Hook config | First time only |
 |---|---|---|---|
 | **Claude Code** | `CLAUDE.md` | `.claude/settings.json` | Open the folder |
 | **OpenAI Codex** | `AGENTS.md` | `.codex/hooks.json` | Run `codex` in the folder → approve trusting project hooks |
-| **Gemini CLI** | `GEMINI.md` | `.gemini/settings.json` (prompt hook is named `BeforeAgent`) | Run `gemini` in the folder |
+| **Gemini CLI** | `GEMINI.md` | `.gemini/settings.json` (only the prompt hook is named `BeforeAgent`) | Run `gemini` in the folder |
 | **Grok Build** | `AGENTS.md` | Reads `.claude/settings.json` as is | `grok` → `/hooks-trust` |
 
-3. Check:
-   - Run `python tools/kit_selfcheck.py` and confirm every item is ✅.
-   - Ask the agent 「사이드 프로젝트 일정 공유 도구 어디까지 했지?」. The sample memory is Korean, so use this Korean sentence. If the sample memory comes up first, it works.
+Ask the agent 「사이드 프로젝트 일정 공유 도구 어디까지 했지?」. The sample memory is Korean, so test with this Korean sentence. If the sample atom (`project_sample`) comes up first, it works.
 
-- All four tools use the same hook contract: JSON comes in on stdin, and `hookSpecificOutput.additionalContext` in the stdout JSON is added to the context. So there is one set of hook files; only the config and instruction file names differ per tool.
-- Claude Code discovers skills by itself. The other tools read the skill list at the end of `AGENTS.md` / `GEMINI.md` and follow the `SKILL.md`.
-- `compact_handoff.py` relies on Claude Code's compaction events and transcript format, so it is registered for Claude Code only. Under other tools it exits quietly.
+> [!NOTE]
+> All four tools follow the same contract: "receive JSON on stdin, and add `hookSpecificOutput.additionalContext` from the stdout JSON to the context." So there is one set of hook files; only the config file and instruction file names differ per tool. Claude Code discovers skills by itself; the other tools look at the skill list at the end of `AGENTS.md` · `GEMINI.md`, then read and follow the `SKILL.md`.
 
-## 3. Make it yours
+### 2) Make it yours
 
-1. Delete the samples in `memory/` and write your own rules, decisions and feedback, one per atom. Create each atom with `python tools/new_atom.py <type> <name> "<one line>" --regex "<condition>"`, then update and check with `python tools/build_manifest.py` → `python tools/lint_frontmatter.py` → `python tools/jit_check.py`. The frontmatter structure is in `SCHEMA.md`; the retro and promotion steps are in the `retro` skill.
-2. Edit `CLAUDE.md`, then run `python tools/sync_agent_docs.py`.
-3. To keep memory private, run `git init` inside `memory/` and add a **private** remote. `hub_git_sync.py` will then push at every session start and end. ⚠ Never commit personal memory to a fork of this public kit.
-4. To use session roles, set `CLAUDE_ROLE` in your launch script (e.g. `집허브` = hub). The role table is `memory/rnr.md`.
+```bash
+# ① create a new atom → ② update the injection list → ③ check
+python tools/new_atom.py feedback report_table_first "보고는 변경 요약 표로 끝낸다" --regex "보고|요약 표"
+python tools/build_manifest.py
+python tools/lint_frontmatter.py && python tools/jit_check.py
 
-**Global install** (use from any folder)
+# if you edited the rules (CLAUDE.md), update the copies
+python tools/sync_agent_docs.py
 
-- Copy the hooks to `~/.claude/hooks/` and merge `global-settings.example.json` into `~/.claude/settings.json`.
-- Put memory in `~/.claude/projects/<project key>/memory/` and set `CLAUDE_MEMORY_PROJECT_KEY` to that folder name. For any other location use `HARNESS_MEMORY_DIR`.
-- Memory lookup order: `HARNESS_MEMORY_DIR` → `memory/` inside the kit → `memory/` in the opened folder → `~/.claude/projects/<key>/memory/`
+# put work done outside the conversation into the retro inbox
+python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
+```
 
-## 4. Books
+**To keep memory private**, run `git init` inside `memory/` and add a **private** remote. `hub_git_sync.py` pushes it at every session start and end.
 
-- 📖 **[AI Workflow for Game Designers](https://github.com/eremes81/game-design-ai-practice-en)** — the record of building this harness from scratch (1.3 memory · permissions · setup, Part 21 self-improvement, Part 24 operations). Full text free on GitHub · 7 language editions.
-- 📕 **[직장인을 위한 AI 업무 설계의 기술](https://www.yes24.com/product/goods/196815993)** (Hanbit Media, 2026, Korean) — a book for non-developer office workers. Its appendix is [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md).
+> [!WARNING]
+> Do not commit personal memory to a fork of this public kit. `memory/` is meant to be kept in a separate private repository (the retro inbox `memory/retro/daily/inbox/` is listed in `.gitignore`).
 
-## 5. License
+### 3) Global install — use it in every folder
 
-MIT — see `LICENSE`. Use, modify and share freely.
+1. Copy `.claude/hooks/` · `.claude/statusline.py` to `~/.claude/`, and the skills · commands to `~/.claude/skills/` · `~/.claude/commands/`.
+2. Merge `global-settings.example.json` into `~/.claude/settings.json`.
+3. Put memory in `~/.claude/projects/<project key>/memory/` and set `CLAUDE_MEMORY_PROJECT_KEY`. The project key is the path of the folder you opened Claude Code in, with every character other than letters, digits and `-` replaced by `-` (e.g. `D:\work\my-kit` → `D--work-my-kit`).
+
+### ⚙️ Environment variables
+
+| Name | Meaning | Default |
+|---|---|---|
+| `HARNESS_MEMORY_DIR` | Sets the memory folder directly | — |
+| `CLAUDE_MEMORY_PROJECT_KEY` | Memory folder name for a global install | — |
+| `CLAUDE_ROLE` | Session role (`memory/rnr.md`) | 단발 (one-off) |
+| `MEMORY_INJECT_ROLE` | Injection role (`worker` · `orchestrator`) | `worker` |
+| `HUB_REPO` · `HUB_LABEL` | Memory repo path · name shown in the first line | Memory folder |
+| `CLAUDE_TRANSCRIPT_DIR` | Transcript folder the session digest reads | Auto-detected |
+| `COMPACT_HANDOFF_TEAM_REPO` and others | Only when you use the team-repo handoff convention | — |
+
+Memory folder lookup order: `HARNESS_MEMORY_DIR` → `memory/` inside the kit → `memory/` in the opened folder → `~/.claude/projects/<key>/memory/`
+
+---
+
+## 🧪 Self-check
+
+One run of `python tools/kit_selfcheck.py` checks everything below. The hooks run in a temporary home folder, so they don't touch this machine's `~/.claude`.
+
+- **Syntax · config** — syntax of every `.py`, and the JSON · hook file paths of the 4 per-tool config files
+- **Live runs under four tools** — runs the injection hook with the input formats of Claude Code · Codex · Gemini CLI · Grok Build (for Gemini, down to whether the event name `BeforeAgent` comes back unchanged), and checks that empty input · broken JSON exit quietly
+- **Session-start hooks · compaction handoff** — role · retro reminder · repo sync output, and the compaction handoff self-test
+- **Memory system** — frontmatter lint (including whether it catches a deliberately broken atom), injection list = atom frontmatter, injection check, score report, retro skill wiring, inbox → session digest
+- **Publishing gate** — emails · phone numbers · personal home paths · tokens (including a self-test that the checker really catches them)
+
+---
+
+## 📁 Folder structure
+
+```
+personal-harness-kit/
+├── CLAUDE.md · AGENTS.md · GEMINI.md   # standing rules (original + auto-generated copies)
+├── SCHEMA.md                           # frontmatter (YAML) structure
+├── .claude/
+│   ├── settings.json                   # Claude Code · Grok Build hooks · status line
+│   ├── hooks/                          # 5 hooks + compaction handoff self-test
+│   ├── skills/                         # 9 skills
+│   ├── commands/                       # 6 commands
+│   └── statusline.py
+├── .codex/hooks.json                   # OpenAI Codex
+├── .gemini/settings.json               # Gemini CLI
+├── global-settings.example.json        # example for a global install
+├── memory/                             # atom · retro examples (fictional)
+└── tools/                              # memory · retro tools and the self-check
+```
+
+---
+
+## 🆚 How it differs from harness-starter-kit
+
+| | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md) | **personal-harness-kit** |
+|---|---|---|
+| What it is | The smallest skeleton, made as a book appendix | The public edition of the harness the author actually uses |
+| Hooks | 2 (memory injection · retro reminder) | 5 (+ session role · memory repo sync · compaction handoff) |
+| Skills · commands | None | 9 skills · 6 commands |
+| Memory tools | New memory · manifest generation | Atom creation · frontmatter lint · scoring · promotion gate · session digest |
+| If you are new | Start with this one | Take only what you need once the skeleton runs |
+
+---
+
+## 📚 Books
+
+| | |
+|---|---|
+| 📖 **[AI Workflow for Game Designers](https://github.com/eremes81/game-design-ai-practice-en)** | The record of building this harness from scratch. 1.3 (memory · permissions · setup) · Part 21 (self-improvement) · Part 24 (operations). Full text free on GitHub · 7 language editions |
+| 📕 **[직장인을 위한 AI 업무 설계의 기술](https://www.yes24.com/product/goods/196815993)** (Hanbit Media, 2026, Korean) | A book for non-developer office workers. Its appendix is [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md) |
+
+## 📜 License
+
+MIT — [`LICENSE`](LICENSE). Use it, modify it and share it freely.
