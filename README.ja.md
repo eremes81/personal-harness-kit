@@ -22,6 +22,8 @@
 > 📖 **このキットが生まれた本** — [ゲームプランナーのための AI 実務ワークフロー](https://github.com/eremes81/game-design-ai-practice-ja)（GitHub で全文無料 · 7 言語版）
 > 🧰 **初めてなら**、いちばん小さな骨組みである [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.ja.md) から始めても構いません。
 
+**ルールはいつ廃止する？** [実際のフックで再現する例](examples/rule-lifecycle/README.md)：データ検査用のルールが用語集の翻訳にも適用された原因と、差し替え後に同じ二つの依頼で何が変わるかを確認できます（韓国語・英語）。
+
 ---
 
 ## ✨ ひと目でわかる

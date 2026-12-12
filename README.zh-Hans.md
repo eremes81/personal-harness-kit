@@ -22,6 +22,8 @@
 > 📖 **本套件出自这本书** — [游戏策划实务即用的 AI · Claude Code 活用法](https://github.com/eremes81/game-design-ai-practice-zh-hans)（GitHub 全文免费 · 7 种语言版本）
 > 🧰 **如果是第一次接触**，也可以从最小的骨架 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hans.md) 开始。
 
+**什么时候该停用一条规则？** [用实际钩子复现](examples/rule-lifecycle/README.md)：检查导出数据的规则误触发在术语表翻译上，替换后再用同样的两个请求验证结果（韩语和英语）。
+
 ---
 
 ## ✨ 一览

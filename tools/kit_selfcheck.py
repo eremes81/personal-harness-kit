@@ -245,6 +245,17 @@ def check_extras():
     mark("FAIL" if miss else "OK", "16 명령(.claude/commands)", f"없음: {miss}" if miss else f"{len(need)}개")
 
 
+def check_rule_lifecycle():
+    p = subprocess.run(
+        [sys.executable, str(ROOT / "examples/rule-lifecycle/replay.py")],
+        capture_output=True, timeout=60,
+    )
+    out = p.stdout.decode("utf-8", errors="replace").strip().splitlines()
+    err = p.stderr.decode("utf-8", errors="replace").strip()
+    mark("OK" if p.returncode == 0 else "FAIL", "17 규칙 수명주기",
+         out[-1] if p.returncode == 0 and out else (err or f"rc={p.returncode}")[-300:])
+
+
 def check_mirrors():
     sys.path.insert(0, str(ROOT / "tools"))
     import sync_agent_docs  # noqa: E402
@@ -290,6 +301,7 @@ def main() -> int:
         check_compact(home)
     check_memory_system()
     check_extras()
+    check_rule_lifecycle()
     check_mirrors()
     check_gate()
     for state, item, note in results:

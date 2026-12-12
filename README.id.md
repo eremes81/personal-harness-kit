@@ -22,6 +22,8 @@ Ini edisi publik dari harness yang benar-benar dipakai seorang game designer ber
 > 📖 **Buku asal kit ini** — [AI dan Claude Code untuk Praktik Game Design](https://github.com/eremes81/game-design-ai-practice-id) (teks lengkap gratis di GitHub · 7 edisi bahasa)
 > 🧰 **Jika baru mulai**, Anda juga boleh memulai dari kerangka terkecil, [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.id.md).
 
+**Kapan aturan perlu dipensiunkan?** [Coba contoh dengan hook yang sebenarnya](examples/rule-lifecycle/README.md): aturan pemeriksaan data ekspor ikut muncul saat menerjemahkan glosarium, lalu tidak lagi muncul pada permintaan itu setelah diganti (bahasa Korea dan Inggris).
+
 ---
 
 ## ✨ Sekilas
