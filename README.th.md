@@ -57,6 +57,9 @@
 - `tools/build_manifest.py` — สร้างรายการใส่หน่วยความจำใหม่จากบล็อก `jit:` ใน frontmatter ของ atom
 - `tools/lint_frontmatter.py` — ตรวจ frontmatter (ฟิลด์บังคับ · ค่าที่อนุญาต · ชื่อ · regex · ลิงก์ · ชื่อไฟล์การทบทวน)
 - `tools/atom_autoscore.py` — ให้คะแนน atom ใหม่ตามจำนวนครั้งและความใหม่ที่กลับมาปรากฏในการทบทวน
+- `tools/extract_session_digest.py` · `tools/retro_inbox.py` — รวมบันทึกบทสนทนาของวันนั้นกับกล่องรับการทบทวนเป็นหน้าเดียว · เพิ่มหนึ่งบรรทัดลงกล่องรับ (วัตถุดิบการทบทวน)
+- `.claude/commands/` — คำสั่ง 6 ตัว: `memory` · `memory-optimize` · `scan-pii` · `clean-repo` · `explain` · `sync` (ตรวจรีโพหน่วยความจำส่วนตัว)
+- `.claude/statusline.py` — แถบสถานะ (แถบการใช้บริบท, Claude Code)
 
 ## 2. วิธีใช้ (เปิดทั้งโฟลเดอร์)
 

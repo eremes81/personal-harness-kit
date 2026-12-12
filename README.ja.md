@@ -57,6 +57,9 @@
 - `tools/build_manifest.py` — atom のフロントマターの `jit:` ブロックから注入リストを作り直す。
 - `tools/lint_frontmatter.py` — フロントマター検査（必須項目 · 許容値 · 名前 · 正規表現 · リンク · 振り返りのファイル名）。
 - `tools/atom_autoscore.py` — 振り返りに再登場した回数と新しさで atom の点数を付け直す。
+- `tools/extract_session_digest.py` · `tools/retro_inbox.py` — その日の会話記録と振り返りの受信箱を 1 枚にまとめる · 受信箱に 1 行入れる（振り返りの材料）。
+- `.claude/commands/` — コマンド 6 個: `memory` · `memory-optimize` · `scan-pii` · `clean-repo` · `explain` · `sync`（非公開メモリリポジトリの点検）。
+- `.claude/statusline.py` — ステータスライン（コンテキスト使用量バー、Claude Code）。
 
 ## 2. 使い方（フォルダごと開く）
 

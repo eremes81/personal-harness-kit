@@ -57,6 +57,9 @@
 - `tools/build_manifest.py` — rebuilds the injection list from each atom's `jit:` block.
 - `tools/lint_frontmatter.py` — frontmatter lint (required fields · allowed values · names · regexes · links · retro file names).
 - `tools/atom_autoscore.py` — re-scores atoms by how often and how recently they reappear in retros.
+- `tools/extract_session_digest.py` · `tools/retro_inbox.py` — pull the day's transcript and retro inbox into one digest · add a line to the inbox (retro material).
+- `.claude/commands/` — 6 commands: `memory` · `memory-optimize` · `scan-pii` · `clean-repo` · `explain` · `sync` (private memory repo check).
+- `.claude/statusline.py` — status line (context usage bar, Claude Code).
 
 ## 2. Usage (open the folder)
 

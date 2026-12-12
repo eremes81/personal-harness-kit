@@ -21,7 +21,7 @@ description: 일간·주간·월간 회고를 쓰고, 회고에서 세 번 넘�
 ## 1. 일간
 
 1. 오늘 한 일을 모은다.
-   - Claude Code 는 대화 기록이 `~/.claude/projects/<프로젝트 키>/*.jsonl` 에 있다. 오늘 고친 파일에서 사용자 발화를 뽑는다(아래 코드).
+   - `python tools/extract_session_digest.py YYYY-MM-DD` — 그날 대화 기록(Claude Code)에서 사용자 발화 · 작업 요지와 **수신함**(`tools/retro_inbox.py` 로 넣은 줄)을 한 장으로 뽑는다. 아래 코드는 같은 일을 하는 최소판이다.
    - 다른 도구는 이번 대화 내용으로 쓴다.
 2. 그 날짜 파일이 없으면 새로 쓰고, 있으면 **덮어쓰지 말고 절을 덧붙인다.**
 3. 본문 절:

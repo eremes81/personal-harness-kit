@@ -57,6 +57,9 @@
 - `tools/build_manifest.py` — membangun ulang daftar injeksi dari blok `jit:` di frontmatter atom.
 - `tools/lint_frontmatter.py` — memeriksa frontmatter (kolom wajib · nilai yang diizinkan · nama · regex · tautan · nama berkas retro).
 - `tools/atom_autoscore.py` — memberi skor ulang atom berdasarkan seberapa sering dan seberapa baru ia muncul lagi di retro.
+- `tools/extract_session_digest.py` · `tools/retro_inbox.py` — merangkum transkrip hari itu dan kotak masuk retro menjadi satu halaman · menambah satu baris ke kotak masuk (bahan retro).
+- `.claude/commands/` — 6 perintah: `memory` · `memory-optimize` · `scan-pii` · `clean-repo` · `explain` · `sync` (cek repo memori privat).
+- `.claude/statusline.py` — baris status (bar pemakaian konteks, Claude Code).
 
 ## 2. Cara pakai (buka foldernya)
 

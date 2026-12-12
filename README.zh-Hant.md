@@ -57,6 +57,9 @@
 - `tools/build_manifest.py` — 依 atom 前置中繼資料的 `jit:` 區塊重建注入清單。
 - `tools/lint_frontmatter.py` — 前置中繼資料檢查（必填欄位 · 允許值 · 名稱 · 正規表示式 · 連結 · 復盤檔名）。
 - `tools/atom_autoscore.py` — 依 atom 在復盤中再次出現的次數與新近程度重新評分。
+- `tools/extract_session_digest.py` · `tools/retro_inbox.py` — 把當天對話紀錄與復盤收件匣彙成一頁 · 往收件匣加一行（復盤素材）。
+- `.claude/commands/` — 6 個命令：`memory` · `memory-optimize` · `scan-pii` · `clean-repo` · `explain` · `sync`（檢查私有記憶倉庫）。
+- `.claude/statusline.py` — 狀態列（上下文用量條，Claude Code）。
 
 ## 2. 用法（開啟整個資料夾）
 

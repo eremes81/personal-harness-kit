@@ -57,6 +57,9 @@
 - `tools/build_manifest.py` — 根据 atom 前置元数据的 `jit:` 块重建注入清单。
 - `tools/lint_frontmatter.py` — 前置元数据检查（必填字段 · 允许值 · 名称 · 正则 · 链接 · 复盘文件名）。
 - `tools/atom_autoscore.py` — 按 atom 在复盘中再次出现的次数与新近度重新打分。
+- `tools/extract_session_digest.py` · `tools/retro_inbox.py` — 把当天对话记录与复盘收件箱汇成一页 · 往收件箱加一行（复盘素材）。
+- `.claude/commands/` — 6 个命令：`memory` · `memory-optimize` · `scan-pii` · `clean-repo` · `explain` · `sync`（检查私有记忆仓库）。
+- `.claude/statusline.py` — 状态栏（上下文用量条，Claude Code）。
 
 ## 2. 用法（打开整个文件夹）
 

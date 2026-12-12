@@ -6,6 +6,7 @@
 #  1 문법 · 2 설정 3종(+전역 예시) · 3 훅 E2E(도구별 stdin 4종) · 4 SessionStart 훅
 #  5 압축 인계 훅(다른 도구 입력에 조용히 끝나는지) · 6 지침 사본 · 7 공개 게이트(+자기 시험)
 #  8 머리말 검사(+자기 시험) · 9 주입 목록 = atom 머리말 · 10 주입 점검 · 11 점수 리포트 · 12 회고 스킬
+#  13 상태 표시줄 · 14 압축 인계 자체 시험 · 15 회고 수신함 → 세션 요약 · 16 명령
 #  훅은 임시 홈 폴더에서 돌린다 — 이 PC 의 ~/.claude 를 건드리지 않는다.
 #  의존성: 파이썬 표준 라이브러리만.
 # ============================================================================
@@ -217,6 +218,33 @@ def check_memory_system():
          "retro 스킬 있음 · session-end 가 가리킴" if ok_retro else "retro 스킬 없음 또는 연결 끊김")
 
 
+def check_extras():
+    # 13 상태 표시줄: 표본 세션 JSON 을 주면 한 줄을 그린다
+    p = subprocess.run([sys.executable, str(ROOT / ".claude" / "statusline.py")],
+                       input=json.dumps({"context_window": {"used_percentage": 42, "context_window_size": 200000,
+                                                            "current_usage": {"input_tokens": 84000}}}).encode("utf-8"),
+                       capture_output=True, env=dict(os.environ, COLUMNS="80"), timeout=30)
+    out = p.stdout.decode("utf-8", errors="replace")
+    mark("OK" if p.returncode == 0 and "42%" in out else "FAIL", "13 상태 표시줄(statusline)", "42% 막대 출력" if "42%" in out else f"rc={p.returncode} {out[:60]!r}")
+    # 14 압축 인계 자체 시험
+    p = subprocess.run([sys.executable, str(HOOKS / "test_compact_handoff_after_compact.py")], capture_output=True, timeout=60)
+    out = p.stdout.decode("utf-8", errors="replace").strip()
+    mark("OK" if p.returncode == 0 and "PASS" in out else "FAIL", "14 압축 인계 자체 시험", out[-80:])
+    # 15 수신함 → 세션 요약: 임시 메모리에 한 줄 넣으면 요약에 그 줄이 나온다
+    import shutil
+    with tempfile.TemporaryDirectory() as t:
+        mem = Path(t) / "memory"
+        shutil.copytree(ROOT / "memory", mem)
+        env = {"HARNESS_MEMORY_DIR": str(mem), "CLAUDE_TRANSCRIPT_DIR": str(Path(t) / "no_transcripts")}
+        run_tool("retro_inbox.py", "2026-01-05", "수신함 시험 줄", extra_env=env)
+        rc, out = run_tool("extract_session_digest.py", "2026-01-05", extra_env=env)
+    mark("OK" if rc == 0 and "수신함 시험 줄" in out else "FAIL", "15 회고 수신함 → 세션 요약", "수신함 줄이 요약 맨 앞에 실림" if "수신함 시험 줄" in out else f"rc={rc} {out[:80]!r}")
+    # 16 명령 6개
+    need = ["memory", "memory-optimize", "scan-pii", "clean-repo", "explain", "sync"]
+    miss = [n for n in need if not (ROOT / ".claude" / "commands" / f"{n}.md").exists()]
+    mark("FAIL" if miss else "OK", "16 명령(.claude/commands)", f"없음: {miss}" if miss else f"{len(need)}개")
+
+
 def check_mirrors():
     sys.path.insert(0, str(ROOT / "tools"))
     import sync_agent_docs  # noqa: E402
@@ -261,6 +289,7 @@ def main() -> int:
         check_session_start(home)
         check_compact(home)
     check_memory_system()
+    check_extras()
     check_mirrors()
     check_gate()
     for state, item, note in results:

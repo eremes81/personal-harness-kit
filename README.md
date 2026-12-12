@@ -57,6 +57,9 @@
 - `tools/build_manifest.py` — atom 머리말의 `jit:` 블록으로 주입 목록을 다시 만든다.
 - `tools/lint_frontmatter.py` — 머리말 검사(필수 필드 · 허용 값 · 이름 · 정규식 · 링크 · 회고 파일 이름).
 - `tools/atom_autoscore.py` — 회고에 다시 나온 횟수 · 최근성으로 atom 점수를 다시 매긴다.
+- `tools/extract_session_digest.py` · `tools/retro_inbox.py` — 그날 대화 기록과 회고 수신함을 한 장으로 뽑기 · 수신함에 한 줄 넣기(회고 재료).
+- `.claude/commands/` — 명령 6개: `memory` · `memory-optimize` · `scan-pii` · `clean-repo` · `explain` · `sync`(비공개 메모리 저장소 점검).
+- `.claude/statusline.py` — 상태 표시줄(컨텍스트 사용량 막대, Claude Code).
 
 ## 2. 쓰는 법 (폴더째 열기)
 

@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 _injection_log.txt
 .claude/state/
+memory/retro/daily/inbox/
