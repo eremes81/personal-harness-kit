@@ -16,7 +16,7 @@
 |---|---|---|
 | What it is | The smallest skeleton, made as a book appendix | The public edition of the harness the author actually runs |
 | Hooks | 2 (memory injection · retro reminder) | 5 (+ session role · memory repo sync · compaction handoff) |
-| Skills | none | 8 |
+| Skills | none | 9 (incl. retro · atom promotion) |
 | If you are new | Start there | Take what you need once the skeleton runs |
 
 ## 1. What's inside
@@ -36,6 +36,7 @@
 | Skill | What it does |
 |---|---|
 | `session-end` | Five-step session wrap-up — retro · memory check · skill improvement · verification · handoff |
+| `retro` | Daily · weekly · monthly retros; repeated findings → pending atom → measure → promoted atom |
 | `session-recovery` | A new session takes over a disconnected one |
 | `verify-gate` | Triple-check AI output before it goes into a decision, data or report |
 | `honest-prompt` | Lint a task-instruction prompt |
@@ -47,10 +48,15 @@
 **Rules, memory template, tools**
 
 - `CLAUDE.md` — standing work rules. These are the author's real rules with incident details removed. `AGENTS.md` and `GEMINI.md` are auto-generated copies.
-- `memory/` — index (`MEMORY.md`), 3 sample atoms, session role table (`rnr.md`), injection list (`_jit_manifest.json`), retro templates. **All fictional examples, written in Korean.**
+- `memory/` — index (`MEMORY.md`), 3 sample atoms, 1 pending (awaiting promotion) sample, session role table (`rnr.md`), injection list (`_jit_manifest.json`), retro templates. **All fictional examples, written in Korean.**
 - `tools/kit_selfcheck.py` — self-check that actually runs the hooks under the four tools' contracts.
 - `tools/jit_check.py` — checks the injection list.
 - `tools/sync_agent_docs.py` — syncs the instruction-file copies.
+- `SCHEMA.md` — the frontmatter (YAML) structure and allowed values for atoms, retros and the injection list.
+- `tools/new_atom.py` — creates a new atom (frontmatter and an index line included).
+- `tools/build_manifest.py` — rebuilds the injection list from each atom's `jit:` block.
+- `tools/lint_frontmatter.py` — frontmatter lint (required fields · allowed values · names · regexes · links · retro file names).
+- `tools/atom_autoscore.py` — re-scores atoms by how often and how recently they reappear in retros.
 
 ## 2. Usage (open the folder)
 
@@ -65,7 +71,7 @@
 | **Grok Build** | `AGENTS.md` | Reads `.claude/settings.json` as is | `grok` → `/hooks-trust` |
 
 3. Check:
-   - Run `python tools/kit_selfcheck.py` and confirm all 17 items are ✅.
+   - Run `python tools/kit_selfcheck.py` and confirm every item is ✅.
    - Ask the agent 「사이드 프로젝트 일정 공유 도구 어디까지 했지?」. The sample memory is Korean, so use this Korean sentence. If the sample memory comes up first, it works.
 
 - All four tools use the same hook contract: JSON comes in on stdin, and `hookSpecificOutput.additionalContext` in the stdout JSON is added to the context. So there is one set of hook files; only the config and instruction file names differ per tool.
@@ -74,7 +80,7 @@
 
 ## 3. Make it yours
 
-1. Delete the samples in `memory/` and write your own rules, decisions and feedback, one per atom. Register each new atom in `_jit_manifest.json` with a regex, and check with `python tools/jit_check.py`.
+1. Delete the samples in `memory/` and write your own rules, decisions and feedback, one per atom. Create each atom with `python tools/new_atom.py <type> <name> "<one line>" --regex "<condition>"`, then update and check with `python tools/build_manifest.py` → `python tools/lint_frontmatter.py` → `python tools/jit_check.py`. The frontmatter structure is in `SCHEMA.md`; the retro and promotion steps are in the `retro` skill.
 2. Edit `CLAUDE.md`, then run `python tools/sync_agent_docs.py`.
 3. To keep memory private, run `git init` inside `memory/` and add a **private** remote. `hub_git_sync.py` will then push at every session start and end. ⚠ Never commit personal memory to a fork of this public kit.
 4. To use session roles, set `CLAUDE_ROLE` in your launch script (e.g. `집허브` = hub). The role table is `memory/rnr.md`.

@@ -7,6 +7,12 @@ metadata:
   type: feedback
   originSessionId: <세션 ID>
   modified: 2026-01-05T00:00:00.000Z
+jit:
+  regex: "."
+  score: 100
+  scores: {orchestrator: 100, worker: 100}
+created: 2026-01-05
+manual_weight: 0
 ---
 
 # 상시 작업 규칙 (가상 예시)

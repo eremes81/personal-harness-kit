@@ -7,6 +7,12 @@ metadata:
   type: project
   originSessionId: <세션 ID>
   modified: 2026-01-05T00:00:00.000Z
+jit:
+  regex: "사이드 프로젝트|프로젝트 A|일정 공유|달력|SQLite"
+  score: 70
+  scores: {orchestrator: 50, worker: 75}
+created: 2026-01-05
+manual_weight: 0
 ---
 
 # 사이드 프로젝트 A (가상 예시)

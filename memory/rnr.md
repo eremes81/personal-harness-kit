@@ -5,12 +5,18 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: <세션 ID>
+jit:
+  regex: "역할|R&R|집허브|집필|단발|공유 색인"
+  score: 60
+  scores: {orchestrator: 70, worker: 50}
+created: 2026-01-05
+manual_weight: 0
 ---
 
 # 세션 역할 (예시)
 
 > 같은 PC에서 세션을 여러 개 띄우면, 공유 파일을 누가 쓰는지부터 정해야 서로 덮어쓰지 않는다.
-> 아래는 예시다. 역할 이름은 `hooks/role_line.py` 가 쓰는 이름(「집허브」)과 맞춰 둔다.
+> 아래는 예시다. 역할 이름은 `.claude/hooks/role_line.py` 가 쓰는 이름(「집허브」)과 맞춰 둔다.
 
 ## 핵심 3줄
 1. **공유 색인은 집허브만 쓴다.** MEMORY.md · `_jit_manifest.json` · 회고 색인(주간·월간) · 전역 스킬 · 훅 · settings. 집허브가 없으면 혼자 떠 있는 세션이 쓴다.

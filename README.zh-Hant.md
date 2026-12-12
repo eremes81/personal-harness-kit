@@ -16,7 +16,7 @@
 |---|---|---|
 | 性質 | 作為書的附錄製作的最小骨架 | 作者實際使用的駕馭系統的公開版 |
 | 鉤子 | 2 個（記憶注入 · 復盤提醒） | 5 個（+ 會話角色 · 記憶倉庫同步 · 壓縮交接） |
-| 技能 | 無 | 8 個 |
+| 技能 | 無 | 9 個（含復盤 · atom 晉升） |
 | 如果剛開始 | 從那裡開始 | 骨架跑起來後再按需取用 |
 
 ## 1. 內容
@@ -36,6 +36,7 @@
 | 技能 | 作用 |
 |---|---|
 | `session-end` | 會話收尾 5 步 — 復盤 · 記憶檢查 · 技能改進 · 驗證 · 交接 |
+| `retro` | 日 · 週 · 月復盤；反覆出現的發現 → 待晉升 atom → 衡量 → 正式 atom |
 | `session-recovery` | 新會話接手中斷的會話 |
 | `verify-gate` | AI 輸出進入決策、資料或報告前的三重驗證 |
 | `honest-prompt` | 檢查工作指令提示詞 |
@@ -47,10 +48,15 @@
 **規則 · 記憶範本 · 工具**
 
 - `CLAUDE.md` — 常設工作規則。作者實際使用的規則，只刪去了事件描述。`AGENTS.md` · `GEMINI.md` 是自動副本。
-- `memory/` — 索引（`MEMORY.md`）、3 個範例 atom、會話角色表（`rnr.md`）、注入清單（`_jit_manifest.json`）、復盤範本。**全部是虛構範例（韓語）。**
+- `memory/` — 索引（`MEMORY.md`）、3 個範例 atom、1 個待晉升（pending）範例、會話角色表（`rnr.md`）、注入清單（`_jit_manifest.json`）、復盤範本。**全部是虛構範例（韓語）。**
 - `tools/kit_selfcheck.py` — 按四個工具的約定實際執行鉤子的自我檢查。
 - `tools/jit_check.py` — 檢查注入清單。
 - `tools/sync_agent_docs.py` — 同步指令檔副本。
+- `SCHEMA.md` — atom · 復盤 · 注入清單的前置中繼資料（YAML frontmatter）結構與允許值。
+- `tools/new_atom.py` — 新建 atom（含前置中繼資料與索引中的一行）。
+- `tools/build_manifest.py` — 依 atom 前置中繼資料的 `jit:` 區塊重建注入清單。
+- `tools/lint_frontmatter.py` — 前置中繼資料檢查（必填欄位 · 允許值 · 名稱 · 正規表示式 · 連結 · 復盤檔名）。
+- `tools/atom_autoscore.py` — 依 atom 在復盤中再次出現的次數與新近程度重新評分。
 
 ## 2. 用法（開啟整個資料夾）
 
@@ -65,7 +71,7 @@
 | **Grok Build** | `AGENTS.md` | 直接讀取 `.claude/settings.json` | `grok` → `/hooks-trust` |
 
 3. 確認：
-   - 執行 `python tools/kit_selfcheck.py`，看 17 項是否全部 ✅。
+   - 執行 `python tools/kit_selfcheck.py`，看所有項是否都是 ✅。
    - 向代理提問「사이드 프로젝트 일정 공유 도구 어디까지 했지?」。範例記憶是韓語，請用這句韓語測試。如果範例記憶先出現，就代表成功了。
 
 - 四個工具的鉤子使用同一約定：從 stdin 接收 JSON，並把 stdout JSON 中的 `hookSpecificOutput.additionalContext` 附加到上下文。因此鉤子檔案只有一套，各工具只是設定檔與指令檔名不同。
@@ -74,7 +80,7 @@
 
 ## 3. 變成你自己的
 
-1. 刪除 `memory/` 中的範例，把自己的規則、決策、回饋各寫成一個 atom。新 atom 連同正規表示式登記到 `_jit_manifest.json`，再用 `python tools/jit_check.py` 檢查遺漏。
+1. 刪除 `memory/` 中的範例，把自己的規則、決策、回饋各寫成一個 atom。用 `python tools/new_atom.py <type> <name> "<一行>" --regex "<條件>"` 新建 atom，再依 `python tools/build_manifest.py` → `python tools/lint_frontmatter.py` → `python tools/jit_check.py` 的順序更新與檢查。前置中繼資料結構見 `SCHEMA.md`，復盤與晉升步驟見 `retro` 技能。
 2. 把 `CLAUDE.md` 改成自己的規則後，執行 `python tools/sync_agent_docs.py`。
 3. 若要私下保存記憶，在 `memory/` 中 `git init` 並加入**私有**遠端，`hub_git_sync.py` 會在每次會話開始與結束時推送。⚠ 不要把個人記憶提交到這個公開套件的 fork。
 4. 若要使用會話角色，在啟動腳本中設定 `CLAUDE_ROLE`（例如 `집허브` = 中樞）。角色表在 `memory/rnr.md`。

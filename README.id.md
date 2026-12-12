@@ -16,7 +16,7 @@
 |---|---|---|
 | Sifat | Kerangka terkecil, dibuat sebagai lampiran buku | Edisi publik dari harness yang benar-benar dipakai penulis |
 | Hook | 2 (injeksi memori · pengingat retro) | 5 (+ peran sesi · sinkron repo memori · serah-terima saat pemadatan) |
-| Skill | tidak ada | 8 |
+| Skill | tidak ada | 9 (termasuk retro · promosi atom) |
 | Jika baru mulai | Mulai dari sana | Ambil yang perlu setelah kerangkanya berjalan |
 
 ## 1. Isi
@@ -36,6 +36,7 @@
 | Skill | Fungsi |
 |---|---|
 | `session-end` | Penutupan sesi 5 langkah — retro · cek memori · perbaikan skill · verifikasi · serah-terima |
+| `retro` | Retrospektif harian · mingguan · bulanan; temuan berulang → atom pending → diukur → atom resmi |
 | `session-recovery` | Sesi baru mengambil alih sesi yang terputus |
 | `verify-gate` | Verifikasi tiga lapis sebelum output AI masuk ke keputusan, data, atau laporan |
 | `honest-prompt` | Memeriksa prompt instruksi kerja |
@@ -47,10 +48,15 @@
 **Aturan · templat memori · alat**
 
 - `CLAUDE.md` — aturan kerja tetap. Ini aturan yang benar-benar dipakai penulis, hanya rincian kejadiannya yang dihapus. `AGENTS.md` · `GEMINI.md` adalah salinan otomatis.
-- `memory/` — indeks (`MEMORY.md`), 3 contoh atom, tabel peran sesi (`rnr.md`), daftar injeksi (`_jit_manifest.json`), templat retro. **Semuanya contoh fiktif (bahasa Korea).**
+- `memory/` — indeks (`MEMORY.md`), 3 contoh atom, 1 contoh atom pending (menunggu promosi), tabel peran sesi (`rnr.md`), daftar injeksi (`_jit_manifest.json`), templat retro. **Semuanya contoh fiktif (bahasa Korea).**
 - `tools/kit_selfcheck.py` — pemeriksaan mandiri yang benar-benar menjalankan hook dengan kontrak keempat alat.
 - `tools/jit_check.py` — memeriksa daftar injeksi.
 - `tools/sync_agent_docs.py` — menyinkronkan salinan berkas instruksi.
+- `SCHEMA.md` — struktur frontmatter (YAML) dan nilai yang diizinkan untuk atom, retro, dan daftar injeksi.
+- `tools/new_atom.py` — membuat atom baru (termasuk frontmatter dan satu baris indeks).
+- `tools/build_manifest.py` — membangun ulang daftar injeksi dari blok `jit:` di frontmatter atom.
+- `tools/lint_frontmatter.py` — memeriksa frontmatter (kolom wajib · nilai yang diizinkan · nama · regex · tautan · nama berkas retro).
+- `tools/atom_autoscore.py` — memberi skor ulang atom berdasarkan seberapa sering dan seberapa baru ia muncul lagi di retro.
 
 ## 2. Cara pakai (buka foldernya)
 
@@ -65,7 +71,7 @@
 | **Grok Build** | `AGENTS.md` | Membaca `.claude/settings.json` apa adanya | `grok` → `/hooks-trust` |
 
 3. Cek:
-   - Jalankan `python tools/kit_selfcheck.py` dan pastikan ke-17 item ✅.
+   - Jalankan `python tools/kit_selfcheck.py` dan pastikan semua item ✅.
    - Tanyakan ke agen 「사이드 프로젝트 일정 공유 도구 어디까지 했지?」. Contoh memorinya berbahasa Korea, jadi coba dengan kalimat Korea ini. Jika contoh memori muncul lebih dulu, berarti berhasil.
 
 - Keempat alat memakai kontrak hook yang sama: JSON masuk lewat stdin, lalu `hookSpecificOutput.additionalContext` di JSON stdout ditambahkan ke konteks. Karena itu berkas hook hanya satu set; yang berbeda per alat hanya nama berkas konfigurasi dan berkas instruksi.
@@ -74,7 +80,7 @@
 
 ## 3. Jadikan milik Anda
 
-1. Hapus contoh di `memory/` dan tulis aturan, keputusan, dan umpan balik Anda sendiri, satu per atom. Daftarkan atom baru di `_jit_manifest.json` beserta regex, lalu cek dengan `python tools/jit_check.py`.
+1. Hapus contoh di `memory/` dan tulis aturan, keputusan, dan umpan balik Anda sendiri, satu per atom. Buat atom baru dengan `python tools/new_atom.py <type> <name> "<satu baris>" --regex "<kondisi>"`, lalu perbarui dan periksa dengan `python tools/build_manifest.py` → `python tools/lint_frontmatter.py` → `python tools/jit_check.py`. Struktur frontmatter ada di `SCHEMA.md`; langkah retro dan promosi ada di skill `retro`.
 2. Ubah `CLAUDE.md` menjadi aturan Anda, lalu jalankan `python tools/sync_agent_docs.py`.
 3. Untuk menyimpan memori secara privat, jalankan `git init` di dalam `memory/` dan tambahkan remote **privat**. `hub_git_sync.py` akan push di setiap awal dan akhir sesi. ⚠ Jangan commit memori pribadi ke fork kit publik ini.
 4. Untuk memakai peran sesi, isi `CLAUDE_ROLE` di skrip peluncur (mis. `집허브` = hub). Tabel peran ada di `memory/rnr.md`.

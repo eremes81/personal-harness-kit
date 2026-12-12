@@ -16,7 +16,7 @@
 |---|---|---|
 | 性格 | 本の付録として作った最小の骨組み | 著者が実際に使うハーネスの公開版 |
 | フック | 2 個（メモリ注入 · 振り返り通知） | 5 個（+ セッション役割 · メモリリポジトリ同期 · 圧縮引き継ぎ） |
-| スキル | なし | 8 個 |
+| スキル | なし | 9 個（振り返り · atom 昇格を含む） |
 | 初めてなら | ここから | 骨組みが動いてから必要なものだけ |
 
 ## 1. 中身
@@ -36,6 +36,7 @@
 | スキル | すること |
 |---|---|
 | `session-end` | セッション締めの 5 段階 — 振り返り · メモリ点検 · スキル改善 · 検証 · 引き継ぎ |
+| `retro` | 日次 · 週次 · 月次の振り返り、繰り返しの発見 → 昇格待ち atom → 計測 → 正式 atom |
 | `session-recovery` | 切れたセッションを新しいセッションが引き継ぐ |
 | `verify-gate` | AI の出力を決定 · データ · 報告に入れる前の三重検証 |
 | `honest-prompt` | 作業指示プロンプトの点検 |
@@ -47,10 +48,15 @@
 **ルール · メモリのひな形 · ツール**
 
 - `CLAUDE.md` — 常時の作業ルール。著者が実際に使うルールから出来事の描写だけを除いた。`AGENTS.md` · `GEMINI.md` は自動コピー。
-- `memory/` — 索引（`MEMORY.md`）、例の atom 3 個、セッション役割表（`rnr.md`）、注入リスト（`_jit_manifest.json`）、振り返りのひな形。**すべて架空の例（韓国語）**。
+- `memory/` — 索引（`MEMORY.md`）、例の atom 3 個、昇格待ちの例 1 個、セッション役割表（`rnr.md`）、注入リスト（`_jit_manifest.json`）、振り返りのひな形。**すべて架空の例（韓国語）**。
 - `tools/kit_selfcheck.py` — 4 つのツールの規約でフックを実際に動かす自己検査。
 - `tools/jit_check.py` — 注入リストの点検。
 - `tools/sync_agent_docs.py` — 指示ファイルのコピー同期。
+- `SCHEMA.md` — atom · 振り返り · 注入リストのフロントマター（YAML）構造と許容値。
+- `tools/new_atom.py` — 新しい atom を作る（フロントマター · 索引の 1 行まで）。
+- `tools/build_manifest.py` — atom のフロントマターの `jit:` ブロックから注入リストを作り直す。
+- `tools/lint_frontmatter.py` — フロントマター検査（必須項目 · 許容値 · 名前 · 正規表現 · リンク · 振り返りのファイル名）。
+- `tools/atom_autoscore.py` — 振り返りに再登場した回数と新しさで atom の点数を付け直す。
 
 ## 2. 使い方（フォルダごと開く）
 
@@ -65,7 +71,7 @@
 | **Grok Build** | `AGENTS.md` | `.claude/settings.json` をそのまま読む | `grok` → `/hooks-trust` |
 
 3. 確認:
-   - `python tools/kit_selfcheck.py` を実行し、17 項目がすべて ✅ か見ます。
+   - `python tools/kit_selfcheck.py` を実行し、すべての項目が ✅ か見ます。
    - エージェントに「사이드 프로젝트 일정 공유 도구 어디까지 했지?」と聞きます。例のメモリが韓国語なので、この韓国語の文で試してください。例のメモリが先に出てくれば成功です。
 
 - フックは 4 つのツールとも「stdin で JSON を受け取り、stdout JSON の `hookSpecificOutput.additionalContext` をコンテキストに付ける」同じ規約を使います。だからフックは 1 組で、ツールごとに設定ファイルと指示ファイルの名前だけが違います。
@@ -74,7 +80,7 @@
 
 ## 3. 自分のものにする
 
-1. `memory/` の例を消し、自分のルール · 決定 · フィードバックを atom 1 つに 1 件ずつ書きます。新しい atom は `_jit_manifest.json` に正規表現と一緒に登録し、`python tools/jit_check.py` で漏れを確認します。
+1. `memory/` の例を消し、自分のルール · 決定 · フィードバックを atom 1 つに 1 件ずつ書きます。新しい atom は `python tools/new_atom.py <type> <name> "<1 行>" --regex "<条件>"` で作り、`python tools/build_manifest.py` → `python tools/lint_frontmatter.py` → `python tools/jit_check.py` の順で更新 · 検査します。フロントマターの構造は `SCHEMA.md`、振り返りと昇格の手順は `retro` スキルにあります。
 2. `CLAUDE.md` を自分のルールに直したら `python tools/sync_agent_docs.py` を実行します。
 3. メモリを非公開で保管するなら、`memory/` の中で `git init` して**非公開**リモートを付けます。`hub_git_sync.py` がセッションの開始 · 終了ごとに送ります。⚠ 個人メモリをこの公開キットの fork にコミットしないでください。
 4. セッション役割を使うなら、起動スクリプトで `CLAUDE_ROLE` を設定します（例: `집허브` = ハブ）。役割表は `memory/rnr.md`。

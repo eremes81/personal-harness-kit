@@ -16,7 +16,7 @@
 |---|---|---|
 | 성격 | 책 부록으로 만든 가장 작은 뼈대 | 저자가 실제로 쓰는 하네스의 공개판 |
 | 훅 | 2개 (메모리 주입 · 회고 알림) | 5개 (+ 세션 역할 · 메모리 저장소 동기화 · 압축 인계) |
-| 스킬 | 없음 | 8개 |
+| 스킬 | 없음 | 9개 (회고 · atom 승격 포함) |
 | 처음이라면 | 여기서 시작 | 뼈대가 돈 뒤 필요한 것만 가져오기 |
 
 ## 1. 들어 있는 것
@@ -36,6 +36,7 @@
 | 스킬 | 하는 일 |
 |---|---|
 | `session-end` | 세션 마무리 5단계 — 회고 · 메모리 점검 · 스킬 개선 · 검증 · 인계 |
+| `retro` | 일간 · 주간 · 월간 회고, 반복 발견 → 승격 대기 atom → 측정 → 정식 atom |
 | `session-recovery` | 끊긴 세션을 새 세션이 이어받기 |
 | `verify-gate` | AI 출력을 결정 · 데이터 · 보고서에 넣기 전 3중 검증 |
 | `honest-prompt` | 작업 지시 프롬프트 점검 |
@@ -47,10 +48,15 @@
 **규칙 · 메모리 틀 · 도구**
 
 - `CLAUDE.md` — 상시 작업 규칙. 저자가 실제로 쓰는 규칙에서 사건 묘사만 뺐다. `AGENTS.md` · `GEMINI.md` 는 자동 사본.
-- `memory/` — 색인(`MEMORY.md`), 예시 atom 3개, 세션 역할표(`rnr.md`), 주입 목록(`_jit_manifest.json`), 회고 틀. **전부 가상 예시**.
+- `memory/` — 색인(`MEMORY.md`), 예시 atom 3개, 승격 대기 예시 1개, 세션 역할표(`rnr.md`), 주입 목록(`_jit_manifest.json`), 회고 틀. **전부 가상 예시**.
 - `tools/kit_selfcheck.py` — 네 도구 규약으로 훅을 실제로 돌려 보는 자체검사.
 - `tools/jit_check.py` — 주입 목록 점검.
 - `tools/sync_agent_docs.py` — 지침 사본 동기화.
+- `SCHEMA.md` — atom · 회고 · 주입 목록의 머리말(YAML frontmatter) 구조와 허용 값.
+- `tools/new_atom.py` — 새 atom 만들기(머리말 · 색인 한 줄까지).
+- `tools/build_manifest.py` — atom 머리말의 `jit:` 블록으로 주입 목록을 다시 만든다.
+- `tools/lint_frontmatter.py` — 머리말 검사(필수 필드 · 허용 값 · 이름 · 정규식 · 링크 · 회고 파일 이름).
+- `tools/atom_autoscore.py` — 회고에 다시 나온 횟수 · 최근성으로 atom 점수를 다시 매긴다.
 
 ## 2. 쓰는 법 (폴더째 열기)
 
@@ -65,7 +71,7 @@
 | **Grok Build** | `AGENTS.md` | `.claude/settings.json` 을 그대로 읽음 | `grok` → `/hooks-trust` |
 
 3. 확인:
-   - `python tools/kit_selfcheck.py` 를 실행해 17항목이 모두 ✅ 인지 봅니다.
+   - `python tools/kit_selfcheck.py` 를 실행해 모든 항목이 ✅ 인지 봅니다.
    - 에이전트에게 「사이드 프로젝트 일정 공유 도구 어디까지 했지?」라고 물어봅니다. 예시 메모리가 먼저 떠오르면 성공입니다.
 
 - 훅은 네 도구 모두 「stdin 으로 JSON 을 받아, stdout JSON 의 `hookSpecificOutput.additionalContext` 를 컨텍스트로 붙인다」는 같은 규약을 씁니다. 그래서 훅 파일은 한 벌이고, 도구별로 설정 파일과 지침 파일 이름만 다릅니다.
@@ -74,7 +80,7 @@
 
 ## 3. 내 것으로 만들기
 
-1. `memory/` 의 예시를 지우고 자기 규칙 · 결정 · 피드백을 atom 하나에 하나씩 씁니다. 새 atom 은 `_jit_manifest.json` 에 정규식과 함께 등록합니다. `python tools/jit_check.py` 로 빠진 것을 확인합니다.
+1. `memory/` 의 예시를 지우고 자기 규칙 · 결정 · 피드백을 atom 하나에 하나씩 씁니다. 새 atom 은 `python tools/new_atom.py <type> <name> "<한 줄>" --regex "<조건>"` 으로 만들고, `python tools/build_manifest.py` → `python tools/lint_frontmatter.py` → `python tools/jit_check.py` 순서로 목록을 갱신 · 검사합니다. 머리말 구조는 `SCHEMA.md`, 회고와 승격 절차는 `retro` 스킬에 있습니다.
 2. `CLAUDE.md` 를 자기 규칙으로 고친 뒤 `python tools/sync_agent_docs.py` 를 실행합니다.
 3. 메모리를 비공개로 보관하려면 `memory/` 안에서 `git init` 하고 **비공개** 원격을 붙입니다. 그러면 `hub_git_sync.py` 가 세션 시작 · 끝마다 올립니다. ⚠ 개인 메모리를 이 공개 키트의 fork 에 커밋하지 마세요.
 4. 세션 역할을 쓰려면 실행 스크립트에서 `CLAUDE_ROLE` 을 넣습니다(예: `집허브`). 역할표는 `memory/rnr.md`.

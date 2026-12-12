@@ -5,6 +5,7 @@
 # ----------------------------------------------------------------------------
 #  1 문법 · 2 설정 3종(+전역 예시) · 3 훅 E2E(도구별 stdin 4종) · 4 SessionStart 훅
 #  5 압축 인계 훅(다른 도구 입력에 조용히 끝나는지) · 6 지침 사본 · 7 공개 게이트(+자기 시험)
+#  8 머리말 검사(+자기 시험) · 9 주입 목록 = atom 머리말 · 10 주입 점검 · 11 점수 리포트 · 12 회고 스킬
 #  훅은 임시 홈 폴더에서 돌린다 — 이 PC 의 ~/.claude 를 건드리지 않는다.
 #  의존성: 파이썬 표준 라이브러리만.
 # ============================================================================
@@ -177,6 +178,45 @@ def check_compact(home: Path):
          "; ".join(bad) or "다른 도구·빈 입력에서 조용히 종료")
 
 
+def run_tool(script: str, *args, extra_env: dict | None = None):
+    env = env_for(Path(tempfile.gettempdir()))
+    env.pop("USERPROFILE", None); env.pop("HOME", None)
+    env.update({k: v for k, v in os.environ.items() if k in ("USERPROFILE", "HOME")})
+    if extra_env:
+        env.update(extra_env)
+    p = subprocess.run([sys.executable, str(ROOT / "tools" / script), *args], capture_output=True,
+                       env=env, cwd=str(ROOT), timeout=60)
+    return p.returncode, p.stdout.decode("utf-8", errors="replace")
+
+
+def check_memory_system():
+    rc, out = run_tool("lint_frontmatter.py")
+    mark("OK" if rc == 0 else "FAIL", "8 머리말 검사(lint_frontmatter)", out.strip().splitlines()[-1] if out.strip() else f"rc={rc}")
+    # 자기 시험: 일부러 망가뜨린 atom 이 든 임시 메모리에서는 실패해야 한다
+    import shutil
+    with tempfile.TemporaryDirectory() as t:
+        mem = Path(t) / "memory"
+        shutil.copytree(ROOT / "memory", mem)
+        (mem / "broken_atom.md").write_text(
+            "---\nname: other_name\ndescription: x\nmetadata:\n  type: diary\njit:\n  regex: \"(unclosed\"\n  score: high\n---\n",
+            encoding="utf-8")
+        rc2, out2 = run_tool("lint_frontmatter.py", extra_env={"HARNESS_MEMORY_DIR": str(mem)})
+        caught = all(tag in out2 for tag in ("[NAME]", "[TYPE]", "[RX]", "[SCORE]"))
+    mark("OK" if rc2 == 1 and caught else "FAIL", "8 머리말 검사 자기 시험",
+         "망가뜨린 atom 의 NAME · TYPE · RX · SCORE 를 모두 잡음" if caught else f"놓침(rc={rc2}): {out2[-200:]!r}")
+    rc, out = run_tool("build_manifest.py", "--check")
+    mark("OK" if rc == 0 else "FAIL", "9 주입 목록 = atom 머리말(build_manifest --check)", out.strip()[:90])
+    rc, out = run_tool("jit_check.py")
+    mark("OK" if rc == 0 else "FAIL", "10 주입 점검(jit_check)", out.strip().splitlines()[-1] if out.strip() else f"rc={rc}")
+    rc, out = run_tool("atom_autoscore.py")
+    mark("OK" if rc == 0 and "atom" in out else "FAIL", "11 점수 리포트(atom_autoscore, dry-run)",
+         next((l for l in out.splitlines() if l.startswith("총 ")), f"rc={rc}"))
+    se = (ROOT / ".claude/skills/session-end/SKILL.md").read_text(encoding="utf-8")
+    ok_retro = (ROOT / ".claude/skills/retro/SKILL.md").exists() and "`retro` 스킬" in se
+    mark("OK" if ok_retro else "FAIL", "12 회고 스킬(retro) · session-end 연결",
+         "retro 스킬 있음 · session-end 가 가리킴" if ok_retro else "retro 스킬 없음 또는 연결 끊김")
+
+
 def check_mirrors():
     sys.path.insert(0, str(ROOT / "tools"))
     import sync_agent_docs  # noqa: E402
@@ -220,6 +260,7 @@ def main() -> int:
         check_inject(home)
         check_session_start(home)
         check_compact(home)
+    check_memory_system()
     check_mirrors()
     check_gate()
     for state, item, note in results:

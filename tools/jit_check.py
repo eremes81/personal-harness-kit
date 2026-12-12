@@ -2,12 +2,12 @@
 # ============================================================================
 #  jit_check.py — JIT 메모리 주입이 실제로 덮고 있는지 검사한다.
 # ----------------------------------------------------------------------------
-#  왜: _jit_manifest.json 에 생성기가 없어 손으로 관리한다. 새 atom 을 만들고
-#      등록을 잊으면 그 atom 은 영영 주입되지 않는데, 아무도 알려주지 않는다.
+#  왜: 새 atom 을 만들고 주입 목록(_jit_manifest.json) 갱신을 잊으면 그 atom 은 영영
+#      주입되지 않는데, 아무도 알려주지 않는다. 목록은 tools/build_manifest.py 가 만든다.
 #      2026-09-12 실측: atom 42건 중 5건 미등록 — 그 안에 user_preferences
 #      (실행 우선·확인 질문 최소화)가 있었다. 규칙이 있는데 안 읽히고 있었다.
 #
-#  쓰는 법:  python ~/.claude/tools/jit_check.py
+#  쓰는 법:  python tools/jit_check.py   (전역 설치면 python ~/.claude/tools/jit_check.py)
 #  종료코드: 문제 있으면 1
 #  표준 라이브러리만 사용.
 # ============================================================================
@@ -71,7 +71,10 @@ def main() -> int:
 
     # 2. 파일은 있는데 등록이 안 된 atom
     covered = {_atom_path(a.get("path", "")).resolve() for a in atoms}
-    files = {p.resolve() for p in MEM.glob("*.md") if p.name != "MEMORY.md"}
+    def _injectable(p):  # 승격 대기(status: pending) atom 은 일부러 주입하지 않는다(retro 4절)
+        head = p.read_text(encoding="utf-8").split("\n---", 1)[0]
+        return not re.search(r"^status:\s*pending\s*$", head, re.M)
+    files = {p.resolve() for p in MEM.glob("*.md") if p.name != "MEMORY.md" and _injectable(p)}
     missing = sorted(f.stem for f in files - covered)
     print(f"2. 미등록 atom     atom 파일 {len(files)}건 · 주입 대상에서 빠짐 {len(missing)}건")
     for name in missing:

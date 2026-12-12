@@ -7,6 +7,12 @@ metadata:
   type: user
   originSessionId: <세션 ID>
   modified: 2026-01-05T00:00:00.000Z
+jit:
+  regex: "선호|말투|존대|보고 형식|확인 질문|사용자 정보|협업"
+  score: 90
+  scores: {orchestrator: 85, worker: 90}
+created: 2026-01-05
+manual_weight: 0
 ---
 
 # 사용자 정보 & 선호 (가상 예시)

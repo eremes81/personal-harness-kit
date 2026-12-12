@@ -19,7 +19,7 @@ type: skill
 - 사용자가 "회고 쓰자", "오늘 회고 정리" 같은 표현을 쓰면서 세션 끝 단계임이 명확
 - 본인이 판단해 세션 종결이 임박했고 사용자가 명시 요청한 경우
 
-**"회고" 키워드 처리:** 세션 끝 맥락이면 본 스킬(회고 포함 전체 5단계). 세션 중간에 단순 회고 문서 작성만 원하면 별도 회고 스킬. 모호하면 한 줄로 확인.
+**"회고" 키워드 처리:** 세션 끝 맥락이면 본 스킬(회고 포함 전체 5단계). 세션 중간에 단순 회고 문서 작성만 원하면 `retro` 스킬(주간 · 월간 · 승격도 거기). 모호하면 한 줄로 확인.
 
 ## 5단계 워크플로
 
@@ -31,7 +31,7 @@ type: skill
 
 ### 1단계 — 일간 회고 갱신
 
-대상 파일: `~/.claude/projects/<프로젝트 키>/memory/retro/daily/YYYY-MM-DD.md`
+대상 파일: `<메모리 폴더>/retro/daily/YYYY-MM-DD.md` (키트 폴더면 `memory/`, 전역 설치면 `~/.claude/projects/<프로젝트 키>/memory/`) · 머리말 = `SCHEMA.md` 2절
 
 - 파일 없으면 신규 작성. 있으면 오늘 후반부 작업 반영해 라운드 추가.
 - 회고 구조 (모든 섹션 포함):
@@ -53,8 +53,8 @@ type: skill
 - 오늘 검증된 작업 패턴이 있는지 확인 (반복된 워크플로·표준 양식·해결한 사고 패턴)
 - 기존 atom (예: 프로젝트 atom · 설계 원칙 atom) 갱신 필요 여부
 - 기존 `feedback.md`에 추가할 사용자 피드백·작업 원칙 있는지
-- `_jit_manifest.json` regex 확장 필요 여부 (새 키워드 도입 시)
-- 신규 atom·feedback 필요 시 작성 (1 결정 = 1 atom 원칙)
+- 주입 조건(atom 머리말 `jit.regex`) 확장 필요 여부 (새 키워드 도입 시). 고쳤으면 `python tools/build_manifest.py` → `python tools/lint_frontmatter.py` → `python tools/jit_check.py` (주입 목록은 손으로 고치지 않는다)
+- 신규 atom·feedback 필요 시 작성 (1 결정 = 1 atom 원칙) — `python tools/new_atom.py <type> <name> "<한 줄>" --regex "<조건>"`. 세 번 반복이 확인되기 전이면 `--pending` 으로 만들고 `retro` 4절 승격 게이트를 탄다
 - **memory 폴더 파일을 고친 뒤에는 `git diff` 로 바뀐 범위를 본다.** 편집 도구(Edit/Write)로 memory 폴더에 쓰면 하네스가 머리말을 `metadata:` 꼴로 바꾸면서 `name` 을 `""` 로 비우고 `originSessionId` · `modified` 를 넣는다. 지시가 「한 줄 추가」처럼 좁으면 이건 지시 밖 변경이다 → 머리말은 원래대로 되돌리고, 그런 수정은 처음부터 스크립트(python 문자열 치환, `newline=''`)로 한다. 새 파일(회고 등)은 이 꼴이 표준이라 그대로 둔다. (실제 사고 뒤 추가)
 
 세션 중 사용자가 "이렇게 하라" / "이게 더 낫다" / "이 패턴 좋다"고 명시한 부분 반드시 캡처.
@@ -150,7 +150,7 @@ grep -rn -E "회사명|실명|이메일" <작업 폴더>/   # 공개 전 민감�
 
 ## 관련 파일
 
-- `~/.claude/projects/<프로젝트 키>/memory/retro/README.md` — 회고 구조 표준
+- `<메모리 폴더>/retro/README.md` — 회고 구조 표준
 - `~/.claude/projects/<프로젝트 키>/memory/MEMORY.md` — 메모리 인덱스
 - `~/.claude/projects/<프로젝트 키>/memory/feedback.md` — 사용자 피드백 누적
-- `~/.claude/projects/<프로젝트 키>/memory/_jit_manifest.json` — JIT 매칭 manifest
+- `<메모리 폴더>/_jit_manifest.json` — JIT 매칭 manifest(`tools/build_manifest.py` 가 만든다) · 머리말 구조 = `SCHEMA.md`

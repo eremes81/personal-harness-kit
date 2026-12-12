@@ -14,6 +14,8 @@
 - 상시 작업 규칙: [collab_rules.md](collab_rules.md) — 결과 보고 형식 · 근거 없는 숫자 금지 · 범위 지키기
 - 사용자 정보 · 협업 선호: [user_preferences.md](user_preferences.md)
 - **사이드 프로젝트 A**(가상): [project_sample.md](project_sample.md) — 일정 공유 웹 도구 · 진입 = `<작업 폴더>/side-project-a/NEXT_SESSION.md`
+- 세션 역할표: [rnr.md](rnr.md) — 허브 · 집필 · 단발 세션이 각각 무엇을 쓰나
+- [「없다」고 말하기 전에 검색 범위부터](pending-check_before_claim.md) — (승격 대기) retro 4절 예시
 
 ### 회고 (retro/)
 

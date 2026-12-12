@@ -34,6 +34,7 @@
 - `decision-track` — `.claude/skills/decision-track/SKILL.md` · 결정을 decision_id·owner·rationale 카드로 박제하고, grep 한 줄로 "이 결정을 바꾸면 어디가 흔들리나"를 역추적합니다. "전에 이거 결정했었나"를 못 찾아 재논의하거나, 결정 근거·책임자가 회의록 한 줄로만 남았거나, 한 결정의 파급 범위를 사람 기억에 의존할
 - `honest-prompt` — `.claude/skills/honest-prompt/SKILL.md` · AI에게 보내는 작업 지시 프롬프트를 컨텍스트·출력형식·환각차단·검증요청 4슬롯 템플릿으로 조립합니다. AI가 두루뭉술한 평균치 답을 주거나, 자료에 없는 내용을 지어내거나, 출력을 사람이 처음부터 다 검수해야 할 때 사용하세요. 슬롯 누락을 잡아 주는 린터 스크립트 포함.
 - `meeting-to-decisions` — `.claude/skills/meeting-to-decisions/SKILL.md` · 회의록(Markdown)에서 결정마다 decision·owner·rationale·follow_up 네 필드를 추출합니다. 주인(owner)이 비면 [MISSING]으로 신고하고 반려합니다. "회의록에서 결정 뽑아줘", "이 미팅 노트 결정사항 정리", "누가 무엇을 정했는지 추출" 같
+- `retro` — `.claude/skills/retro/SKILL.md` · 일간·주간·월간 회고를 쓰고, 회고에서 세 번 넘게 반복된 발견을 pending atom → 측정 → 정식 atom(주입 목록 등록)으로 올린다. 「회고 써」「주간 회고」「월간 회고」「스킬 후보 뽑아」「atom 승격」 류 요청에 진입. 세션을 닫는 맥락이면 session-end 가 이 
 - `session-end` — `.claude/skills/session-end/SKILL.md` · 세션 종료 준비 워크플로를 5단계로 자동 수행합니다. 진입 키워드 "세션 종료", "세션 종료 준비", "회고", "마무리". 일간 회고 갱신 → atom/feedback/JIT 점검 → 스킬 생성·자동 개선 → 검증 grep → NEXT_SESSION·MEMORY 정합 점검을 순차적으
 - `session-recovery` — `.claude/skills/session-recovery/SKILL.md` · 끊긴 Claude Code 세션(Remote Control 포함)을 새 세션이 이어받는 절차 — 최근 트랜스크립트에서 사용자 발화·압축 요약·마지막 보고를 뽑고, 살아 있는 세션·교환 파일을 확인하고, 단절 원인을 Windows 이벤트 로그로 확정한다. 「세션 끊겼어」「이전 세션 복구해
 - `tool-curate` — `.claude/skills/tool-curate/SKILL.md` · 안 쓰는 도구/스크립트를 버전 관리 로그로 감사 점수화해 잘라낸다. 글로벌 스킬·wrapper·자동화 스크립트가 어느새 너무 많아져 정리하고 싶을 때, "기억" 대신 "최근 90일 사용 빈도"라는 숫자로 큐레이션 후보를 뽑을 때 사용하세요.
