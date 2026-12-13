@@ -31,7 +31,7 @@ The public edition of the harness a game designer with 24 years in the industry 
 | | Feature | In one line |
 |:-:|---|---|
 | 🧠 | **Inject only the memories you need, when you need them** | Every time you talk to the agent, it finds the rules · decisions · feedback (atoms) that fit the conversation and hands them to the AI first |
-| 🔁 | **A loop where retros become rules** | Across daily → weekly → monthly retros, only findings repeated more than three times are verified and promoted to formal rules |
+| 🔁 | **A loop where retros become rules** | A finding observed at least three times qualifies for candidate review. Promote it to a formal rule only after confirming that it helps in real work |
 | 📌 | **Don't lose the thread when the conversation is compacted** | Just before a long conversation is compacted, it saves a record, and after compaction it re-injects what to pick up next |
 | 🔒 | **Memory lives in a private repository** | Automatically pushes the memory folder to a private git repository at every session start and end |
 | 🧭 | **One role line per session** | Even with several sessions open at once, it settles who writes the shared files so they don't overwrite each other |
@@ -191,7 +191,7 @@ created: 2026-01-05                  # (optional) used for scoring
 
 ```mermaid
 flowchart LR
-    A[📝 Daily retro<br/>one line under “repeated findings”] --> B{Weekly: repeated more<br/>than three times?}
+    A[📝 Daily retro<br/>one line under “repeated findings”] --> B{Weekly: same finding<br/>observed at least three times?}
     B -- No --> A
     B -- Yes --> C[⏳ pending atom<br/>new_atom --pending]
     C --> D[🧪 Run for 1–4 weeks<br/>record in retros whether it helped]
@@ -226,7 +226,7 @@ python tools/kit_selfcheck.py      # ready when every item is ✅
 | **Gemini CLI** | `GEMINI.md` | `.gemini/settings.json` (only the prompt hook is named `BeforeAgent`) | Run `gemini` in the folder |
 | **Grok Build** | `AGENTS.md` | Reads `.claude/settings.json` as is | `grok` → `/hooks-trust` |
 
-Ask the agent 「사이드 프로젝트 일정 공유 도구 어디까지 했지?」. The sample memory is Korean, so test with this Korean sentence. If the sample atom (`project_sample`) comes up first, it works.
+Ask the agent 「사이드 프로젝트 일정 공유 도구 어디까지 했지?」. The sample memory is Korean, so test with this Korean sentence. The check passes if the hook output includes the sample atom (`project_sample`); other atoms may come first.
 
 > [!NOTE]
 > All four tools follow the same contract: "receive JSON on stdin, and add `hookSpecificOutput.additionalContext` from the stdout JSON to the context." So there is one set of hook files; only the config file and instruction file names differ per tool. Claude Code discovers skills by itself; the other tools look at the skill list at the end of `AGENTS.md` · `GEMINI.md`, then read and follow the `SKILL.md`.

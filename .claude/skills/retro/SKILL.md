@@ -1,6 +1,6 @@
 ---
 name: retro
-description: 일간·주간·월간 회고를 쓰고, 회고에서 세 번 넘게 반복된 발견을 pending atom → 측정 → 정식 atom(주입 목록 등록)으로 올린다. 「회고 써」「주간 회고」「월간 회고」「스킬 후보 뽑아」「atom 승격」 류 요청에 진입. 세션을 닫는 맥락이면 session-end 가 이 스킬의 일간 절차를 부른다.
+description: 일간·주간·월간 회고를 쓰고, 회고에서 같은 발견이 3회 이상 나오면 pending atom 후보로 검토하고, 실제 사용에서 유용했음을 확인한 뒤 정식 atom(주입 목록 등록)으로 올린다. 「회고 써」「주간 회고」「월간 회고」「스킬 후보 뽑아」「atom 승격」 류 요청에 진입. 세션을 닫는 맥락이면 session-end 가 이 스킬의 일간 절차를 부른다.
 ---
 
 # retro — 회고와 atom 승격
@@ -56,7 +56,7 @@ for f in sorted(glob.glob(os.path.expanduser(f"~/.claude/projects/{key}/*.jsonl"
 ## 2. 주간
 
 1. 그 주 `retro/daily/` 를 모두 읽는다.
-2. 공통 패턴 · 반복 이슈 · 진행 추이를 뽑는다. 「반복 발견」이 **세 번 넘게** 나온 것은 승격 후보로 표시한다(1회 = 우연, 2회 = 우연일 수도, 3회 = 패턴).
+2. 공통 패턴 · 반복 이슈 · 진행 추이를 뽑는다. 같은 발견이 **3회 이상** 나오면 pending 후보로 검토한다. 횟수만으로 정식 규칙으로 승격하지 않는다.
 3. 스킬 후보가 두 번 넘게 나오면 스킬을 만들자고 제안한다.
 4. `python tools/atom_autoscore.py` 리포트(Hot · Warm · Cold)를 붙인다. 회고에 다시 나오는 atom 이 위로 오는지 본다.
 
@@ -70,7 +70,7 @@ for f in sorted(glob.glob(os.path.expanduser(f"~/.claude/projects/{key}/*.jsonl"
 ## 4. 승격 게이트 — 반복 발견 → pending → 측정 → 정식 atom
 
 1. **발견(일간)**: 「반복 발견」에 한 줄. 판단 없이 흔적만 남긴다. 의무가 아니다. 비어도 된다.
-2. **패턴 확인(주간)**: 세 번 넘게 반복된 것만 후보로 올린다.
+2. **패턴 확인(주간)**: 같은 발견이 3회 이상 나온 경우에만 후보로 검토한다.
 3. **pending 만들기**:
    ```
    python tools/new_atom.py feedback pending-<이름> "<규칙 한 줄>" --keywords "<맥락 키워드>" --pending
@@ -79,7 +79,7 @@ for f in sorted(glob.glob(os.path.expanduser(f"~/.claude/projects/{key}/*.jsonl"
    - 사람이 세 가지를 확인한다.
      1. atom 하나가 책임 하나만 지는가
      2. 키워드가 그 맥락에만 맞는가
-     3. 정말 세 번 반복됐는가
+     3. 같은 발견이 실제로 3회 이상 나왔는가
 4. **운영 검증(1~4주)**: 실제 작업에서 그 규칙이 쓸모 있었는지 회고에 적는다. 그 이름이 회고에 몇 번 나왔는지 센다(`grep -rc "pending-<이름>" memory/retro`).
 5. **판정(`retro promote`)**: `memory/pending-*.md` 를 모두 모아 1주 넘은 것만 판정한다.
    - **승격**: 실제로 쓸모 있었다.

@@ -31,7 +31,7 @@ Ini edisi publik dari harness yang benar-benar dipakai seorang game designer ber
 | | Fitur | Penjelasan singkat |
 |:-:|---|---|
 | 🧠 | **Hanya memori yang perlu, tepat saat dibutuhkan** | Setiap kali Anda berbicara, harness mencari aturan · keputusan · umpan balik (atom) yang cocok dengan percakapan lalu memberikannya lebih dulu ke AI |
-| 🔁 | **Siklus retro menjadi aturan** | Hanya temuan yang berulang lebih dari tiga kali di retro harian → mingguan → bulanan yang dinaikkan menjadi aturan resmi setelah diverifikasi |
+| 🔁 | **Siklus retro menjadi aturan** | Jika temuan yang sama muncul setidaknya tiga kali, pertimbangkan sebagai kandidat. Jadikan aturan resmi hanya setelah terbukti berguna dalam pekerjaan nyata |
 | 📌 | **Tidak terputus meski percakapan dipadatkan** | Menyimpan catatan tepat sebelum percakapan panjang dipadatkan, lalu memasukkan kembali hal yang perlu dilanjutkan sesudahnya |
 | 🔒 | **Memori disimpan di repositori privat** | Mendorong folder memori ke repositori git privat secara otomatis di setiap awal · akhir sesi |
 | 🧭 | **Satu baris peran per sesi** | Meski beberapa sesi dibuka bersamaan, ditentukan siapa yang menulis berkas bersama agar tidak saling menimpa |
@@ -191,7 +191,7 @@ created: 2026-01-05                  # (opsional) dipakai untuk menghitung skor
 
 ```mermaid
 flowchart LR
-    A[📝 Retro harian<br/>satu baris 「temuan berulang」] --> B{Mingguan: berulang<br/>lebih dari tiga kali?}
+    A[📝 Retro harian<br/>satu baris 「temuan berulang」] --> B{Mingguan: temuan yang sama<br/>muncul setidaknya tiga kali?}
     B -- tidak --> A
     B -- ya --> C[⏳ atom pending<br/>new_atom --pending]
     C --> D[🧪 Dijalankan 1–4 minggu<br/>catat di retro apakah berguna]
@@ -226,7 +226,7 @@ python tools/kit_selfcheck.py      # jika semua item ✅, siap dipakai
 | **Gemini CLI** | `GEMINI.md` | `.gemini/settings.json` (hanya hook prompt yang bernama `BeforeAgent`) | Jalankan `gemini` di folder |
 | **Grok Build** | `AGENTS.md` | Membaca `.claude/settings.json` apa adanya | `grok` → `/hooks-trust` |
 
-Tanyakan ke agen 「사이드 프로젝트 일정 공유 도구 어디까지 했지?」. Contoh memorinya berbahasa Korea, jadi coba dengan kalimat Korea ini. Jika contoh atom (`project_sample`) muncul lebih dulu, berarti berhasil.
+Tanyakan ke agen 「사이드 프로젝트 일정 공유 도구 어디까지 했지?」. Contoh memorinya berbahasa Korea, jadi coba dengan kalimat Korea ini. Uji berhasil jika keluaran hook memuat atom contoh (`project_sample`), meski atom lain muncul lebih dulu.
 
 > [!NOTE]
 > Keempat alat memakai kontrak yang sama: 「menerima JSON lewat stdin, lalu menempelkan `hookSpecificOutput.additionalContext` dari JSON stdout ke konteks」. Karena itu berkas hook hanya satu set; yang berbeda per alat hanya nama berkas konfigurasi dan berkas instruksi. Claude Code menemukan skill sendiri, sedangkan alat lain melihat daftar skill di akhir `AGENTS.md` · `GEMINI.md` lalu membaca dan mengikuti `SKILL.md`.
