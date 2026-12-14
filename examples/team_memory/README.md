@@ -1,8 +1,12 @@
-# team_memory — 팀이 함께 쓰는 메모리 (선택 층)
+# team_memory — 팀이 함께 쓰는 메모리 (선택 층 · 예시)
+
+> **이 폴더는 예시라 그대로는 쓰이지 않는다(기본 꺼짐).** 도구 · 훅은 키트 안의 예시를 찾지 않는다.
+> 켜려면 이 폴더를 프로젝트 루트에 `team_memory/` 로 복사하고, 가상 팀원(`member-a`) · 예시 팀 atom 둘 · `shared/` 를 팀에 맞게 바꾼 뒤
+> `python tools/build_manifest.py` 를 돌린다. 복사하지 않고 시험만 하려면 `HARNESS_TEAM_DIR=examples/team_memory`.
 
 개인 `memory/` 가 「나 혼자의 규칙」이라면, `team_memory/` 는 **팀 전원이 함께 쓰는 규칙**이다.
 혼자 쓸 때는 필요 없다. 여러 사람이 같은 하네스를 쓰기 시작하면 이 폴더를 프로젝트 저장소에 두고 함께 나눈다.
-머리말 꼴과 검사는 [`SCHEMA.md`](../SCHEMA.md) §8 이 정본이다. 처음 만든 곳은 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 의 같은 이름 폴더다.
+머리말 꼴과 검사는 [`SCHEMA.md`](../../SCHEMA.md) §8 이 정본이다. 처음 만든 곳은 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 의 같은 이름 폴더다.
 
 ## 개인 memory 와 무엇이 다른가
 
@@ -41,7 +45,7 @@ team_memory/
 | `build_manifest.py` | atom 을 바꾼 뒤 | 개인 · 팀 주입 목록을 각각 다시 만든다 |
 | `lint_frontmatter.py` · `jit_check.py` | 점검 | 팀 atom 머리말과 팀 주입 목록도 함께 본다 |
 
-팀 폴더는 열린 프로젝트의 `team_memory/` 를 먼저 찾고, 없으면 키트 안의 이 예시 폴더를 쓴다. 다른 곳에 두려면 `HARNESS_TEAM_DIR`, 끄려면 `HARNESS_TEAM_DIR=off`.
+팀 폴더는 열린 프로젝트(또는 현재 폴더)의 `team_memory/` 만 찾는다. 없으면 팀 층은 꺼진 채로 둔다(개인 모드). 다른 곳에 두려면 `HARNESS_TEAM_DIR`, 있어도 끄려면 `HARNESS_TEAM_DIR=off`.
 
 ## 점수
 

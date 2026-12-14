@@ -39,7 +39,7 @@
 | 🧭 | **每个会话一行角色** | 即使同时打开多个会话，也事先定好由谁写共享文件，避免互相覆盖 |
 | 📚 | **把文档按层级堆叠** | 把策划 · 设计文档从原则（L0）到实现细节（L3）分成不同的层；层级倒置，或已确认的文档以草稿为依据时，由检查器捕获 |
 | 📋 | **待办台账** | 没做完的事每项一个文件，每次打开会话时用一行显示每个人的数量。没有依据就不能关闭 |
-| 👥 | **团队共享的记忆** | 把团队规则（`team_memory/`）与个人规则一起注入；会话开始时识别这是谁的会话，并载入此人的协作风格。识别不了就让 AI 询问 |
+| 👥 | **团队共享的记忆（可选）** | 把团队规则（`team_memory/`）与个人规则一起注入；会话开始时识别这是谁的会话，并载入此人的协作风格。识别不了就让 AI 询问 |
 | 🛡️ | **只拦截无法撤销的操作** | 会删除未提交修改的还原会先列出将被删除的文件，并需要确认 |
 | 🧪 | **会自我检查的套件** | 用四个工具的实际输入格式运行钩子，并确认故意弄坏的输入也能被捕获 |
 
@@ -248,10 +248,10 @@ refs: [L0_vision]        # 依据文档 — 已确认的文档以草稿为依据
 
 ### 👥 团队记忆（`team_memory/`，可选）
 
-- 只有多人使用同一套 harness 时才开启。把 `team_memory/` 放进项目仓库，大家一起拉取。个人 `memory/` 仍归各自所有。最早来自 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 中的同名文件夹，本工具包补上了工具这一侧（注入 · 检查 · 会话开始行）。
+- 只有多人使用同一套 harness 时才开启。把 `team_memory/` 放进项目仓库，大家一起拉取。个人 `memory/` 仍归各自所有。最早来自 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 中的同名文件夹，本工具包补上了工具这一侧（注入 · 检查 · 会话开始行）。**默认关闭。**把工具包的示例（`examples/team_memory/`）复制到项目根目录作为 `team_memory/`，并按团队改掉虚构成员和示例规则后即可开启。
 - **团队 atom（`atoms/`）** 与个人 atom 使用相同的前置元数据。注入钩子同时读取个人和团队的注入清单，团队 atom 带 `[팀]`（团队）标记注入。新建团队 atom 用 `python tools/new_atom.py … --team`（范围 团队 · 分数 60），清单由 `build_manifest.py` 分别为个人和团队生成。
 - **会话开始行（`team_line`）** 用 `users.md` 识别这是谁的会话，并载入此人的 `context.md`。没有线索或有两个以上匹配时，不去猜测而是让 AI 询问。在每台电脑上设置 `HARNESS_TEAM_MEMBER` 最可靠。
-- **共同规则（`shared/`）** 不注入，需要时再读。`shared/` · `atoms/` 只在复盘达成一致后才修改，其他成员的文件夹只读。把个人规则升为团队规则，走复盘技能晋升闸门的第 7 步。完整说明 = [`SCHEMA.md`](SCHEMA.md) §8 · [`team_memory/README.md`](team_memory/README.md)。
+- **共同规则（`shared/`）** 不注入，需要时再读。`shared/` · `atoms/` 只在复盘达成一致后才修改，其他成员的文件夹只读。把个人规则升为团队规则，走复盘技能晋升闸门的第 7 步。完整说明 = [`SCHEMA.md`](SCHEMA.md) §8 · [`examples/team_memory/README.md`](examples/team_memory/README.md)。
 
 ---
 
@@ -322,11 +322,12 @@ python tools/open_items.py add backup-script "주 1회 백업 스크립트를 �
 python tools/open_items.py close backup-script --by "커밋 abc1234"
 
 # 团队使用时：新建团队 atom（复盘达成一致后）→ 更新清单
+cp -r examples/team_memory team_memory   # 开启（首次一次）— 然后改掉虚构成员 · 示例规则
 python tools/new_atom.py feedback team_review_before_merge "합치기 전 한 명이 읽는다" --regex "합치|병합" --team
 python tools/build_manifest.py
 ```
 
-> 示例文档（`docs/`）和示例待办（`memory/open_items/`）也是虚构的。删掉后，会话开始的那一行 · 目录也会一起清空（运行一次 `python tools/doc_index.py`）。示例团队记忆（`team_memory/` 中的 `member-a` · 两个团队 atom · `shared/`）也是虚构的。作为团队使用前请删除或替换，再运行 `python tools/build_manifest.py`。
+> 示例文档（`docs/`）和示例待办（`memory/open_items/`）也是虚构的。删掉后，会话开始的那一行 · 目录也会一起清空（运行一次 `python tools/doc_index.py`）。示例团队记忆（`examples/team_memory/`）也是虚构的，默认关闭。
 
 **若要私下保存记忆**，在 `memory/` 中 `git init` 并添加**私有**远端。`hub_git_sync.py` 会在每次会话开始 · 结束时推送。
 
@@ -352,7 +353,7 @@ python tools/build_manifest.py
 | `CLAUDE_TRANSCRIPT_DIR` | 会话摘要要读取的对话记录文件夹 | 自动查找 |
 | `HARNESS_DOCS_DIR` | 直接指定文档文件夹 | 打开的文件夹 → 套件的 `docs/` |
 | `HARNESS_HANDOFF_DIR` | `handoff_close.py` 按名称查找交接的文件夹 | `~/.claude/personal/handoffs/` |
-| `HARNESS_TEAM_DIR` | 直接指定团队记忆文件夹（`off` 为关闭） | 打开的文件夹 → 工具包的 `team_memory/` |
+| `HARNESS_TEAM_DIR` | 直接指定团队记忆文件夹（`off` 为关闭） | 打开的文件夹中的 `team_memory/`（没有则关闭） |
 | `HARNESS_TEAM_MEMBER` | 这台电脑的团队成员名（`team_memory/<名字>/`）— 会话开始行最先查看 | `users.md` 中的工作文件夹线索 |
 | `HARNESS_GUARD_ASK_OFF` | 不询问直接放行的确认钩子名（逗号分隔，例：`revert_guard`） | — |
 | `HARNESS_UNATTENDED` | 为 `1` 时表示无人值守运行 — 在需要确认处拦截 | — |
@@ -372,7 +373,7 @@ python tools/build_manifest.py
 - **记忆系统** — 前置元数据检查（包括能否捕获故意弄坏的 atom）、注入清单 = atom 前置元数据、注入检查（包括不把行尾带注释的待晋升 atom 误报为遗漏，并能捕获不在清单中的 atom）、分数报告、复盘技能衔接、收件箱 → 会话摘要
 - **安全钩子 · 待办** — 在临时 git 仓库中跑还原的 18 种场景（应被拦下的和不应被拦下的）、会话开始的一行、台账前置元数据检查
 - **文档分层** — 文档检查（包括能否捕获层级倒置的文档）、新建文档 → 通过检查、目录 = 前置元数据
-- **团队记忆** — 团队 atom 注入（只对相符的请求注入 · 关闭）、会话开始时识别人员（没有线索或有两个匹配时是否询问）、`new_atom --team` → 清单 → 检查、检查工具能否捕获遗漏的团队 atom · 团队 → 个人的 related
+- **团队记忆** — 默认关闭（空的个人项目中不出现团队规则 · 成员提示）、团队 atom 注入（只对相符的请求注入 · 关闭）、会话开始时识别人员（没有线索或有两个匹配时是否询问）、`new_atom --team` → 清单 → 检查、检查工具能否捕获遗漏的团队 atom · 团队 → 个人的 related
 - **公开闸门** — 邮箱 · 电话号码 · 个人主目录路径 · 令牌（包括检查器是否真的能捕获的自测）
 
 ---
@@ -395,7 +396,7 @@ personal-harness-kit/
 ├── global-settings.example.json        # 全局安装用示例
 ├── docs/                               # 分层文档示例（虚构）+ 自动目录 INDEX.md
 ├── memory/                             # atom · 复盘 · 待办示例（虚构）
-├── team_memory/                        #（可选）团队记忆 — 团队 atom · 共同规则 · 成员名册 · 成员个人空间（虚构示例）
+├── examples/                           # 案例 · 示例 — 规则生命周期重现（rule-lifecycle/）· 团队记忆示例（team_memory/，默认关闭）
 └── tools/                              # 记忆 · 复盘 · 文档 · 待办工具与自检
 ```
 

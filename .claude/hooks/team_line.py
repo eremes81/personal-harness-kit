@@ -4,6 +4,7 @@
 어디서 도나: Claude Code · OpenAI Codex · Gemini CLI · Grok Build 의 SessionStart (open_items_line.py 와 같은 규약)
 무엇을 하나:
   - 팀 폴더를 찾는다(inject_memory.py · tools/frontmatter.py 와 같은 순서, SCHEMA.md §8). 없으면 아무것도 내지 않는다.
+    키트 안의 예시(examples/team_memory/)는 찾지 않는다 — 선택 기능은 처음부터 꺼져 있다.
   - team_memory/users.md 「특정하는 순서」대로 사람을 정한다:
       ① 환경변수 HARNESS_TEAM_MEMBER  ② 열린 폴더 경로에 「작업 폴더 단서」가 든 줄이 딱 하나일 때.
   - 정해지면 <이름>/context.md 본문(앞 1,500자)을 넣는다. 못 정하거나 단서가 둘 이상 맞으면
@@ -31,7 +32,7 @@ def team_dir(payload: dict) -> Path | None:
     for key in ("cwd", "workspaceRoot"):
         if isinstance(payload.get(key), str) and payload[key].strip() not in ("", "."):
             cands.append(Path(payload[key]) / "team_memory")
-    cands += [Path(__file__).resolve().parents[2] / "team_memory", Path.cwd() / "team_memory"]
+    cands.append(Path.cwd() / "team_memory")
     for d in cands:
         if (d / "users.md").exists() or (d / "atoms").is_dir():
             return d

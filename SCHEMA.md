@@ -184,7 +184,7 @@ resolved_by: "커밋 abc1234"             # status: done · dropped 일 때 필�
 
 ## 8. 팀 메모리 — `team_memory/` (선택 층)
 
-여러 사람이 같은 하네스를 쓸 때만 켭니다. 프로젝트 저장소에 `team_memory/` 를 두고 팀원 모두가 함께 받습니다. 개인 `memory/` 는 그대로 각자의 것입니다. 처음 만든 곳은 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 의 같은 이름 폴더이고, 이 키트는 도구 쪽(주입 · 검사 · 세션 시작 줄)을 붙였습니다.
+여러 사람이 같은 하네스를 쓸 때만 켭니다. **기본은 꺼져 있습니다** — 키트의 예시(`examples/team_memory/`)를 프로젝트 루트에 `team_memory/` 로 복사하고 가상 팀원 · 예시 규칙을 바꾸면 켜집니다. 프로젝트 저장소에 `team_memory/` 를 두고 팀원 모두가 함께 받습니다. 개인 `memory/` 는 그대로 각자의 것입니다. 처음 만든 곳은 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 의 같은 이름 폴더이고, 이 키트는 도구 쪽(주입 · 검사 · 세션 시작 줄)을 붙였습니다.
 
 ```
 team_memory/
@@ -204,7 +204,7 @@ team_memory/
 | 새로 만들 때 기본 점수 | 50 | 60 — 상시 규칙(100)보다는 낮게 둔다 |
 | `related` 가 가리켜도 되는 것 | 개인 · 팀 atom | **팀 atom 만**(팀원 PC 에 내 개인 atom 은 없다) |
 
-**폴더 찾기** — 도구 · 훅이 같은 순서로 찾습니다: ① `HARNESS_TEAM_DIR`(값이 `off` 면 끈다) ② 열린 폴더(`CLAUDE_PROJECT_DIR` · `GEMINI_PROJECT_DIR`)의 `team_memory/` ③ 키트 안의 `team_memory/`(예시) ④ 현재 폴더의 `team_memory/`. 팀 메모리는 프로젝트에 속하므로 열린 폴더가 키트보다 먼저입니다.
+**폴더 찾기** — 도구 · 훅이 같은 순서로 찾습니다: ① `HARNESS_TEAM_DIR`(값이 `off` 면 끈다) ② 열린 폴더(`CLAUDE_PROJECT_DIR` · `GEMINI_PROJECT_DIR`)의 `team_memory/` ③ 현재 폴더의 `team_memory/`. 키트 안의 예시는 찾지 않습니다 — 선택 기능이라 처음부터 꺼져 있어야 해서입니다(2026-12-14 외부 리뷰: 빈 개인 프로젝트에서 가상 팀원 문구와 예시 팀 규칙이 떴다). 키트 안에서 예시를 시험만 하려면 `HARNESS_TEAM_DIR=examples/team_memory`.
 
 **주입** — `inject_memory.py` 가 개인 주입 목록과 팀 주입 목록을 함께 읽고 점수 순으로 최대 3개를 넣습니다. 팀 것은 `[JIT Inject] [팀] <이름>` 으로 표시됩니다. 둘 중 하나만 있어도 돕니다.
 

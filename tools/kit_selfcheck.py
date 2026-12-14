@@ -8,7 +8,7 @@
 #  8 머리말 검사(+자기 시험) · 9 주입 목록 = atom 머리말 · 10 주입 점검(+자기 시험) · 11 점수 리포트 · 12 회고 스킬
 #  13 상태 표시줄 · 14 압축 인계 자체 시험 · 15 회고 수신함 → 세션 요약 · 16 명령 · 17 규칙 수명주기
 #  18 안전 훅 · 남은 일 훅 자체 시험 · 19 문서 레이어(검사 + 자기 시험 · 목차 · 새 문서) · 20 남은 일 대장
-#  21 팀 메모리(팀 atom 주입 · 세션 시작 줄 · new_atom --team · 점검기 자기 시험)
+#  21 팀 메모리(기본 꺼짐 · 켠 뒤 주입 · 세션 시작 줄 · new_atom --team · 점검기 자기 시험 · 예시 폴더 점검)
 #  훅은 임시 홈 폴더에서 돌린다 — 이 PC 의 ~/.claude 를 건드리지 않는다.
 #  의존성: 파이썬 표준 라이브러리만.
 # ============================================================================
@@ -339,38 +339,54 @@ def check_team():
         home = Path(t) / "home"
         home.mkdir()
 
-        def hook(script, payload, extra=None):
+        def hook(script, payload, extra=None, cwd=None):
             env = env_for(home)
             env.update(extra or {})
             pr = subprocess.run([sys.executable, str(HOOKS / f"{script}.py")],
                                 input=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-                                capture_output=True, env=env, cwd=str(ROOT), timeout=60)
+                                capture_output=True, env=env, cwd=str(cwd or ROOT), timeout=60)
             data, _ = parse(pr.stdout.decode("utf-8", errors="replace").strip())
             return (data or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
 
-        # ① 주입: 커밋 요청 = 팀 atom 이 [팀] 으로 들어감 · 다른 요청 = 안 들어감 · 끄면 안 들어감
+        mem2, team2 = Path(t) / "memory", Path(t) / "team_memory"
+        shutil.copytree(ROOT / "memory", mem2)
+        shutil.copytree(ROOT / "examples" / "team_memory", team2)
+        on_env = {"HARNESS_TEAM_DIR": str(team2)}
         up = {"hook_event_name": "UserPromptSubmit"}
+        ss = {"hook_event_name": "SessionStart"}
         commit_req = "이번 변경 커밋 메시지 써 줘"
-        on = hook("inject_memory", {**up, "prompt": commit_req})
+
+        # ⓪ 기본 꺼짐: 팀 폴더가 없는 빈 개인 프로젝트 · 키트 폴더에서 기본 설정으로 돌리면 팀 층이 하나도 안 보여야 한다
+        #    (2026-12-14 외부 리뷰: 예전에는 키트 안 예시로 넘어가 가상 팀원 문구와 예시 팀 규칙이 떴다)
+        empty = Path(t) / "empty-personal-project"
+        empty.mkdir()
+        proj = {"CLAUDE_PROJECT_DIR": str(empty)}
+        d_inject = hook("inject_memory", {**up, "prompt": commit_req}, proj, cwd=empty)
+        d_line = hook("team_line", {**ss, "cwd": str(empty)}, proj, cwd=empty)
+        k_inject = hook("inject_memory", {**up, "prompt": commit_req})
+        k_line = hook("team_line", {**ss, "cwd": "."})
+        ok = "[팀]" not in d_inject and d_line == "" and "[팀]" not in k_inject and k_line == ""
+        mark("OK" if ok else "FAIL", "21 팀 메모리 기본 꺼짐(빈 개인 프로젝트 · 키트 폴더)",
+             "팀 규칙 주입 0 · 세션 시작 줄 없음 — 켜려면 프로젝트에 team_memory/" if ok else
+             f"빈 프로젝트 주입={'[팀]' in d_inject} 줄={d_line[:30]!r} · 키트 주입={'[팀]' in k_inject} 줄={k_line[:30]!r}")
+
+        # ① 켠 뒤 주입: 커밋 요청 = 팀 atom 이 [팀] 으로 들어감 · 다른 요청 = 안 들어감 · off = 안 들어감
+        on = hook("inject_memory", {**up, "prompt": commit_req}, on_env)
         off = hook("inject_memory", {**up, "prompt": commit_req}, {"HARNESS_TEAM_DIR": "off"})
-        other = hook("inject_memory", {**up, "prompt": SAMPLE_PROMPT})
+        other = hook("inject_memory", {**up, "prompt": SAMPLE_PROMPT}, on_env)
         ok = "[팀] team_commit_name_tag" in on and "[팀]" not in off and "[팀]" not in other and EXPECT_ATOM in other
-        mark("OK" if ok else "FAIL", "21 팀 atom 주입(개인 목록과 함께)",
+        mark("OK" if ok else "FAIL", "21 팀 atom 주입(켠 뒤, 개인 목록과 함께)",
              "커밋 요청 = [팀] 주입 · 다른 요청 = 안 들어감 · HARNESS_TEAM_DIR=off = 꺼짐" if ok else
              f"on={'[팀]' in on} off={'[팀]' in off} other={'[팀]' in other}")
 
-        # ② 세션 시작 줄: 단서 맞음 = 그 사람 스타일 · 단서 없음 = 묻기 · 단서 둘 = 묻기 · 끔 = 조용
-        mem2, team2 = Path(t) / "memory", Path(t) / "team_memory"
-        shutil.copytree(ROOT / "memory", mem2)
-        shutil.copytree(ROOT / "team_memory", team2)
+        # ② 세션 시작 줄(켠 뒤): 단서 맞음 = 그 사람 스타일 · 단서 없음 = 묻기 · 단서 둘 = 묻기 · off = 조용
         work = Path(t) / "side-project-a"
         work.mkdir()
-        ss = {"hook_event_name": "SessionStart"}
-        named = hook("team_line", {**ss, "cwd": str(work)})
-        nobody = hook("team_line", {**ss, "cwd": "."})
+        named = hook("team_line", {**ss, "cwd": str(work)}, on_env)
+        nobody = hook("team_line", {**ss, "cwd": "."}, on_env)
         users = team2 / "users.md"
         users.write_text(users.read_text(encoding="utf-8") + "| member-b | side-project | 단서 겹침 시험 |\n", encoding="utf-8")
-        both = hook("team_line", {**ss, "cwd": str(work)}, {"HARNESS_TEAM_DIR": str(team2)})
+        both = hook("team_line", {**ss, "cwd": str(work)}, on_env)
         quiet = hook("team_line", ss, {"HARNESS_TEAM_DIR": "off"})
         ok = ("이 세션 = member-a" in named and "협업 스타일" in named and "추측하지 말고 묻는다" in nobody
               and "둘 이상" in both and "추측하지 말고 묻는다" in both and quiet == "")
@@ -403,6 +419,15 @@ def check_team():
               and rc4 == 1 and "[REL]" in out4 and "team_selfcheck_unlisted" in out4)
         mark("OK" if ok else "FAIL", "21 팀 점검 자기 시험(빠진 팀 atom · 팀 → 개인 related)",
              "jit_check · lint_frontmatter 가 모두 잡음" if ok else f"jit_check rc={rc3} · lint rc={rc4} {out4[-120:]!r}")
+
+    # ⑤ 예시 폴더 점검: 기본 꺼짐이라 8 · 9 · 10번이 예시를 보지 않는다. 예시가 낡지 않게 경로로 직접 본다(읽기만).
+    ex = {"HARNESS_TEAM_DIR": str(ROOT / "examples" / "team_memory")}
+    r1, o1 = run_tool("lint_frontmatter.py", extra_env=ex)
+    r2, o2 = run_tool("build_manifest.py", "--check", extra_env=ex)
+    r3, o3 = run_tool("jit_check.py", extra_env=ex)
+    ok = r1 == 0 and r2 == 0 and r3 == 0 and "팀 주입 목록" in o2 and "7. 팀 주입 목록" in o3
+    mark("OK" if ok else "FAIL", "21 팀 예시(examples/team_memory) 머리말 · 목록 · 점검",
+         "머리말 검사 · 팀 목록 = 머리말 · 주입 점검 모두 통과" if ok else f"lint rc={r1} · 목록 rc={r2} · 점검 rc={r3}")
 
 
 def check_mirrors():

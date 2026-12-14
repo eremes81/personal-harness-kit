@@ -39,7 +39,7 @@ The public edition of the harness a game designer with 24 years in the industry 
 | 🧭 | **One role line per session** | Even with several sessions open at once, it settles who writes the shared files so they don't overwrite each other |
 | 📚 | **Stack documents in a hierarchy** | Splits planning · design documents into layers from principles (L0) down to implementation details (L3), and the checker catches it when the hierarchy is inverted or a confirmed document rests on a draft |
 | 📋 | **Open-items ledger** | Keeps each unfinished item as one file, and shows the count per person in one line every time you open a session. Nothing closes without evidence |
-| 👥 | **Memory the team shares** | Injects team rules (`team_memory/`) together with personal ones, and at session start identifies whose session it is and loads that person's working style. If it can't tell, it has the AI ask |
+| 👥 | **Memory the team shares (optional)** | Injects team rules (`team_memory/`) together with personal ones, and at session start identifies whose session it is and loads that person's working style. If it can't tell, it has the AI ask |
 | 🛡️ | **Block only irreversible actions** | Before a revert that would erase uncommitted edits, shows the files that would be lost and asks for confirmation |
 | 🧪 | **A kit that checks itself** | Runs the hooks with the four tools' actual input formats, and checks that deliberately broken input is caught too |
 
@@ -248,10 +248,10 @@ refs: [L0_vision]        # rationale documents — notifies you if a confirmed d
 
 ### 👥 Team memory (`team_memory/`, optional)
 
-- Turn it on only when several people use the same harness. Put `team_memory/` in the project repository so everyone pulls it. Personal `memory/` stays each person's own. It started as the folder of the same name in [harness-starter-kit](https://github.com/eremes81/harness-starter-kit); this kit adds the tooling side (injection · checks · session-start line).
+- Turn it on only when several people use the same harness. Put `team_memory/` in the project repository so everyone pulls it. Personal `memory/` stays each person's own. It started as the folder of the same name in [harness-starter-kit](https://github.com/eremes81/harness-starter-kit); this kit adds the tooling side (injection · checks · session-start line). **It is off by default.** Copy the kit's example (`examples/team_memory/`) to `team_memory/` at your project root and replace the fictional member and example rules to turn it on.
 - **Team atoms (`atoms/`)** use the same frontmatter as personal atoms. The injection hook reads the personal and team injection lists together and injects team atoms marked `[팀]` (team). Create a new team atom with `python tools/new_atom.py … --team` (scope team · score 60); `build_manifest.py` builds the personal and team lists separately.
 - **The session-start line (`team_line`)** uses `users.md` to identify whose session it is and loads that person's `context.md`. If there is no clue or two or more clues match, it does not guess and has the AI ask. Setting `HARNESS_TEAM_MEMBER` on each machine is the most reliable.
-- **Shared rules (`shared/`)** are not injected; read them when needed. Change `shared/` · `atoms/` only after the retro agrees, and only read other members' folders. Promoting a personal rule to the team follows step 7 of the retro skill's promotion gate. Full details = [`SCHEMA.md`](SCHEMA.md) §8 · [`team_memory/README.md`](team_memory/README.md).
+- **Shared rules (`shared/`)** are not injected; read them when needed. Change `shared/` · `atoms/` only after the retro agrees, and only read other members' folders. Promoting a personal rule to the team follows step 7 of the retro skill's promotion gate. Full details = [`SCHEMA.md`](SCHEMA.md) §8 · [`examples/team_memory/README.md`](examples/team_memory/README.md).
 
 ---
 
@@ -322,11 +322,12 @@ python tools/open_items.py add backup-script "주 1회 백업 스크립트를 �
 python tools/open_items.py close backup-script --by "커밋 abc1234"
 
 # When used as a team: create a team atom (after the retro agrees) → refresh the lists
+cp -r examples/team_memory team_memory   # turn it on (once) — then replace the fictional member · example rules
 python tools/new_atom.py feedback team_review_before_merge "합치기 전 한 명이 읽는다" --regex "합치|병합" --team
 python tools/build_manifest.py
 ```
 
-> The example documents (`docs/`) and example open items (`memory/open_items/`) are fictional too. If you delete them, the session-start line · table of contents empty out along with them (run `python tools/doc_index.py` once). The example team memory (`member-a`, the two team atoms, and `shared/` in `team_memory/`) is fictional too. Delete or replace it before using it as a team, then run `python tools/build_manifest.py`.
+> The example documents (`docs/`) and example open items (`memory/open_items/`) are fictional too. If you delete them, the session-start line · table of contents empty out along with them (run `python tools/doc_index.py` once). The example team memory (`examples/team_memory/`) is fictional too and off by default.
 
 **To keep memory private**, run `git init` inside `memory/` and add a **private** remote. `hub_git_sync.py` pushes it at every session start and end.
 
@@ -352,7 +353,7 @@ python tools/build_manifest.py
 | `CLAUDE_TRANSCRIPT_DIR` | Transcript folder the session digest reads | Auto-detected |
 | `HARNESS_DOCS_DIR` | Sets the documents folder directly | Opened folder → the kit's `docs/` |
 | `HARNESS_HANDOFF_DIR` | Folder where `handoff_close.py` looks up handoffs by name | `~/.claude/personal/handoffs/` |
-| `HARNESS_TEAM_DIR` | Point to the team memory folder directly (`off` turns it off) | Open folder → the kit's `team_memory/` |
+| `HARNESS_TEAM_DIR` | Point to the team memory folder directly (`off` turns it off) | `team_memory/` in the open folder (off if absent) |
 | `HARNESS_TEAM_MEMBER` | This machine's team member name (`team_memory/<name>/`) — the session-start line checks it first | Work-folder clue in `users.md` |
 | `HARNESS_GUARD_ASK_OFF` | Names of confirmation hooks to pass without asking (comma-separated, e.g. `revert_guard`) | — |
 | `HARNESS_UNATTENDED` | `1` means an unattended run — blocks where it would ask for confirmation | — |
@@ -372,7 +373,7 @@ One run of `python tools/kit_selfcheck.py` checks everything below. The hooks ru
 - **Memory system** — frontmatter lint (including whether it catches a deliberately broken atom), injection list = atom frontmatter, injection check (including that an atom awaiting promotion with a trailing comment is not flagged as missing, and that an unlisted atom is caught), score report, retro skill wiring, inbox → session digest
 - **Safety hooks · open items** — 18 revert scenarios in a temporary git repository (what must be caught and what must not be), the session-start line, ledger frontmatter lint
 - **Document layers** — document lint (including whether it catches a document whose hierarchy is inverted), new document → passes lint, table of contents = frontmatter
-- **Team memory** — team atom injection (only for matching requests · turning it off), identifying the person at session start (asks when there is no clue or two), `new_atom --team` → list → check, whether the checkers catch a missing team atom · a team → personal related
+- **Team memory** — off by default (no team rules or member line in an empty personal project), team atom injection (only for matching requests · turning it off), identifying the person at session start (asks when there is no clue or two), `new_atom --team` → list → check, whether the checkers catch a missing team atom · a team → personal related
 - **Publishing gate** — emails · phone numbers · personal home paths · tokens (including a self-test that the checker really catches them)
 
 ---
@@ -395,7 +396,7 @@ personal-harness-kit/
 ├── global-settings.example.json        # example for a global install
 ├── docs/                               # layer document examples (fictional) + auto-generated table of contents INDEX.md
 ├── memory/                             # atom · retro · open-item examples (fictional)
-├── team_memory/                        # (optional) team memory — team atoms · shared rules · roster · per-member spaces (fictional example)
+├── examples/                           # case study · examples — rule-lifecycle replay (rule-lifecycle/) · team memory example (team_memory/, off by default)
 └── tools/                              # memory · retro · document · open-items tools and the self-check
 ```
 

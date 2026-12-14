@@ -39,7 +39,7 @@
 | 🧭 | **每個會話一行角色** | 即使同時開啟多個會話，也事先定好由誰寫入共享檔案，彼此不會互相覆寫 |
 | 📚 | **把文件按層級堆疊** | 把策劃 · 設計文件從原則（L0）到實作細節（L3）分成不同的層；層級倒置，或已確認的文件以草稿為依據時，由檢查器抓出 |
 | 📋 | **待辦台帳** | 沒做完的事每項一個檔案，每次開啟會話時用一行顯示每個人的數量。沒有依據就無法關閉 |
-| 👥 | **團隊共用的記憶** | 把團隊規則（`team_memory/`）與個人規則一起注入；會話開始時辨識這是誰的會話，並載入此人的協作風格。辨識不了就讓 AI 詢問 |
+| 👥 | **團隊共用的記憶（選用）** | 把團隊規則（`team_memory/`）與個人規則一起注入；會話開始時辨識這是誰的會話，並載入此人的協作風格。辨識不了就讓 AI 詢問 |
 | 🛡️ | **只擋下無法復原的動作** | 會刪除未提交修改的還原會先列出將被刪除的檔案，並需要確認 |
 | 🧪 | **會自我檢查的套件** | 用四個工具的實際輸入格式執行鉤子，並確認連故意弄壞的輸入也能抓到 |
 
@@ -248,10 +248,10 @@ refs: [L0_vision]        # 依據文件 — 已確認的文件以草稿為依據
 
 ### 👥 團隊記憶（`team_memory/`，選用）
 
-- 只有多人使用同一套 harness 時才開啟。把 `team_memory/` 放進專案倉庫，大家一起拉取。個人 `memory/` 仍歸各自所有。最早來自 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 中的同名資料夾，本工具包補上了工具這一側（注入 · 檢查 · 會話開始行）。
+- 只有多人使用同一套 harness 時才開啟。把 `team_memory/` 放進專案倉庫，大家一起拉取。個人 `memory/` 仍歸各自所有。最早來自 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 中的同名資料夾，本工具包補上了工具這一側（注入 · 檢查 · 會話開始行）。**預設為關閉。**把工具包的範例（`examples/team_memory/`）複製到專案根目錄作為 `team_memory/`，並依團隊改掉虛構成員與範例規則後即可開啟。
 - **團隊 atom（`atoms/`）** 與個人 atom 使用相同的前置中繼資料。注入鉤子同時讀取個人與團隊的注入清單，團隊 atom 帶 `[팀]`（團隊）標記注入。新建團隊 atom 用 `python tools/new_atom.py … --team`（範圍 團隊 · 分數 60），清單由 `build_manifest.py` 分別為個人與團隊產生。
 - **會話開始行（`team_line`）** 用 `users.md` 辨識這是誰的會話，並載入此人的 `context.md`。沒有線索或有兩個以上符合時，不去猜測而是讓 AI 詢問。在每台電腦上設定 `HARNESS_TEAM_MEMBER` 最可靠。
-- **共同規則（`shared/`）** 不注入，需要時再讀。`shared/` · `atoms/` 只在復盤達成共識後才修改，其他成員的資料夾只讀。把個人規則升為團隊規則，走復盤技能晉升關卡的第 7 步。完整說明 = [`SCHEMA.md`](SCHEMA.md) §8 · [`team_memory/README.md`](team_memory/README.md)。
+- **共同規則（`shared/`）** 不注入，需要時再讀。`shared/` · `atoms/` 只在復盤達成共識後才修改，其他成員的資料夾只讀。把個人規則升為團隊規則，走復盤技能晉升關卡的第 7 步。完整說明 = [`SCHEMA.md`](SCHEMA.md) §8 · [`examples/team_memory/README.md`](examples/team_memory/README.md)。
 
 ---
 
@@ -322,11 +322,12 @@ python tools/open_items.py add backup-script "주 1회 백업 스크립트를 �
 python tools/open_items.py close backup-script --by "커밋 abc1234"
 
 # 團隊使用時：新建團隊 atom（復盤達成共識後）→ 更新清單
+cp -r examples/team_memory team_memory   # 開啟（首次一次）— 然後改掉虛構成員 · 範例規則
 python tools/new_atom.py feedback team_review_before_merge "합치기 전 한 명이 읽는다" --regex "합치|병합" --team
 python tools/build_manifest.py
 ```
 
-> 範例文件（`docs/`）與範例待辦（`memory/open_items/`）也是虛構的。刪掉後，會話開始的那一行 · 目錄也會一起清空（執行一次 `python tools/doc_index.py`）。範例團隊記憶（`team_memory/` 中的 `member-a` · 兩個團隊 atom · `shared/`）也是虛構的。作為團隊使用前請刪除或替換，再執行 `python tools/build_manifest.py`。
+> 範例文件（`docs/`）與範例待辦（`memory/open_items/`）也是虛構的。刪掉後，會話開始的那一行 · 目錄也會一起清空（執行一次 `python tools/doc_index.py`）。範例團隊記憶（`examples/team_memory/`）也是虛構的，預設關閉。
 
 **若要私下保存記憶**，在 `memory/` 中執行 `git init` 並加入**私有**遠端。`hub_git_sync.py` 會在每次會話開始 · 結束時推送。
 
@@ -352,7 +353,7 @@ python tools/build_manifest.py
 | `CLAUDE_TRANSCRIPT_DIR` | 會話摘要要讀取的對話紀錄資料夾 | 自動搜尋 |
 | `HARNESS_DOCS_DIR` | 直接指定文件資料夾 | 開啟的資料夾 → 套件的 `docs/` |
 | `HARNESS_HANDOFF_DIR` | `handoff_close.py` 依名稱尋找交接的資料夾 | `~/.claude/personal/handoffs/` |
-| `HARNESS_TEAM_DIR` | 直接指定團隊記憶資料夾（`off` 為關閉） | 開啟的資料夾 → 工具包的 `team_memory/` |
+| `HARNESS_TEAM_DIR` | 直接指定團隊記憶資料夾（`off` 為關閉） | 開啟的資料夾中的 `team_memory/`（沒有則關閉） |
 | `HARNESS_TEAM_MEMBER` | 這台電腦的團隊成員名稱（`team_memory/<名稱>/`）— 會話開始行最先查看 | `users.md` 中的工作資料夾線索 |
 | `HARNESS_GUARD_ASK_OFF` | 不詢問直接放行的確認鉤子名稱（逗號分隔，例如 `revert_guard`） | — |
 | `HARNESS_UNATTENDED` | 為 `1` 時表示無人值守執行 — 在需要確認處擋下 | — |
@@ -372,7 +373,7 @@ python tools/build_manifest.py
 - **記憶系統** — 前置中繼資料檢查（包括能否抓到故意弄壞的 atom）、注入清單 = atom 前置中繼資料、注入檢查（包括不把行尾帶註解的待晉升 atom 誤報為遺漏，並能抓到不在清單中的 atom）、分數報告、復盤技能連結、收件匣 → 會話摘要
 - **安全鉤子 · 待辦** — 在臨時 git 倉庫中跑還原的 18 種情境（應被擋下的與不應被擋下的）、會話開始的一行、台帳前置中繼資料檢查
 - **文件分層** — 文件檢查（包括能否抓到層級倒置的文件）、新建文件 → 通過檢查、目錄 = 前置中繼資料
-- **團隊記憶** — 團隊 atom 注入（只對相符的請求注入 · 關閉）、會話開始時辨識人員（沒有線索或有兩個符合時是否詢問）、`new_atom --team` → 清單 → 檢查、檢查工具能否抓到遺漏的團隊 atom · 團隊 → 個人的 related
+- **團隊記憶** — 預設關閉（空的個人專案中不出現團隊規則 · 成員提示）、團隊 atom 注入（只對相符的請求注入 · 關閉）、會話開始時辨識人員（沒有線索或有兩個符合時是否詢問）、`new_atom --team` → 清單 → 檢查、檢查工具能否抓到遺漏的團隊 atom · 團隊 → 個人的 related
 - **公開關卡** — 電子郵件 · 電話號碼 · 個人家目錄路徑 · token（包括確認檢查器真的能抓到的自我測試）
 
 ---
@@ -395,7 +396,7 @@ personal-harness-kit/
 ├── global-settings.example.json        # 全域安裝用範例
 ├── docs/                               # 分層文件範例（虛構）+ 自動目錄 INDEX.md
 ├── memory/                             # atom · 復盤 · 待辦範例（虛構）
-├── team_memory/                        #（選用）團隊記憶 — 團隊 atom · 共同規則 · 成員名冊 · 成員個人空間（虛構範例）
+├── examples/                           # 案例 · 範例 — 規則生命週期重現（rule-lifecycle/）· 團隊記憶範例（team_memory/，預設關閉）
 └── tools/                              # 記憶 · 復盤 · 文件 · 待辦工具與自我檢查
 ```
 

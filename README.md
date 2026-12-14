@@ -39,7 +39,7 @@
 | 🧭 | **세션마다 역할 한 줄** | 여러 세션을 동시에 띄워도 공유 파일을 누가 쓰는지 정해 서로 덮어쓰지 않습니다 |
 | 📚 | **문서를 위계로 쌓기** | 기획 · 설계 문서를 원칙(L0)부터 구현 상세(L3)까지 레이어로 나누고, 위계가 거꾸로 서거나 확정 문서가 초안을 근거로 삼으면 검사기가 잡습니다 |
 | 📋 | **남은 일 대장** | 끝내지 못한 일을 항목 하나에 파일 하나로 두고, 세션을 열 때마다 사람별 수를 한 줄로 보입니다. 근거 없이는 닫히지 않습니다 |
-| 👥 | **팀이 함께 쓰는 메모리** | 팀 규칙(`team_memory/`)을 개인 규칙과 함께 주입하고, 세션을 열면 누구의 세션인지 특정해 그 사람의 협업 스타일을 넣습니다. 모르면 묻게 합니다 |
+| 👥 | **팀이 함께 쓰는 메모리(선택)** | 팀 규칙(`team_memory/`)을 개인 규칙과 함께 주입하고, 세션을 열면 누구의 세션인지 특정해 그 사람의 협업 스타일을 넣습니다. 모르면 묻게 합니다 |
 | 🛡️ | **되돌릴 수 없는 동작만 막기** | 커밋 안 한 수정을 지우는 되돌리기는 지워질 파일을 보이고 확인을 받습니다 |
 | 🧪 | **스스로 검사하는 키트** | 네 도구의 실제 입력 형식으로 훅을 돌려 보고, 일부러 망가뜨린 입력도 잡는지 확인합니다 |
 
@@ -248,10 +248,10 @@ refs: [L0_vision]        # 근거 문서 — 확정 문서가 초안을 근거�
 
 ### 👥 팀 메모리 (`team_memory/`, 선택)
 
-- 여러 사람이 같은 하네스를 쓸 때만 켭니다. 프로젝트 저장소에 `team_memory/` 를 두고 함께 받습니다. 개인 `memory/` 는 그대로 각자의 것입니다. 처음 만든 곳은 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 의 같은 이름 폴더이고, 이 키트는 도구 쪽(주입 · 검사 · 세션 시작 줄)을 붙였습니다.
+- 여러 사람이 같은 하네스를 쓸 때만 켭니다. 프로젝트 저장소에 `team_memory/` 를 두고 함께 받습니다. 개인 `memory/` 는 그대로 각자의 것입니다. 처음 만든 곳은 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 의 같은 이름 폴더이고, 이 키트는 도구 쪽(주입 · 검사 · 세션 시작 줄)을 붙였습니다. **기본은 꺼져 있습니다.** 키트의 예시(`examples/team_memory/`)를 프로젝트 루트에 `team_memory/` 로 복사하고 가상 팀원 · 예시 규칙을 팀에 맞게 바꾸면 켜집니다.
 - **팀 atom(`atoms/`)** 은 개인 atom 과 같은 머리말입니다. 주입 훅이 개인 · 팀 주입 목록을 함께 읽어 `[팀]` 표시로 넣습니다. 새 팀 atom 은 `python tools/new_atom.py … --team`(범위 팀 · 점수 60), 목록은 `build_manifest.py` 가 개인 · 팀 각각 만듭니다.
 - **세션 시작 줄(`team_line`)** 이 `users.md` 로 누구의 세션인지 특정해 그 사람의 `context.md` 를 넣습니다. 단서가 없거나 둘 이상 맞으면 추측하지 않고 묻게 합니다. PC 마다 `HARNESS_TEAM_MEMBER` 를 두면 가장 확실합니다.
-- **공통 규칙(`shared/`)** 은 주입하지 않고 필요할 때 읽습니다. `shared/` · `atoms/` 는 회고에서 합의한 뒤에만 고치고, 다른 팀원 폴더는 읽기만 합니다. 개인 규칙을 팀으로 올리는 길은 회고 스킬 승격 게이트 7번입니다. 전체 = [`SCHEMA.md`](SCHEMA.md) §8 · [`team_memory/README.md`](team_memory/README.md).
+- **공통 규칙(`shared/`)** 은 주입하지 않고 필요할 때 읽습니다. `shared/` · `atoms/` 는 회고에서 합의한 뒤에만 고치고, 다른 팀원 폴더는 읽기만 합니다. 개인 규칙을 팀으로 올리는 길은 회고 스킬 승격 게이트 7번입니다. 전체 = [`SCHEMA.md`](SCHEMA.md) §8 · [`examples/team_memory/README.md`](examples/team_memory/README.md).
 
 ---
 
@@ -322,11 +322,12 @@ python tools/open_items.py add backup-script "주 1회 백업 스크립트를 �
 python tools/open_items.py close backup-script --by "커밋 abc1234"
 
 # 팀으로 쓸 때: 팀 atom 만들기(회고 합의 뒤) → 목록 갱신
+cp -r examples/team_memory team_memory   # 켜기(처음 한 번) — 가상 팀원 · 예시 규칙은 고친다
 python tools/new_atom.py feedback team_review_before_merge "합치기 전 한 명이 읽는다" --regex "합치|병합" --team
 python tools/build_manifest.py
 ```
 
-> 예시 문서(`docs/`)와 예시 남은 일(`memory/open_items/`)도 가상입니다. 지우면 세션 시작 줄 · 목차가 함께 비워집니다(`python tools/doc_index.py` 를 한 번 돌립니다). 예시 팀 메모리(`team_memory/` 의 `member-a` · 팀 atom 둘 · `shared/`)도 가상입니다. 팀으로 쓰기 전에 지우거나 바꾸고 `python tools/build_manifest.py` 를 돌립니다.
+> 예시 문서(`docs/`)와 예시 남은 일(`memory/open_items/`)도 가상입니다. 지우면 세션 시작 줄 · 목차가 함께 비워집니다(`python tools/doc_index.py` 를 한 번 돌립니다). 예시 팀 메모리(`examples/team_memory/`)도 가상이고 기본으로 꺼져 있습니다.
 
 **메모리를 비공개로 보관하려면** `memory/` 안에서 `git init` 하고 **비공개** 원격을 붙이세요. `hub_git_sync.py` 가 세션 시작 · 끝마다 올립니다.
 
@@ -352,7 +353,7 @@ python tools/build_manifest.py
 | `CLAUDE_TRANSCRIPT_DIR` | 세션 요약이 읽을 대화 기록 폴더 | 자동 탐색 |
 | `HARNESS_DOCS_DIR` | 문서 폴더를 직접 지정 | 열린 폴더 → 키트의 `docs/` |
 | `HARNESS_HANDOFF_DIR` | `handoff_close.py` 가 이름으로 인계를 찾을 폴더 | `~/.claude/personal/handoffs/` |
-| `HARNESS_TEAM_DIR` | 팀 메모리 폴더를 직접 지정(`off` 면 끔) | 열린 폴더 → 키트의 `team_memory/` |
+| `HARNESS_TEAM_DIR` | 팀 메모리 폴더를 직접 지정(`off` 면 끔) | 열린 폴더의 `team_memory/`(없으면 꺼짐) |
 | `HARNESS_TEAM_MEMBER` | 이 PC 의 팀원 이름(`team_memory/<이름>/`) — 세션 시작 줄이 가장 먼저 본다 | `users.md` 의 작업 폴더 단서 |
 | `HARNESS_GUARD_ASK_OFF` | 묻지 않고 넘길 확인 훅 이름(쉼표 구분, 예: `revert_guard`) | — |
 | `HARNESS_UNATTENDED` | `1` 이면 무인 실행 — 확인 자리에서 막는다 | — |
@@ -372,7 +373,7 @@ python tools/build_manifest.py
 - **메모리 시스템** — 머리말 검사(일부러 망가뜨린 atom 을 잡는지까지), 주입 목록 = atom 머리말, 주입 점검(줄 끝에 주석이 붙은 승격 대기 atom 을 누락으로 오탐하지 않는지, 목록에 없는 atom 은 잡는지까지), 점수 리포트, 회고 스킬 연결, 수신함 → 세션 요약
 - **안전 훅 · 남은 일** — 임시 git 저장소에서 되돌리기 시나리오 18가지(걸려야 하는 것과 걸리면 안 되는 것), 세션 시작 한 줄, 대장 머리말 검사
 - **문서 레이어** — 문서 검사(위계가 거꾸로 선 문서를 잡는지까지), 새 문서 → 검사 통과, 목차 = 머리말
-- **팀 메모리** — 팀 atom 주입(맞는 요청에만 들어가는지 · 끄기), 세션 시작 사람 특정(단서가 없거나 둘이면 묻는지), `new_atom --team` → 목록 → 점검, 점검기가 빠진 팀 atom · 팀 → 개인 related 를 잡는지
+- **팀 메모리** — 기본 꺼짐(빈 개인 프로젝트에서 팀 규칙 · 팀원 문구가 안 뜨는지), 팀 atom 주입(맞는 요청에만 들어가는지 · 끄기), 세션 시작 사람 특정(단서가 없거나 둘이면 묻는지), `new_atom --team` → 목록 → 점검, 점검기가 빠진 팀 atom · 팀 → 개인 related 를 잡는지
 - **공개 게이트** — 이메일 · 전화번호 · 개인 홈 경로 · 토큰(검사기가 실제로 잡는지 자기 시험 포함)
 
 ---
@@ -395,7 +396,7 @@ personal-harness-kit/
 ├── global-settings.example.json        # 전역 설치용 예시
 ├── docs/                               # 레이어 문서 예시(가상) + 자동 목차 INDEX.md
 ├── memory/                             # atom · 회고 · 남은 일 예시(가상)
-├── team_memory/                        # (선택) 팀 메모리 — 팀 atom · 공통 규칙 · 팀원 명부 · 팀원별 공간(가상 예시)
+├── examples/                           # 사례 · 예시 — 규칙 수명주기 재현(rule-lifecycle/) · 팀 메모리 예시(team_memory/, 기본 꺼짐)
 └── tools/                              # 메모리 · 회고 · 문서 · 남은 일 도구와 자체검사
 ```
 

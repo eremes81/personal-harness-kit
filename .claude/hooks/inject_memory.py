@@ -68,12 +68,12 @@ def _atom_path(rel):
 def _team_dir():
     """팀 메모리 폴더 찾기 — tools/frontmatter.py 의 team_dir() 와 같은 순서(SCHEMA.md §8).
     ① HARNESS_TEAM_DIR(off 면 끔) ② 열린 폴더(CLAUDE_PROJECT_DIR · GEMINI_PROJECT_DIR)의 team_memory/
-    ③ 이 키트 안의 team_memory/ ④ 현재 폴더의 team_memory/. 팀 주입 목록이 있는 곳만 쓴다."""
+    ③ 현재 폴더의 team_memory/. 팀 주입 목록이 있는 곳만 쓴다. 키트 안의 예시는 찾지 않는다(기본 꺼짐)."""
     env = os.environ.get("HARNESS_TEAM_DIR")
     if env:
         return None if env.strip().lower() == "off" else Path(env).expanduser()
     cands = [Path(os.environ[v]) / "team_memory" for v in ("CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR") if os.environ.get(v)]
-    cands += [Path(__file__).resolve().parents[2] / "team_memory", Path.cwd() / "team_memory"]
+    cands.append(Path.cwd() / "team_memory")
     for d in cands:
         if (d / "_jit_manifest.json").exists():
             return d

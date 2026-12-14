@@ -64,7 +64,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.team:
         team = fm.team_dir()
         if team is None:
-            print("[!] 팀 메모리 폴더(team_memory/atoms/)를 찾지 못했습니다. 프로젝트에 team_memory/atoms/ 를 만들거나 "
+            print("[!] 팀 메모리 폴더(team_memory/atoms/)를 찾지 못했습니다(팀 메모리는 기본으로 꺼져 있습니다). "
+                  "키트의 examples/team_memory/ 를 프로젝트 루트에 team_memory/ 로 복사하거나 "
                   "HARNESS_TEAM_DIR 로 가리킨 뒤 다시 실행하세요(SCHEMA.md §8).")
             return 2
         mem = team / "atoms"

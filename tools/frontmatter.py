@@ -173,15 +173,15 @@ TEAM_SKIP = {"README.md"}
 
 def team_dir() -> Path | None:
     """팀 메모리 폴더 찾기 — ① HARNESS_TEAM_DIR(값이 off 면 끈다) ② 열린 폴더(CLAUDE_PROJECT_DIR ·
-    GEMINI_PROJECT_DIR)의 team_memory/ ③ 이 키트 안의 team_memory/ ④ 현재 폴더의 team_memory/.
-    팀 메모리는 프로젝트 저장소에 속하므로 열린 폴더가 키트보다 먼저다. 없으면 None(팀 층을 쓰지 않는다).
+    GEMINI_PROJECT_DIR)의 team_memory/ ③ 현재 폴더의 team_memory/. 없으면 None(팀 층을 쓰지 않는다 = 기본).
+    키트 안의 예시(examples/team_memory/)는 찾지 않는다. 선택 기능이라 처음부터 꺼져 있어야 해서다
+    (2026-12-14 외부 리뷰: 빈 개인 프로젝트에서 가상 팀원 문구와 예시 팀 규칙이 떴다).
     주입 훅(inject_memory.py) · 세션 시작 훅(team_line.py)도 같은 순서로 찾는다."""
     env = os.environ.get("HARNESS_TEAM_DIR")
     if env:
         return None if env.strip().lower() == "off" else Path(env).expanduser()
-    kit = Path(__file__).resolve().parents[1] / "team_memory"
     bases = [Path(os.environ[v]) / "team_memory" for v in ("CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR") if os.environ.get(v)]
-    for d in (*bases, kit, Path.cwd() / "team_memory"):
+    for d in (*bases, Path.cwd() / "team_memory"):
         if (d / "atoms").is_dir():
             return d
     return None
