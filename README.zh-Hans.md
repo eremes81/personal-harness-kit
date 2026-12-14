@@ -35,6 +35,9 @@
 | 📌 | **对话被压缩也不中断** | 长对话即将被压缩前先留下记录，压缩后重新注入接下来要做的事 |
 | 🔒 | **记忆存放在私有仓库** | 每次会话开始 · 结束时，把记忆文件夹自动推送到私有 git 仓库 |
 | 🧭 | **每个会话一行角色** | 即使同时打开多个会话，也事先定好由谁写共享文件，避免互相覆盖 |
+| 📚 | **把文档按层级堆叠** | 把策划 · 设计文档从原则（L0）到实现细节（L3）分成不同的层；层级倒置，或已确认的文档以草稿为依据时，由检查器捕获 |
+| 📋 | **待办台账** | 没做完的事每项一个文件，每次打开会话时用一行显示每个人的数量。没有依据就不能关闭 |
+| 🛡️ | **只拦截无法撤销的操作** | 会删除未提交修改的还原会先列出将被删除的文件，并需要确认 |
 | 🧪 | **会自我检查的套件** | 用四个工具的实际输入格式运行钩子，并确认故意弄坏的输入也能被捕获 |
 
 ---
@@ -54,9 +57,12 @@ flowchart LR
     A([🌅 会话开始]) --> B[一行角色<br/>role_line]
     A --> C[复盘拖延提醒<br/>retro_check]
     A --> D[记忆仓库同步<br/>hub_git_sync]
-    B & C & D --> E{{💬 每次输入时}}
+    A --> L[一行待办<br/>open_items_line]
+    B & C & D & L --> E{{💬 每次输入时}}
     E --> F[注入相关 atom<br/>inject_memory]
     F --> G[工作]
+    G -->|还原| S[还原确认<br/>revert_guard]
+    S --> G
     G -->|对话变长时| H[压缩前记录 · 压缩后交接<br/>compact_handoff]
     H --> G
     G -->|「结束会话」| I[session-end<br/>5 步收尾]
@@ -77,6 +83,8 @@ flowchart LR
 | `role_line.py` | 会话开始 | 一行本会话的角色 | 四个工具都支持 |
 | `hub_git_sync.py` | 会话开始 · 结束 | 把记忆文件夹 commit · push 到私有仓库 | 开始 = 四个工具 · 结束 = Claude Code |
 | `compact_handoff.py` | 压缩前 · 后，回复 · 工具使用后 | 为应对压缩而做的记录 · 交接 | Claude Code |
+| `open_items_line.py` | 会话开始 | 按人统计待办台账中未关闭的项，用一行提示 | 四个工具都支持 |
+| `revert_guard.py` | 命令执行前 | 若是会删除未提交修改的还原（`git restore` · `reset --hard` · `clean -f` · `svn revert` 等），列出将被删除的文件并请求确认 | Claude Code |
 
 <details>
 <summary><b>🧠 inject_memory.py — 只在需要时放入需要的记忆</b></summary>
@@ -118,6 +126,15 @@ flowchart LR
 - `snapshot`（压缩前一刻）：留下摘要（提取用户指令原文 · 修改过的文件 · 提交）和对话记录副本。不阻止压缩。
 - `resume`（压缩后）：指向已写好的交接；如果没有，就让 AI 根据摘要写交接。
 - 人不在时发生的压缩，也由 `snapshot` + `resume` 补上。自测 = `.claude/hooks/test_compact_handoff_after_compact.py`。
+- 用完的交接用 `tools/handoff_close.py` 连同依据一起关闭（见下方 📋 节）。
+</details>
+
+<details>
+<summary><b>🛡️ revert_guard.py — 只拦截无法撤销的操作（Claude Code）</b></summary>
+
+- 本套件不从上面附加规则，而是通过复盘让规则长出来。不过**无法撤销的操作**是例外，由机器拦截。
+- `revert_guard`：只有在还原命令的对象中**确实有**未提交的修改时才询问。没有要删除的东西时什么也不输出。会列出每个文件的状态 · 最后修改时间 · 大小，便于确认其中是否混有其他会话或其他人的修改。无法事先解析对象时（变量 · 命令替换）会询问；若是无人值守运行（`HARNESS_UNATTENDED=1`）则拦截。
+- 它不把 heredoc 正文 · 引号内的文字（提交信息等）当作命令；判定因异常而中断时，在 stderr 留一行后放行（以免坏掉的钩子拦住所有命令）。共用的命令解析 = `_shell.py`。
 </details>
 
 ### 🧰 技能 — AI 根据情境遵循的步骤（`.claude/skills/`）
@@ -146,6 +163,11 @@ flowchart LR
 | `extract_session_digest.py` | 把当天的对话记录和复盘收件箱汇总成一页（日复盘素材） |
 | `retro_inbox.py` | 把对话之外做的事 · 决策往复盘收件箱加一行 |
 | `sync_agent_docs.py` | 同步 `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` 副本（+ 技能列表） |
+| `new_doc.py` | 用前置元数据模板和按层划分的节（第一节 = 「의도」（意图））新建分层文档 |
+| `lint_docs.py` | 文档检查 — 必填字段 · 允许值 · 层级倒置（parent 不是更上层）· 引用不存在的文档 · 以草稿为依据的提醒 |
+| `doc_index.py` | 根据前置元数据重建 `docs/INDEX.md` 的分层目录和层级图（Mermaid）· `--check` |
+| `open_items.py` | 待办台账 — 添加 · 等待 · 附依据关闭 · 列表 · 检查 · 会话开始的一行 |
+| `handoff_close.py` | 确认依据字段后，把用完的交接文档移到 `_completed/` |
 | `kit_selfcheck.py` | 整个套件的自检 |
 
 - **6 个命令**：`memory`（查看 · 搜索 · 添加记忆）· `memory-optimize`（诊断损坏链接 · 重复 · 孤立文件）· `scan-pii`（扫描个人信息）· `clean-repo` · `explain` · `sync`（检查私有记忆仓库）
@@ -162,6 +184,7 @@ memory/
 ├── rnr.md                  # atom：会话角色表
 ├── pending-…md             # 待晋升 atom（不注入）
 ├── _jit_manifest.json      # 注入清单 — 由 build_manifest.py 生成
+├── open_items/             # 待办台账 — 每项一个文件
 └── retro/
     ├── daily/YYYY-MM-DD.md # 日复盘（+ inbox/ 收件箱）
     ├── weekly/YYYY-Www.md  # 周复盘
@@ -184,6 +207,39 @@ created: 2026-01-05                  # （可选）用于计算分数
 ```
 
 > 示例 atom · 复盘**全部是虚构的**，并且用韩语写成。删掉后填上你自己的内容即可。
+
+### 📚 文档分层（`docs/`）
+
+把策划 · 设计文档按层级堆叠。下层文档出自紧邻的上一层文档（`parent`）。四个示例是按虚构的「业余项目 A」写成的。
+
+| 层 | 写什么 | 示例 |
+|---|---|---|
+| `L0` | 不变的原则 · 不做的事 | `L0_vision.md` |
+| `L1` | 基本规则 · 公式 · 数值 | `L1_rules.md` |
+| `L2` | 单个系统的规格 | `L2_calendar.md` |
+| `L3` | 单个界面 · 功能的实现细节 | `L3_weekly_view.md`（草稿） |
+| `meta` | 文档管理用 | — |
+
+```yaml
+---
+name: L2_calendar        # 与文件名相同
+title: "日历界面规格"
+layer: L2                # L0 | L1 | L2 | L3 | meta
+status: confirmed        # draft | confirmed | superseded | deprecated
+updated: 2026-01-05
+parent: L1_rules         # 必须是更上层的文档 — 倒置时检查器会拦截
+refs: [L0_vision]        # 依据文档 — 已确认的文档以草稿为依据时会提醒
+---
+```
+
+- `new_doc.py` 生成模板，`lint_docs.py` 检查，`doc_index.py` 重写 [`docs/INDEX.md`](docs/INDEX.md)（分层目录 + 层级图）。完整说明 = [`SCHEMA.md`](SCHEMA.md) §6。
+- 一谈到文档，就会注入 atom `doc_layer_rules`，让 AI 也按同样的规则写文档。
+
+### 📋 待办台账（`memory/open_items/`）· 关闭交接
+
+- 会话内没做完的事，不写在交接 · 复盘的末尾，而是作为一个文件放进台账。在前置元数据中写明负责解决的人（`me` · `ai` · `check` · `other:<谁>`）、状态（`open` · `waiting` · `done` · `dropped`）、等待的条件（`until`）和关闭的依据（`resolved_by`）。
+- 打开会话时会出现一行 `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …`。带优先标记（`priority: high`）的项排在按从旧到新排序的项之前。
+- 用完的交接文档写上 `status: resolved | registered | closed | superseded` 和依据字段，再用 `tools/handoff_close.py <交接> --apply` 关闭。若是 `registered`，所指向的台账项必须真实存在才能关闭。完整说明 = [`SCHEMA.md`](SCHEMA.md) §7。
 
 ---
 
@@ -244,7 +300,17 @@ python tools/sync_agent_docs.py
 
 # 把对话之外做的事放进复盘收件箱
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
+
+# 文档：新建文档 → 检查 → 目录
+python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
+python tools/lint_docs.py && python tools/doc_index.py
+
+# 待办：添加 → 关闭
+python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
+python tools/open_items.py close backup-script --by "커밋 abc1234"
 ```
+
+> 示例文档（`docs/`）和示例待办（`memory/open_items/`）也是虚构的。删掉后，会话开始的那一行 · 目录也会一起清空（运行一次 `python tools/doc_index.py`）。
 
 **若要私下保存记忆**，在 `memory/` 中 `git init` 并添加**私有**远端。`hub_git_sync.py` 会在每次会话开始 · 结束时推送。
 
@@ -255,7 +321,8 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
 1. 把 `.claude/hooks/` · `.claude/statusline.py` 复制到 `~/.claude/`，把技能 · 命令复制到 `~/.claude/skills/` · `~/.claude/commands/`。
 2. 把 `global-settings.example.json` 合并进 `~/.claude/settings.json`。
-3. 记忆放在 `~/.claude/projects/<项目键>/memory/`，并设置 `CLAUDE_MEMORY_PROJECT_KEY`。项目键是把打开 Claude Code 的文件夹路径中字母数字 · `-` 以外的字符换成 `-` 后得到的名称（例：`D:\work\my-kit` → `D--work-my-kit`）。
+3. 文档 · 待办 · 关闭交接的工具在套件文件夹的 `tools/` 中运行（钩子不依赖这些工具也能运行）。若要让关闭交接的提示指向套件工具，就在 `COMPACT_HANDOFF_CLOSE_SCRIPT` 中填入 `<套件文件夹>/tools/handoff_close.py`。
+4. 记忆放在 `~/.claude/projects/<项目键>/memory/`，并设置 `CLAUDE_MEMORY_PROJECT_KEY`。项目键是把打开 Claude Code 的文件夹路径中字母数字 · `-` 以外的字符换成 `-` 后得到的名称（例：`D:\work\my-kit` → `D--work-my-kit`）。
 
 ### ⚙️ 环境变量
 
@@ -267,7 +334,11 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 | `MEMORY_INJECT_ROLE` | 注入角色（`worker` · `orchestrator`） | `worker` |
 | `HUB_REPO` · `HUB_LABEL` | 记忆仓库路径 · 第一行的显示名 | 记忆文件夹 |
 | `CLAUDE_TRANSCRIPT_DIR` | 会话摘要要读取的对话记录文件夹 | 自动查找 |
-| `COMPACT_HANDOFF_TEAM_REPO` 等 | 仅在使用团队仓库交接约定时 | — |
+| `HARNESS_DOCS_DIR` | 直接指定文档文件夹 | 打开的文件夹 → 套件的 `docs/` |
+| `HARNESS_HANDOFF_DIR` | `handoff_close.py` 按名称查找交接的文件夹 | `~/.claude/personal/handoffs/` |
+| `HARNESS_GUARD_ASK_OFF` | 不询问直接放行的确认钩子名（逗号分隔，例：`revert_guard`） | — |
+| `HARNESS_UNATTENDED` | 为 `1` 时表示无人值守运行 — 在需要确认处拦截 | — |
+| `COMPACT_HANDOFF_TEAM_REPO` 等 | 仅在使用团队仓库交接约定时（`COMPACT_HANDOFF_CLOSE_SCRIPT` = 关闭交接的工具，默认 = 套件的 `tools/handoff_close.py`） | — |
 
 查找记忆文件夹的顺序：`HARNESS_MEMORY_DIR` → 套件内 `memory/` → 打开的文件夹中的 `memory/` → `~/.claude/projects/<键>/memory/`
 
@@ -281,6 +352,8 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 - **四个工具实际运行** — 用 Claude Code · Codex · Gemini CLI · Grok Build 的输入格式运行注入钩子（Gemini 还检查是否原样返回事件名 `BeforeAgent`），以及空输入 · 损坏的 JSON 是否安静结束
 - **会话开始钩子 · 压缩交接** — 角色 · 复盘提醒 · 仓库同步的输出，压缩交接自测
 - **记忆系统** — 前置元数据检查（包括能否捕获故意弄坏的 atom）、注入清单 = atom 前置元数据、注入检查、分数报告、复盘技能衔接、收件箱 → 会话摘要
+- **安全钩子 · 待办** — 在临时 git 仓库中跑还原的 18 种场景（应被拦下的和不应被拦下的）、会话开始的一行、台账前置元数据检查
+- **文档分层** — 文档检查（包括能否捕获层级倒置的文档）、新建文档 → 通过检查、目录 = 前置元数据
 - **公开闸门** — 邮箱 · 电话号码 · 个人主目录路径 · 令牌（包括检查器是否真的能捕获的自测）
 
 ---
@@ -290,18 +363,19 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 ```
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # 常设规则（原文 + 自动副本）
-├── SCHEMA.md                           # 前置元数据（YAML frontmatter）结构
+├── SCHEMA.md                           # 前置元数据（YAML frontmatter）结构 — atom · 复盘 · 文档 · 待办
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build 钩子 · 状态栏
-│   ├── hooks/                          # 5 个钩子 + 压缩交接自测
+│   ├── hooks/                          # 7 个钩子 + 共用命令解析（_shell.py）+ 2 个自测
 │   ├── skills/                         # 9 个技能
 │   ├── commands/                       # 6 个命令
 │   └── statusline.py
 ├── .codex/hooks.json                   # OpenAI Codex
 ├── .gemini/settings.json               # Gemini CLI
 ├── global-settings.example.json        # 全局安装用示例
-├── memory/                             # atom · 复盘示例（虚构）
-└── tools/                              # 记忆 · 复盘工具与自检
+├── docs/                               # 分层文档示例（虚构）+ 自动目录 INDEX.md
+├── memory/                             # atom · 复盘 · 待办示例（虚构）
+└── tools/                              # 记忆 · 复盘 · 文档 · 待办工具与自检
 ```
 
 ---
@@ -311,9 +385,10 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hans.md) | **personal-harness-kit** |
 |---|---|---|
 | 性质 | 作为书的附录制作的最小骨架 | 作者实际使用的驾驭系统的公开版 |
-| 钩子 | 2 个（记忆注入 · 复盘提醒） | 5 个（+ 会话角色 · 记忆仓库同步 · 压缩交接） |
+| 钩子 | 2 个（记忆注入 · 复盘提醒） | 7 个（+ 会话角色 · 记忆仓库同步 · 压缩交接 · 待办 · 还原确认） |
 | 技能 · 命令 | 无 | 9 个技能 · 6 个命令 |
-| 记忆工具 | 新建记忆 · 生成清单 | 新建 atom · 前置元数据检查 · 打分 · 晋升闸门 · 会话摘要 |
+| 记忆工具 | 新建记忆 · 生成清单 | 新建 atom · 前置元数据检查 · 打分 · 晋升闸门 · 会话摘要 · 待办台账 · 关闭交接 |
+| 文档 | 无 | 分层文档（L0 ~ L3）· 检查 · 自动目录 · 层级图 |
 | 如果刚开始 | 从这里开始 | 骨架跑起来后再按需取用 |
 
 ---

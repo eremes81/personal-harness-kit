@@ -35,6 +35,9 @@
 | 📌 | **對話被壓縮也不中斷** | 長對話被壓縮之前先留下紀錄，壓縮後重新注入接下來要做的事 |
 | 🔒 | **記憶放在私有倉庫** | 每次會話開始 · 結束時，自動把記憶資料夾推送到私有 git 倉庫 |
 | 🧭 | **每個會話一行角色** | 即使同時開啟多個會話，也事先定好由誰寫入共享檔案，彼此不會互相覆寫 |
+| 📚 | **把文件按層級堆疊** | 把策劃 · 設計文件從原則（L0）到實作細節（L3）分成不同的層；層級倒置，或已確認的文件以草稿為依據時，由檢查器抓出 |
+| 📋 | **待辦台帳** | 沒做完的事每項一個檔案，每次開啟會話時用一行顯示每個人的數量。沒有依據就無法關閉 |
+| 🛡️ | **只擋下無法復原的動作** | 會刪除未提交修改的還原會先列出將被刪除的檔案，並需要確認 |
 | 🧪 | **會自我檢查的套件** | 用四個工具的實際輸入格式執行鉤子，並確認連故意弄壞的輸入也能抓到 |
 
 ---
@@ -54,9 +57,12 @@ flowchart LR
     A([🌅 會話開始]) --> B[一行角色<br/>role_line]
     A --> C[復盤拖延提醒<br/>retro_check]
     A --> D[記憶倉庫同步<br/>hub_git_sync]
-    B & C & D --> E{{💬 每次輸入時}}
+    A --> L[一行待辦<br/>open_items_line]
+    B & C & D & L --> E{{💬 每次輸入時}}
     E --> F[注入相關 atom<br/>inject_memory]
     F --> G[工作]
+    G -->|還原| S[還原確認<br/>revert_guard]
+    S --> G
     G -->|對話變長時| H[壓縮前紀錄 · 壓縮後交接<br/>compact_handoff]
     H --> G
     G -->|「結束會話」| I[session-end<br/>5 步收尾]
@@ -77,6 +83,8 @@ flowchart LR
 | `role_line.py` | 會話開始 | 本會話的一行角色 | 四個工具皆可 |
 | `hub_git_sync.py` | 會話開始 · 結束 | 把記憶資料夾 commit · push 到私有倉庫 | 開始 = 四個工具 · 結束 = Claude Code |
 | `compact_handoff.py` | 壓縮前 · 後，回應 · 工具使用後 | 為壓縮預做的紀錄 · 交接 | Claude Code |
+| `open_items_line.py` | 會話開始 | 依人統計待辦台帳中未關閉的項目，用一行提醒 | 四個工具皆可 |
+| `revert_guard.py` | 命令執行前 | 若是會刪除未提交修改的還原（`git restore` · `reset --hard` · `clean -f` · `svn revert` 等），列出將被刪除的檔案並要求確認 | Claude Code |
 
 <details>
 <summary><b>🧠 inject_memory.py — 只在需要時注入需要的記憶</b></summary>
@@ -118,6 +126,15 @@ flowchart LR
 - `snapshot`（壓縮前一刻）：留下擷取使用者指令原文 · 修改過的檔案 · 提交的摘要，以及對話紀錄副本。不阻擋壓縮。
 - `resume`（壓縮後）：指向已寫好的交接；若沒有，就讓 AI 依摘要撰寫交接。
 - 離開座位期間發生的壓縮，也用 `snapshot` + `resume` 補上。自我測試 = `.claude/hooks/test_compact_handoff_after_compact.py`。
+- 用完的交接以 `tools/handoff_close.py` 連同依據一起關閉（見下方 📋 節）。
+</details>
+
+<details>
+<summary><b>🛡️ revert_guard.py — 只擋下無法復原的動作（Claude Code）</b></summary>
+
+- 本套件不從上面附加規則，而是靠復盤讓規則長出來。不過**無法復原的動作**是例外，由機器擋下。
+- `revert_guard`：只有在還原命令的對象中**確實有**未提交的修改時才詢問。沒有要刪除的東西時什麼也不輸出。會列出每個檔案的狀態 · 最後修改時間 · 大小，方便確認其中是否混有其他會話或其他人的修改。無法事先解析對象時（變數 · 命令替換）會詢問；若是無人值守執行（`HARNESS_UNATTENDED=1`）則擋下。
+- 它不把 heredoc 本文 · 引號內的文字（提交訊息等）當作命令；判定因例外而中斷時，在 stderr 留一行後放行（以免壞掉的鉤子擋住所有命令）。共用的命令解析 = `_shell.py`。
 </details>
 
 ### 🧰 技能 — AI 依情境遵循的流程（`.claude/skills/`）
@@ -146,6 +163,11 @@ flowchart LR
 | `extract_session_digest.py` | 把當天的對話紀錄與復盤收件匣彙成一頁摘要（日復盤素材） |
 | `retro_inbox.py` | 把對話之外做的事 · 決策往復盤收件匣加一行 |
 | `sync_agent_docs.py` | 同步 `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` 副本（+ 技能清單） |
+| `new_doc.py` | 以前置中繼資料範本與依層劃分的節（第一節 = 「의도」（意圖））新建分層文件 |
+| `lint_docs.py` | 文件檢查 — 必填欄位 · 允許值 · 層級倒置（parent 不是更上層）· 參照不存在的文件 · 以草稿為依據的提醒 |
+| `doc_index.py` | 依前置中繼資料重建 `docs/INDEX.md` 的分層目錄與層級圖（Mermaid）· `--check` |
+| `open_items.py` | 待辦台帳 — 新增 · 等待 · 附依據關閉 · 清單 · 檢查 · 會話開始的一行 |
+| `handoff_close.py` | 確認依據欄位後，把用完的交接文件移到 `_completed/` |
 | `kit_selfcheck.py` | 整個套件的自我檢查 |
 
 - **6 個命令**：`memory`（檢視 · 搜尋 · 新增記憶）· `memory-optimize`（診斷損壞連結 · 重複 · 孤立檔案）· `scan-pii`（個人資訊掃描）· `clean-repo` · `explain` · `sync`（檢查私有記憶倉庫）
@@ -162,6 +184,7 @@ memory/
 ├── rnr.md                  # atom：會話角色表
 ├── pending-…md             # 待晉升 atom（不注入）
 ├── _jit_manifest.json      # 注入清單 — 由 build_manifest.py 產生
+├── open_items/             # 待辦台帳 — 每項一個檔案
 └── retro/
     ├── daily/YYYY-MM-DD.md # 日復盤（+ inbox/ 收件匣）
     ├── weekly/YYYY-Www.md  # 週復盤
@@ -184,6 +207,39 @@ created: 2026-01-05                  # （選填）用於計算分數
 ```
 
 > 範例 atom · 復盤**全部是虛構的**，並以韓語撰寫。刪掉後換成你自己的內容即可。
+
+### 📚 文件分層（`docs/`）
+
+把策劃 · 設計文件按層級堆疊。下層文件出自緊鄰的上一層文件（`parent`）。四個範例是依虛構的「業餘專案 A」寫成的。
+
+| 層 | 寫什麼 | 範例 |
+|---|---|---|
+| `L0` | 不變的原則 · 不做的事 | `L0_vision.md` |
+| `L1` | 基本規則 · 公式 · 數值 | `L1_rules.md` |
+| `L2` | 單一系統的規格 | `L2_calendar.md` |
+| `L3` | 單一畫面 · 功能的實作細節 | `L3_weekly_view.md`（草稿） |
+| `meta` | 文件管理用 | — |
+
+```yaml
+---
+name: L2_calendar        # 與檔名相同
+title: "日曆畫面規格"
+layer: L2                # L0 | L1 | L2 | L3 | meta
+status: confirmed        # draft | confirmed | superseded | deprecated
+updated: 2026-01-05
+parent: L1_rules         # 必須是更上層的文件 — 倒置時檢查器會擋下
+refs: [L0_vision]        # 依據文件 — 已確認的文件以草稿為依據時會提醒
+---
+```
+
+- `new_doc.py` 產生範本，`lint_docs.py` 檢查，`doc_index.py` 重寫 [`docs/INDEX.md`](docs/INDEX.md)（分層目錄 + 層級圖）。完整說明 = [`SCHEMA.md`](SCHEMA.md) §6。
+- 一談到文件，就會注入 atom `doc_layer_rules`，讓 AI 也依同樣的規則撰寫文件。
+
+### 📋 待辦台帳（`memory/open_items/`）· 關閉交接
+
+- 會話內沒做完的事，不寫在交接 · 復盤的末尾，而是作為一個檔案放進台帳。在前置中繼資料中寫明負責解決的人（`me` · `ai` · `check` · `other:<誰>`）、狀態（`open` · `waiting` · `done` · `dropped`）、等待的條件（`until`）與關閉的依據（`resolved_by`）。
+- 開啟會話時會出現一行 `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …`。帶優先標記（`priority: high`）的項目排在依從舊到新排序的項目之前。
+- 用完的交接文件寫上 `status: resolved | registered | closed | superseded` 與依據欄位，再以 `tools/handoff_close.py <交接> --apply` 關閉。若是 `registered`，所指向的台帳項目必須真的存在才能關閉。完整說明 = [`SCHEMA.md`](SCHEMA.md) §7。
 
 ---
 
@@ -244,7 +300,17 @@ python tools/sync_agent_docs.py
 
 # 把對話之外做的事放進復盤收件匣
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
+
+# 文件：新建文件 → 檢查 → 目錄
+python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
+python tools/lint_docs.py && python tools/doc_index.py
+
+# 待辦：新增 → 關閉
+python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
+python tools/open_items.py close backup-script --by "커밋 abc1234"
 ```
+
+> 範例文件（`docs/`）與範例待辦（`memory/open_items/`）也是虛構的。刪掉後，會話開始的那一行 · 目錄也會一起清空（執行一次 `python tools/doc_index.py`）。
 
 **若要私下保存記憶**，在 `memory/` 中執行 `git init` 並加入**私有**遠端。`hub_git_sync.py` 會在每次會話開始 · 結束時推送。
 
@@ -255,7 +321,8 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
 1. 把 `.claude/hooks/` · `.claude/statusline.py` 複製到 `~/.claude/`，把技能 · 命令複製到 `~/.claude/skills/` · `~/.claude/commands/`。
 2. 把 `global-settings.example.json` 合併進 `~/.claude/settings.json`。
-3. 記憶放在 `~/.claude/projects/<專案鍵>/memory/`，並設定 `CLAUDE_MEMORY_PROJECT_KEY`。專案鍵是把開啟 Claude Code 的資料夾路徑中英數字 · `-` 以外的字元換成 `-` 後的名稱（例如 `D:\work\my-kit` → `D--work-my-kit`）。
+3. 文件 · 待辦 · 關閉交接的工具在套件資料夾的 `tools/` 中執行（鉤子不靠這些工具也能運作）。若要讓關閉交接的提示指向套件工具，就在 `COMPACT_HANDOFF_CLOSE_SCRIPT` 中填入 `<套件資料夾>/tools/handoff_close.py`。
+4. 記憶放在 `~/.claude/projects/<專案鍵>/memory/`，並設定 `CLAUDE_MEMORY_PROJECT_KEY`。專案鍵是把開啟 Claude Code 的資料夾路徑中英數字 · `-` 以外的字元換成 `-` 後的名稱（例如 `D:\work\my-kit` → `D--work-my-kit`）。
 
 ### ⚙️ 環境變數
 
@@ -267,7 +334,11 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 | `MEMORY_INJECT_ROLE` | 注入角色（`worker` · `orchestrator`） | `worker` |
 | `HUB_REPO` · `HUB_LABEL` | 記憶倉庫路徑 · 第一行顯示名稱 | 記憶資料夾 |
 | `CLAUDE_TRANSCRIPT_DIR` | 會話摘要要讀取的對話紀錄資料夾 | 自動搜尋 |
-| `COMPACT_HANDOFF_TEAM_REPO` 等 | 僅在使用團隊倉庫交接約定時 | — |
+| `HARNESS_DOCS_DIR` | 直接指定文件資料夾 | 開啟的資料夾 → 套件的 `docs/` |
+| `HARNESS_HANDOFF_DIR` | `handoff_close.py` 依名稱尋找交接的資料夾 | `~/.claude/personal/handoffs/` |
+| `HARNESS_GUARD_ASK_OFF` | 不詢問直接放行的確認鉤子名稱（逗號分隔，例如 `revert_guard`） | — |
+| `HARNESS_UNATTENDED` | 為 `1` 時表示無人值守執行 — 在需要確認處擋下 | — |
+| `COMPACT_HANDOFF_TEAM_REPO` 等 | 僅在使用團隊倉庫交接約定時（`COMPACT_HANDOFF_CLOSE_SCRIPT` = 關閉交接的工具，預設 = 套件的 `tools/handoff_close.py`） | — |
 
 尋找記憶資料夾的順序：`HARNESS_MEMORY_DIR` → 套件內 `memory/` → 開啟的資料夾中的 `memory/` → `~/.claude/projects/<鍵>/memory/`
 
@@ -281,6 +352,8 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 - **四個工具的實際運作** — 以 Claude Code · Codex · Gemini CLI · Grok Build 的輸入格式執行注入鉤子（Gemini 還會確認事件名稱 `BeforeAgent` 是否原樣傳回），以及空輸入 · 損壞的 JSON 是否安靜結束
 - **會話開始鉤子 · 壓縮交接** — 角色 · 復盤提醒 · 倉庫同步的輸出，壓縮交接的自我測試
 - **記憶系統** — 前置中繼資料檢查（包括能否抓到故意弄壞的 atom）、注入清單 = atom 前置中繼資料、注入檢查、分數報告、復盤技能連結、收件匣 → 會話摘要
+- **安全鉤子 · 待辦** — 在臨時 git 倉庫中跑還原的 18 種情境（應被擋下的與不應被擋下的）、會話開始的一行、台帳前置中繼資料檢查
+- **文件分層** — 文件檢查（包括能否抓到層級倒置的文件）、新建文件 → 通過檢查、目錄 = 前置中繼資料
 - **公開關卡** — 電子郵件 · 電話號碼 · 個人家目錄路徑 · token（包括確認檢查器真的能抓到的自我測試）
 
 ---
@@ -290,18 +363,19 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 ```
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # 常設規則（原版 + 自動副本）
-├── SCHEMA.md                           # 前置中繼資料（YAML frontmatter）結構
+├── SCHEMA.md                           # 前置中繼資料（YAML frontmatter）結構 — atom · 復盤 · 文件 · 待辦
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build 鉤子 · 狀態列
-│   ├── hooks/                          # 5 個鉤子 + 壓縮交接自我測試
+│   ├── hooks/                          # 7 個鉤子 + 共用命令解析（_shell.py）+ 2 個自我測試
 │   ├── skills/                         # 9 個技能
 │   ├── commands/                       # 6 個命令
 │   └── statusline.py
 ├── .codex/hooks.json                   # OpenAI Codex
 ├── .gemini/settings.json               # Gemini CLI
 ├── global-settings.example.json        # 全域安裝用範例
-├── memory/                             # atom · 復盤範例（虛構）
-└── tools/                              # 記憶 · 復盤工具與自我檢查
+├── docs/                               # 分層文件範例（虛構）+ 自動目錄 INDEX.md
+├── memory/                             # atom · 復盤 · 待辦範例（虛構）
+└── tools/                              # 記憶 · 復盤 · 文件 · 待辦工具與自我檢查
 ```
 
 ---
@@ -311,9 +385,10 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hant.md) | **personal-harness-kit** |
 |---|---|---|
 | 性質 | 作為書的附錄製作的最小骨架 | 作者實際使用的駕馭系統的公開版 |
-| 鉤子 | 2 個（記憶注入 · 復盤提醒） | 5 個（+ 會話角色 · 記憶倉庫同步 · 壓縮交接） |
+| 鉤子 | 2 個（記憶注入 · 復盤提醒） | 7 個（+ 會話角色 · 記憶倉庫同步 · 壓縮交接 · 待辦 · 還原確認） |
 | 技能 · 命令 | 無 | 9 個技能 · 6 個命令 |
-| 記憶工具 | 新建記憶 · 產生注入清單 | 新建 atom · 前置中繼資料檢查 · 評分 · 晉升關卡 · 會話摘要 |
+| 記憶工具 | 新建記憶 · 產生注入清單 | 新建 atom · 前置中繼資料檢查 · 評分 · 晉升關卡 · 會話摘要 · 待辦台帳 · 關閉交接 |
+| 文件 | 無 | 分層文件（L0 ~ L3）· 檢查 · 自動目錄 · 層級圖 |
 | 如果剛開始 | 從這裡開始 | 骨架跑起來後再按需取用 |
 
 ---

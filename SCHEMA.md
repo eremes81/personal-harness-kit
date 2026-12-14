@@ -1,7 +1,7 @@
 # 머리말(YAML frontmatter) 구조
 
-이 키트의 메모리는 마크다운 파일 하나에 머리말 하나입니다. 머리말은 파일 맨 위 `---` 와 `---` 사이에 둡니다.
-검사기는 `python tools/lint_frontmatter.py`, 파서는 `tools/frontmatter.py`(표준 라이브러리만) 입니다.
+이 키트의 메모리 · 문서 · 남은 일은 마크다운 파일 하나에 머리말 하나입니다. 머리말은 파일 맨 위 `---` 와 `---` 사이에 둡니다.
+검사기는 `python tools/lint_frontmatter.py`(atom · 회고) · `tools/lint_docs.py`(문서, §6) · `tools/open_items.py check`(남은 일, §7), 파서는 `tools/frontmatter.py`(표준 라이브러리만) 입니다.
 
 > 지원하는 YAML 모양: `key: value` · 인라인 목록 `[a, b]` · 인라인 맵 `{a: 1}` · **한 단계** 들여쓴 블록(`metadata:` · `jit:`).
 > 여러 줄 문자열(`|` `>`)과 두 단계 이상 중첩은 쓰지 않습니다.
@@ -99,6 +99,9 @@ metadata:
 | `tools/atom_autoscore.py` | 회고 본문 · atom 의 keywords · manual_weight · created |
 | `tools/lint_frontmatter.py` | 모든 필드(위 규칙) |
 | `tools/jit_check.py` | 주입 목록과 atom 파일 · MEMORY.md 색인의 어긋남 |
+| `tools/lint_docs.py` · `tools/doc_index.py` | 문서의 name · title · layer · status · version · created · updated · parent · refs · superseded_by (§6) |
+| `tools/open_items.py` · `.claude/hooks/open_items_line.py` | 남은 일의 name · title · owner · status · priority · created · until · resolved_by (§7) |
+| `tools/handoff_close.py` | 인계 문서의 status 와 근거 필드 (§7) |
 
 ## 5. 흐름
 
@@ -107,4 +110,72 @@ metadata:
 목록 갱신  python tools/build_manifest.py
 검사       python tools/lint_frontmatter.py  →  python tools/jit_check.py
 점수       python tools/atom_autoscore.py           (리포트)  →  --apply (반영)
+새 문서    python tools/new_doc.py <layer> <name> "<제목>" --parent <위 문서>
+문서 검사  python tools/lint_docs.py  →  python tools/doc_index.py   (목차 · 위계도 다시 만들기)
+남은 일    python tools/open_items.py add | wait | close | list | check
+인계 닫기  python tools/handoff_close.py <인계> --apply
 ```
+
+## 6. 문서 레이어 — `docs/<name>.md`
+
+기획 · 설계 문서를 위계(레이어)로 나눠 둡니다. 아래 레이어 문서는 바로 위 레이어 문서에서 나옵니다. 문서 폴더를 찾는 순서는 `HARNESS_DOCS_DIR` → 열린 폴더의 `docs/` → 키트 안 `docs/` → 현재 폴더의 `docs/` 입니다. `INDEX.md` · `README.md` 와 `_` 로 시작하는 폴더(보관 등)는 레이어 문서로 보지 않습니다.
+
+```yaml
+---
+name: L2_calendar                     # 필수 · 파일 이름(.md 뺀 것)과 같다. L0 ~ L3 은 앞에 L<n>_ 를 붙인다(new_doc.py 가 붙임)
+title: "달력 화면 사양"                 # 필수 · 사람이 읽는 제목
+layer: L2                             # 필수 · L0 | L1 | L2 | L3 | meta
+status: confirmed                     # 필수 · draft | confirmed | superseded | deprecated
+version: 0.3                          # 선택 · 숫자.숫자(.숫자), v 접두 금지
+created: 2026-01-04                   # 선택 · YYYY-MM-DD
+updated: 2026-01-05                   # 필수 · YYYY-MM-DD
+parent: L1_rules                      # L1 ~ L3 권장 · 바로 위 레이어 문서(더 위 레이어여야 한다)
+refs: [L0_vision]                     # 선택 · 근거로 삼는 문서(반드시 있는 문서)
+superseded_by: L2_calendar_v2         # status: superseded 일 때 필수 · 대신하는 문서
+---
+```
+
+| layer | 무엇을 적나 | 본문 첫 절(new_doc.py 틀) |
+|---|---|---|
+| `L0` | 바뀌지 않는 원칙 · 하지 않을 것 | 의도 · 바뀌지 않는 것 · 하지 않는 것 · 판단 기준 |
+| `L1` | 기본 규칙 · 공식 · 값 | 의도 · 규칙 · 공식 · 값 · 예외 |
+| `L2` | 시스템 하나의 사양 | 의도 · 범위 · 구조 · 규칙 · 열린 질문 |
+| `L3` | 화면 · 기능 하나의 구현 상세 | 의도 · 흐름 · 데이터 · 예외 처리 · 확인 방법 |
+| `meta` | 문서 관리용(표준 · 안내) — 위계 검사에서 뺀다 | 의도 · 내용 |
+
+| status | 뜻 |
+|---|---|
+| `draft` | 초안 — 아직 흔들린다. 확정 문서가 이것을 근거로 삼으면 알림 |
+| `confirmed` | 확정 |
+| `superseded` | 다른 문서가 대신한다(`superseded_by` 필수) |
+| `deprecated` | 더 쓰지 않는다(대신할 문서가 없을 수도 있다) |
+
+검사(`lint_docs.py`) — 오류: 머리말 없음 · 필수 필드 · 이름 ≠ 파일 이름 · 허용 값 밖 · 파일 이름 접두 ≠ layer · 날짜 · 버전 꼴 · 없는 문서를 가리킴 · **parent 가 더 위 레이어가 아님(위계가 거꾸로)** · superseded 인데 대신할 문서 없음 · 하위 폴더에 같은 이름의 문서. 알림: 확정 문서가 초안을 근거로 삼음 · L1 ~ L3 인데 parent 없음 · 본문 `[[이름]]` 이 아직 없는 문서.
+목차(`doc_index.py`) — `docs/INDEX.md` 에 레이어별 표와 위계도(머메이드)를 머리말로 다시 씁니다. 손으로 고치지 않습니다. `--check` 는 낡았는지만 봅니다.
+
+## 7. 남은 일 대장 — `memory/open_items/<name>.md` · 인계 닫기
+
+해결하지 못한 남은 일을 항목 하나에 파일 하나로 둡니다. 세션을 열 때마다 `open_items_line` 훅이 열린 항목(open · waiting)을 사람별로 세어 한 줄로 알립니다. 대장에 넣은 것은 저장이지 해결이 아닙니다.
+
+```yaml
+---
+name: weekly-view-slot-size           # 필수 · 파일 이름과 같다(영문 소문자 · 숫자 · _ · - 3 ~ 80자)
+title: "주간 보기 시간 칸을 정한다"      # 필수 · 한 줄 내용
+owner: me                             # 필수 · me(사용자 판단) | ai(AI 몫) | check(직접 확인) | other:<누구>
+status: open                          # 필수 · open | waiting | done | dropped
+priority: high                        # 선택 · 값은 high 하나. 목록 · 세션 시작 줄에서 오래된 순보다 앞에 선다
+created: 2026-01-05                   # 필수 · YYYY-MM-DD
+origin: "docs/L2_calendar.md 열린 질문" # 선택 · 생긴 곳
+until: "시험 서버 배포 뒤"              # status: waiting 일 때 필수 · 풀리는 조건
+resolved_by: "커밋 abc1234"             # status: done · dropped 일 때 필수 · 닫는 근거
+---
+```
+
+**인계 문서 닫기** — 압축 인계 훅(`compact_handoff`)이 쓰게 하는 인계 문서는 일이 끝나면 머리말에 아래 넷 가운데 하나를 적고 `python tools/handoff_close.py <인계> --apply` 로 닫습니다(같은 폴더 `_completed/` 로 옮김). 다른 문서에 옮겨 적기만 한 것은 근거가 아닙니다.
+
+| status | 함께 적는 필드 |
+|---|---|
+| `resolved` | `resolved_by` — 해결한 커밋 · 문서 · 확인 결과 |
+| `registered` | `registered_in` — `open_items/<이름>`(대장에 실제로 있어야 한다) |
+| `closed` | `closed_reason` — 더 쓰지 않는 까닭 |
+| `superseded` | `superseded_by` — 대신하는 인계 |

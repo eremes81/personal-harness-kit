@@ -35,6 +35,9 @@ The public edition of the harness a game designer with 24 years in the industry 
 | 📌 | **Don't lose the thread when the conversation is compacted** | Just before a long conversation is compacted, it saves a record, and after compaction it re-injects what to pick up next |
 | 🔒 | **Memory lives in a private repository** | Automatically pushes the memory folder to a private git repository at every session start and end |
 | 🧭 | **One role line per session** | Even with several sessions open at once, it settles who writes the shared files so they don't overwrite each other |
+| 📚 | **Stack documents in a hierarchy** | Splits planning · design documents into layers from principles (L0) down to implementation details (L3), and the checker catches it when the hierarchy is inverted or a confirmed document rests on a draft |
+| 📋 | **Open-items ledger** | Keeps each unfinished item as one file, and shows the count per person in one line every time you open a session. Nothing closes without evidence |
+| 🛡️ | **Block only irreversible actions** | Before a revert that would erase uncommitted edits, shows the files that would be lost and asks for confirmation |
 | 🧪 | **A kit that checks itself** | Runs the hooks with the four tools' actual input formats, and checks that deliberately broken input is caught too |
 
 ---
@@ -54,9 +57,12 @@ flowchart LR
     A([🌅 Session start]) --> B[One role line<br/>role_line]
     A --> C[Overdue-retro reminder<br/>retro_check]
     A --> D[Memory repo sync<br/>hub_git_sync]
-    B & C & D --> E{{💬 Every time you talk to it}}
+    A --> L[Open items in one line<br/>open_items_line]
+    B & C & D & L --> E{{💬 Every time you talk to it}}
     E --> F[Inject matching atoms<br/>inject_memory]
     F --> G[Work]
+    G -->|revert| S[Revert confirmation<br/>revert_guard]
+    S --> G
     G -->|When the conversation gets long| H[Record before compaction · handoff after<br/>compact_handoff]
     H --> G
     G -->|“end session”| I[session-end<br/>5-step wrap-up]
@@ -77,6 +83,8 @@ flowchart LR
 | `role_line.py` | Session start | One line stating this session's role | All four tools |
 | `hub_git_sync.py` | Session start · end | Commits · pushes the memory folder to a private repo | Start = all four tools · end = Claude Code |
 | `compact_handoff.py` | Before · after compaction, after responses · tool use | Records and hands off in preparation for compaction | Claude Code |
+| `open_items_line.py` | Session start | Counts the open items in the open-items ledger per person and announces them in one line | All four tools |
+| `revert_guard.py` | Before running a command | If it is a revert that erases uncommitted edits (`git restore` · `reset --hard` · `clean -f` · `svn revert`, etc.), shows the files that would be erased and asks for confirmation | Claude Code |
 
 <details>
 <summary><b>🧠 inject_memory.py — inject only the memories you need, when you need them</b></summary>
@@ -118,6 +126,15 @@ flowchart LR
 - `snapshot` (just before compaction): saves a summary that pulls out the user's instructions verbatim · edited files · commits, plus a copy of the transcript. It does not block compaction.
 - `resume` (after compaction): points to the handoff already written or, if there is none, has the AI write one from the summary.
 - Compaction that happens while you are away is covered by `snapshot` + `resume` as well. Self-test = `.claude/hooks/test_compact_handoff_after_compact.py`.
+- A finished handoff is closed together with its evidence via `tools/handoff_close.py` (📋 section below).
+</details>
+
+<details>
+<summary><b>🛡️ revert_guard.py — block only irreversible actions (Claude Code)</b></summary>
+
+- This kit grows its rules through retros instead of adding them from above. **Irreversible actions** are the exception: a machine blocks them.
+- `revert_guard`: asks **only when** the target of a revert command has uncommitted edits. If there is nothing to erase, it outputs nothing. It shows each file's status · last modified time · size, so you can check whether edits from another session or person are mixed in. If it cannot resolve the target in advance (variables · command substitution), it asks; in an unattended run (`HARNESS_UNATTENDED=1`), it blocks.
+- It does not treat heredoc bodies · text inside quotes (commit messages, etc.) as commands, and if a check dies with an exception, it leaves one line on stderr and lets the command through (so a broken hook doesn't block every command). Shared command parsing = `_shell.py`.
 </details>
 
 ### 🧰 Skills — procedures the AI follows to fit the situation (`.claude/skills/`)
@@ -146,6 +163,11 @@ flowchart LR
 | `extract_session_digest.py` | Summarizes the day's transcript and the retro inbox on one page (material for the daily retro) |
 | `retro_inbox.py` | Adds one line to the retro inbox for work · decisions done outside the conversation |
 | `sync_agent_docs.py` | Syncs `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` copies (+ skill list) |
+| `new_doc.py` | Creates a layer document with the frontmatter template and per-layer sections (first section = 「의도」 (intent)) |
+| `lint_docs.py` | Document lint — required fields · allowed values · inverted hierarchy (parent is not a higher layer) · references to missing documents · draft-as-rationale notices |
+| `doc_index.py` | Rebuilds the per-layer table of contents and hierarchy diagram (Mermaid) in `docs/INDEX.md` from frontmatter · `--check` |
+| `open_items.py` | Open-items ledger — add · wait · close with evidence · list · check · session-start line |
+| `handoff_close.py` | Moves a finished handoff document to `_completed/` after checking its evidence fields |
 | `kit_selfcheck.py` | Self-check of the whole kit |
 
 - **6 commands**: `memory` (view · search · add memory) · `memory-optimize` (diagnose broken links · duplicates · orphan files) · `scan-pii` (personal-data scan) · `clean-repo` · `explain` · `sync` (private memory repo check)
@@ -162,6 +184,7 @@ memory/
 ├── rnr.md                  # atom: session role table
 ├── pending-…md             # atom awaiting promotion (not injected)
 ├── _jit_manifest.json      # injection list — made by build_manifest.py
+├── open_items/             # open-items ledger — one file per item
 └── retro/
     ├── daily/YYYY-MM-DD.md # daily retro (+ inbox/ retro inbox)
     ├── weekly/YYYY-Www.md  # weekly retro
@@ -184,6 +207,39 @@ created: 2026-01-05                  # (optional) used for scoring
 ```
 
 > The example atoms · retros are **all fictional** and written in Korean. Delete them and fill in your own.
+
+### 📚 Document layers (`docs/`)
+
+Stacks planning · design documents in a hierarchy. A document in a lower layer comes from a document in the layer directly above it (`parent`). The four examples are written around a fictional "Side Project A".
+
+| Layer | What it records | Example |
+|---|---|---|
+| `L0` | Principles that don't change · what you won't do | `L0_vision.md` |
+| `L1` | Basic rules · formulas · values | `L1_rules.md` |
+| `L2` | The spec of a single system | `L2_calendar.md` |
+| `L3` | Implementation details of a single screen · feature | `L3_weekly_view.md` (draft) |
+| `meta` | For document management | — |
+
+```yaml
+---
+name: L2_calendar        # same as the file name
+title: "Calendar screen spec"
+layer: L2                # L0 | L1 | L2 | L3 | meta
+status: confirmed        # draft | confirmed | superseded | deprecated
+updated: 2026-01-05
+parent: L1_rules         # must be a higher-layer document — the checker blocks it if inverted
+refs: [L0_vision]        # rationale documents — notifies you if a confirmed document rests on a draft
+---
+```
+
+- `new_doc.py` creates the template, `lint_docs.py` checks it, and `doc_index.py` rewrites [`docs/INDEX.md`](docs/INDEX.md) (per-layer table of contents + hierarchy diagram). Full spec = [`SCHEMA.md`](SCHEMA.md) §6.
+- When documents come up, the atom `doc_layer_rules` is injected, so the AI writes documents by the same rules.
+
+### 📋 Open-items ledger (`memory/open_items/`) · closing handoffs
+
+- Work you couldn't finish within a session isn't written at the end of a handoff · retro; it goes into the ledger as one file. The frontmatter holds who will resolve it (`me` · `ai` · `check` · `other:<who>`), its status (`open` · `waiting` · `done` · `dropped`), the condition it is waiting for (`until`), and the evidence that closes it (`resolved_by`).
+- When you open a session, the one line `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …` appears. Items marked as priority (`priority: high`) come before the oldest-first order.
+- A finished handoff document is closed by writing `status: resolved | registered | closed | superseded` and the evidence field, then running `tools/handoff_close.py <handoff> --apply`. If it is `registered`, it closes only if the ledger item it points to actually exists. Full spec = [`SCHEMA.md`](SCHEMA.md) §7.
 
 ---
 
@@ -244,7 +300,17 @@ python tools/sync_agent_docs.py
 
 # put work done outside the conversation into the retro inbox
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
+
+# documents: new document → check → table of contents
+python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
+python tools/lint_docs.py && python tools/doc_index.py
+
+# open items: add → close
+python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
+python tools/open_items.py close backup-script --by "커밋 abc1234"
 ```
+
+> The example documents (`docs/`) and example open items (`memory/open_items/`) are fictional too. If you delete them, the session-start line · table of contents empty out along with them (run `python tools/doc_index.py` once).
 
 **To keep memory private**, run `git init` inside `memory/` and add a **private** remote. `hub_git_sync.py` pushes it at every session start and end.
 
@@ -255,7 +321,8 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
 1. Copy `.claude/hooks/` · `.claude/statusline.py` to `~/.claude/`, and the skills · commands to `~/.claude/skills/` · `~/.claude/commands/`.
 2. Merge `global-settings.example.json` into `~/.claude/settings.json`.
-3. Put memory in `~/.claude/projects/<project key>/memory/` and set `CLAUDE_MEMORY_PROJECT_KEY`. The project key is the path of the folder you opened Claude Code in, with every character other than letters, digits and `-` replaced by `-` (e.g. `D:\work\my-kit` → `D--work-my-kit`).
+3. Run the document · open-items · handoff-closing tools from `tools/` in the kit folder (the hooks work without the tools). To make the handoff-closing guidance point to the kit's tool, set `COMPACT_HANDOFF_CLOSE_SCRIPT` to `<kit folder>/tools/handoff_close.py`.
+4. Put memory in `~/.claude/projects/<project key>/memory/` and set `CLAUDE_MEMORY_PROJECT_KEY`. The project key is the path of the folder you opened Claude Code in, with every character other than letters, digits and `-` replaced by `-` (e.g. `D:\work\my-kit` → `D--work-my-kit`).
 
 ### ⚙️ Environment variables
 
@@ -267,7 +334,11 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 | `MEMORY_INJECT_ROLE` | Injection role (`worker` · `orchestrator`) | `worker` |
 | `HUB_REPO` · `HUB_LABEL` | Memory repo path · name shown in the first line | Memory folder |
 | `CLAUDE_TRANSCRIPT_DIR` | Transcript folder the session digest reads | Auto-detected |
-| `COMPACT_HANDOFF_TEAM_REPO` and others | Only when you use the team-repo handoff convention | — |
+| `HARNESS_DOCS_DIR` | Sets the documents folder directly | Opened folder → the kit's `docs/` |
+| `HARNESS_HANDOFF_DIR` | Folder where `handoff_close.py` looks up handoffs by name | `~/.claude/personal/handoffs/` |
+| `HARNESS_GUARD_ASK_OFF` | Names of confirmation hooks to pass without asking (comma-separated, e.g. `revert_guard`) | — |
+| `HARNESS_UNATTENDED` | `1` means an unattended run — blocks where it would ask for confirmation | — |
+| `COMPACT_HANDOFF_TEAM_REPO` and others | Only when you use the team-repo handoff convention (`COMPACT_HANDOFF_CLOSE_SCRIPT` = handoff-closing tool, default = the kit's `tools/handoff_close.py`) | — |
 
 Memory folder lookup order: `HARNESS_MEMORY_DIR` → `memory/` inside the kit → `memory/` in the opened folder → `~/.claude/projects/<key>/memory/`
 
@@ -281,6 +352,8 @@ One run of `python tools/kit_selfcheck.py` checks everything below. The hooks ru
 - **Live runs under four tools** — runs the injection hook with the input formats of Claude Code · Codex · Gemini CLI · Grok Build (for Gemini, down to whether the event name `BeforeAgent` comes back unchanged), and checks that empty input · broken JSON exit quietly
 - **Session-start hooks · compaction handoff** — role · retro reminder · repo sync output, and the compaction handoff self-test
 - **Memory system** — frontmatter lint (including whether it catches a deliberately broken atom), injection list = atom frontmatter, injection check, score report, retro skill wiring, inbox → session digest
+- **Safety hooks · open items** — 18 revert scenarios in a temporary git repository (what must be caught and what must not be), the session-start line, ledger frontmatter lint
+- **Document layers** — document lint (including whether it catches a document whose hierarchy is inverted), new document → passes lint, table of contents = frontmatter
 - **Publishing gate** — emails · phone numbers · personal home paths · tokens (including a self-test that the checker really catches them)
 
 ---
@@ -290,18 +363,19 @@ One run of `python tools/kit_selfcheck.py` checks everything below. The hooks ru
 ```
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # standing rules (original + auto-generated copies)
-├── SCHEMA.md                           # frontmatter (YAML) structure
+├── SCHEMA.md                           # frontmatter (YAML) structure — atoms · retros · documents · open items
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build hooks · status line
-│   ├── hooks/                          # 5 hooks + compaction handoff self-test
+│   ├── hooks/                          # 7 hooks + shared command parsing (_shell.py) + 2 self-tests
 │   ├── skills/                         # 9 skills
 │   ├── commands/                       # 6 commands
 │   └── statusline.py
 ├── .codex/hooks.json                   # OpenAI Codex
 ├── .gemini/settings.json               # Gemini CLI
 ├── global-settings.example.json        # example for a global install
-├── memory/                             # atom · retro examples (fictional)
-└── tools/                              # memory · retro tools and the self-check
+├── docs/                               # layer document examples (fictional) + auto-generated table of contents INDEX.md
+├── memory/                             # atom · retro · open-item examples (fictional)
+└── tools/                              # memory · retro · document · open-items tools and the self-check
 ```
 
 ---
@@ -311,9 +385,10 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md) | **personal-harness-kit** |
 |---|---|---|
 | What it is | The smallest skeleton, made as a book appendix | The public edition of the harness the author actually uses |
-| Hooks | 2 (memory injection · retro reminder) | 5 (+ session role · memory repo sync · compaction handoff) |
+| Hooks | 2 (memory injection · retro reminder) | 7 (+ session role · memory repo sync · compaction handoff · open items · revert confirmation) |
 | Skills · commands | None | 9 skills · 6 commands |
-| Memory tools | New memory · manifest generation | Atom creation · frontmatter lint · scoring · promotion gate · session digest |
+| Memory tools | New memory · manifest generation | Atom creation · frontmatter lint · scoring · promotion gate · session digest · open-items ledger · handoff closing |
+| Documents | None | Layer documents (L0–L3) · lint · auto table of contents · hierarchy diagram |
 | If you are new | Start with this one | Take only what you need once the skeleton runs |
 
 ---

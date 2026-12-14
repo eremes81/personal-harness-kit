@@ -20,6 +20,13 @@
             "description": "회고 밀림 점검"
           },
           {
+            "name": "open_items_line",
+            "type": "command",
+            "command": "python .claude/hooks/open_items_line.py || python3 .claude/hooks/open_items_line.py",
+            "timeout": 60000,
+            "description": "남은 일 대장"
+          },
+          {
             "name": "hub_git_sync",
             "type": "command",
             "command": "python .claude/hooks/hub_git_sync.py start || python3 .claude/hooks/hub_git_sync.py start",

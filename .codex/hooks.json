@@ -33,6 +33,13 @@
           },
           {
             "type": "command",
+            "command": "python3 .claude/hooks/open_items_line.py",
+            "commandWindows": "python .claude/hooks/open_items_line.py",
+            "timeout": 60,
+            "statusMessage": "남은 일 대장"
+          },
+          {
+            "type": "command",
             "command": "python3 .claude/hooks/hub_git_sync.py start",
             "commandWindows": "python .claude/hooks/hub_git_sync.py start",
             "timeout": 60,

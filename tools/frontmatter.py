@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ============================================================================
-#  frontmatter.py  —  atom · 회고 머리말(YAML frontmatter) 공통 파서 + 메모리 폴더 찾기
+#  frontmatter.py  —  atom · 회고 · 문서 · 남은 일 머리말(YAML frontmatter) 공통 파서 + 폴더 찾기
 # ----------------------------------------------------------------------------
 #  PyYAML 없이 표준 라이브러리만으로, 이 키트가 쓰는 모양만 읽는다(SCHEMA.md 참조).
 #    key: value                     스칼라(따옴표 있어도 됨, 숫자는 숫자로)
@@ -132,3 +132,35 @@ def read(path: Path) -> dict | None:
 def atom_files(mem: Path) -> list[Path]:
     """memory/ 바로 아래의 atom 파일들(색인 제외)."""
     return sorted(p for p in mem.glob("*.md") if p.name not in SKIP_FILES)
+
+
+# ---------- 문서 레이어(docs/) — SCHEMA.md §6 ----------
+
+DOC_SKIP = {"INDEX.md", "README.md"}         # 목차 · 안내는 레이어 문서가 아니다
+
+
+def docs_dir() -> Path:
+    """문서 폴더 찾기 — ① HARNESS_DOCS_DIR ② 열린 폴더(CLAUDE_PROJECT_DIR · GEMINI_PROJECT_DIR)의 docs/
+    ③ 이 키트 안의 docs/ ④ 현재 폴더의 docs/. 없으면 ③ 자리를 돌려준다(새 문서를 만들 곳)."""
+    env = os.environ.get("HARNESS_DOCS_DIR")
+    if env:
+        return Path(env).expanduser()
+    kit = Path(__file__).resolve().parents[1] / "docs"
+    bases = [Path(os.environ[v]) / "docs" for v in ("CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR") if os.environ.get(v)]
+    for d in (*bases, kit, Path.cwd() / "docs"):
+        if d.is_dir():
+            return d
+    return kit
+
+
+def doc_files(docs: Path) -> list[Path]:
+    """docs/ 아래(하위 폴더 포함)의 레이어 문서들. 목차 · 안내와 _ 로 시작하는 폴더(보관 등)는 뺀다."""
+    if not docs.is_dir():
+        return []
+    return sorted(p for p in docs.rglob("*.md")
+                  if p.name not in DOC_SKIP and not any(part.startswith("_") for part in p.relative_to(docs).parts[:-1]))
+
+
+def open_items_dir(mem: Path) -> Path:
+    """남은 일 대장 — 메모리 폴더 안 open_items/ (비공개 메모리 저장소와 함께 동기화된다)."""
+    return mem / "open_items"

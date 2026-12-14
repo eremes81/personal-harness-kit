@@ -35,6 +35,9 @@ Ini edisi publik dari harness yang benar-benar dipakai seorang game designer ber
 | 📌 | **Tidak terputus meski percakapan dipadatkan** | Menyimpan catatan tepat sebelum percakapan panjang dipadatkan, lalu memasukkan kembali hal yang perlu dilanjutkan sesudahnya |
 | 🔒 | **Memori disimpan di repositori privat** | Mendorong folder memori ke repositori git privat secara otomatis di setiap awal · akhir sesi |
 | 🧭 | **Satu baris peran per sesi** | Meski beberapa sesi dibuka bersamaan, ditentukan siapa yang menulis berkas bersama agar tidak saling menimpa |
+| 📚 | **Menyusun dokumen secara hierarkis** | Membagi dokumen perencanaan · desain ke dalam layer, dari prinsip (L0) sampai detail implementasi (L3), dan pemeriksa menangkapnya bila hierarkinya terbalik atau dokumen final memakai draf sebagai dasar |
+| 📋 | **Daftar pekerjaan tersisa** | Pekerjaan yang belum selesai disimpan satu berkas per item, dan setiap kali sesi dibuka jumlahnya per orang ditampilkan dalam satu baris. Item tidak bisa ditutup tanpa dasar |
+| 🛡️ | **Hanya memblokir tindakan yang tidak bisa dibatalkan** | Revert yang menghapus perubahan yang belum di-commit menampilkan berkas yang akan hilang dan harus dikonfirmasi dulu |
 | 🧪 | **Kit yang memeriksa dirinya sendiri** | Menjalankan hook dengan format input asli keempat alat, dan memastikan input yang sengaja dirusak juga tertangkap |
 
 ---
@@ -54,9 +57,12 @@ flowchart LR
     A([🌅 Awal sesi]) --> B[Satu baris peran<br/>role_line]
     A --> C[Pengingat retro tertunda<br/>retro_check]
     A --> D[Sinkron repo memori<br/>hub_git_sync]
-    B & C & D --> E{{💬 Setiap kali Anda berbicara}}
+    A --> L[Satu baris pekerjaan tersisa<br/>open_items_line]
+    B & C & D & L --> E{{💬 Setiap kali Anda berbicara}}
     E --> F[Masukkan atom terkait<br/>inject_memory]
     F --> G[Bekerja]
+    G -->|revert| S[Konfirmasi revert<br/>revert_guard]
+    S --> G
     G -->|bila percakapan memanjang| H[Catatan sebelum pemadatan · serah-terima sesudahnya<br/>compact_handoff]
     H --> G
     G -->|「akhiri sesi」| I[session-end<br/>penutupan 5 langkah]
@@ -77,6 +83,8 @@ flowchart LR
 | `role_line.py` | Awal sesi | Satu baris peran sesi ini | Keempat alat |
 | `hub_git_sync.py` | Awal · akhir sesi | Commit · push folder memori ke repositori privat | Awal = keempat alat · akhir = Claude Code |
 | `compact_handoff.py` | Sebelum · sesudah pemadatan, setelah respons · pemakaian alat | Catatan · serah-terima untuk menghadapi pemadatan | Claude Code |
+| `open_items_line.py` | Awal sesi | Menghitung item terbuka di daftar pekerjaan tersisa per orang lalu memberitahukannya dalam satu baris | Keempat alat |
+| `revert_guard.py` | Sebelum perintah dijalankan | Bila revert menghapus perubahan yang belum di-commit (`git restore` · `reset --hard` · `clean -f` · `svn revert` dll.), menampilkan berkas yang akan terhapus dan meminta konfirmasi | Claude Code |
 
 <details>
 <summary><b>🧠 inject_memory.py — Hanya memori yang perlu, tepat saat dibutuhkan</b></summary>
@@ -118,6 +126,15 @@ flowchart LR
 - `snapshot` (tepat sebelum pemadatan): menyimpan ringkasan berisi teks asli instruksi pengguna · berkas yang diubah · commit, beserta salinan transkrip percakapan. Pemadatan tidak diblokir.
 - `resume` (sesudah pemadatan): menunjuk serah-terima yang sudah ditulis, atau bila belum ada, meminta AI menulisnya dari ringkasan.
 - Pemadatan yang terjadi saat Anda sedang tidak di tempat juga ditutup oleh `snapshot` + `resume`. Uji mandiri = `.claude/hooks/test_compact_handoff_after_compact.py`.
+- Serah-terima yang sudah selesai ditutup beserta dasarnya dengan `tools/handoff_close.py` (bagian 📋 di bawah).
+</details>
+
+<details>
+<summary><b>🛡️ revert_guard.py — Hanya memblokir tindakan yang tidak bisa dibatalkan (Claude Code)</b></summary>
+
+- Kit ini menumbuhkan aturan lewat retro, bukan menambahkannya dari atas. Namun **tindakan yang tidak bisa dibatalkan** menjadi pengecualian dan diblokir oleh mesin.
+- `revert_guard`: hanya bertanya **bila memang ada** perubahan yang belum di-commit pada target perintah revert. Bila tidak ada yang akan terhapus, hook tidak mengeluarkan apa pun. Hook menampilkan status · waktu ubah terakhir · ukuran untuk setiap berkas, sehingga Anda dapat memeriksa apakah perubahan dari sesi atau orang lain ikut tercampur. Bila target tidak bisa diurai lebih dulu (variabel · substitusi perintah), hook bertanya; pada eksekusi tanpa pengawasan (`HARNESS_UNATTENDED=1`), hook memblokir.
+- Hook ini tidak menganggap isi heredoc · teks di dalam tanda kutip (pesan commit dll.) sebagai perintah, dan bila penilaian mati karena exception, hook meninggalkan satu baris di stderr lalu meloloskannya (agar hook yang rusak tidak memblokir semua perintah). Penguraian perintah bersama = `_shell.py`.
 </details>
 
 ### 🧰 Skill — prosedur yang diikuti AI sesuai situasi (`.claude/skills/`)
@@ -146,6 +163,11 @@ flowchart LR
 | `extract_session_digest.py` | Merangkum transkrip hari itu dan kotak masuk retro menjadi satu halaman (bahan retro harian) |
 | `retro_inbox.py` | Menambahkan satu baris pekerjaan · keputusan di luar percakapan ke kotak masuk retro |
 | `sync_agent_docs.py` | Menyinkronkan salinan `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` (+ daftar skill) |
+| `new_doc.py` | Membuat dokumen layer dengan templat frontmatter dan bagian per layer (bagian pertama = 「의도」 (maksud)) |
+| `lint_docs.py` | Pemeriksaan dokumen — kolom wajib · nilai yang diizinkan · hierarki terbalik (parent bukan layer yang lebih atas) · rujukan ke dokumen yang tidak ada · pemberitahuan dasar berupa draf |
+| `doc_index.py` | Membangun ulang daftar isi per layer dan diagram hierarki (Mermaid) di `docs/INDEX.md` dari frontmatter · `--check` |
+| `open_items.py` | Daftar pekerjaan tersisa — tambah · menunggu · tutup dengan dasar · daftar · periksa · satu baris awal sesi |
+| `handoff_close.py` | Memindahkan dokumen serah-terima yang sudah selesai ke `_completed/` setelah memeriksa kolom dasar |
 | `kit_selfcheck.py` | Pemeriksaan mandiri seluruh kit |
 
 - **6 perintah**: `memory` (melihat · mencari · menambah memori) · `memory-optimize` (diagnosis tautan rusak · duplikat · berkas yatim) · `scan-pii` (pemindaian data pribadi) · `clean-repo` · `explain` · `sync` (cek repo memori privat)
@@ -162,6 +184,7 @@ memory/
 ├── rnr.md                  # atom: tabel peran sesi
 ├── pending-…md             # atom menunggu promosi (tidak dimasukkan)
 ├── _jit_manifest.json      # daftar injeksi — dibuat oleh build_manifest.py
+├── open_items/             # daftar pekerjaan tersisa — satu berkas per item
 └── retro/
     ├── daily/YYYY-MM-DD.md # retro harian (+ kotak masuk inbox/)
     ├── weekly/YYYY-Www.md  # retro mingguan
@@ -184,6 +207,39 @@ created: 2026-01-05                  # (opsional) dipakai untuk menghitung skor
 ```
 
 > Contoh atom · retro **semuanya fiktif** dan ditulis dalam bahasa Korea. Hapus lalu isi dengan milik Anda sendiri.
+
+### 📚 Layer dokumen (`docs/`)
+
+Dokumen perencanaan · desain disusun secara hierarkis. Dokumen layer bawah diturunkan dari dokumen layer tepat di atasnya (`parent`). Keempat contoh ditulis mengikuti 「Proyek Sampingan A」 yang fiktif.
+
+| Layer | Isi yang ditulis | Contoh |
+|---|---|---|
+| `L0` | Prinsip yang tidak berubah · hal yang tidak akan dilakukan | `L0_vision.md` |
+| `L1` | Aturan dasar · rumus · nilai | `L1_rules.md` |
+| `L2` | Spesifikasi satu sistem | `L2_calendar.md` |
+| `L3` | Detail implementasi satu layar · fitur | `L3_weekly_view.md` (draf) |
+| `meta` | Untuk pengelolaan dokumen | — |
+
+```yaml
+---
+name: L2_calendar        # sama dengan nama berkas
+title: "Spesifikasi layar kalender"
+layer: L2                # L0 | L1 | L2 | L3 | meta
+status: confirmed        # draft | confirmed | superseded | deprecated
+updated: 2026-01-05
+parent: L1_rules         # harus dokumen layer yang lebih atas — bila terbalik, pemeriksa memblokirnya
+refs: [L0_vision]        # dokumen dasar — memberi tahu bila dokumen final memakai draf sebagai dasar
+---
+```
+
+- `new_doc.py` membuat templat, `lint_docs.py` memeriksa, dan `doc_index.py` menulis ulang [`docs/INDEX.md`](docs/INDEX.md) (daftar isi per layer + diagram hierarki). Lengkapnya = [`SCHEMA.md`](SCHEMA.md) §6.
+- Saat pembicaraan menyentuh dokumen, atom `doc_layer_rules` dimasukkan sehingga AI juga menulis dokumen dengan aturan yang sama.
+
+### 📋 Daftar pekerjaan tersisa (`memory/open_items/`) · menutup serah-terima
+
+- Pekerjaan yang tidak selesai dalam sesi tidak ditulis di akhir serah-terima · retro, melainkan dimasukkan ke daftar sebagai satu berkas. Orang yang akan menyelesaikannya (`me` · `ai` · `check` · `other:<siapa>`), status (`open` · `waiting` · `done` · `dropped`), syarat yang ditunggu (`until`), dan dasar penutupan (`resolved_by`) diletakkan di frontmatter.
+- Saat sesi dibuka, satu baris `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …` dimuat. Item bertanda prioritas (`priority: high`) ditempatkan di depan urutan dari yang terlama.
+- Dokumen serah-terima yang sudah selesai ditutup dengan menulis `status: resolved | registered | closed | superseded` beserta kolom dasarnya, lalu menjalankan `tools/handoff_close.py <serah-terima> --apply`. Bila `registered`, item daftar yang ditunjuk harus benar-benar ada agar bisa ditutup. Lengkapnya = [`SCHEMA.md`](SCHEMA.md) §7.
 
 ---
 
@@ -244,7 +300,17 @@ python tools/sync_agent_docs.py
 
 # pekerjaan di luar percakapan → kotak masuk retro
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
+
+# dokumen: dokumen baru → periksa → daftar isi
+python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
+python tools/lint_docs.py && python tools/doc_index.py
+
+# pekerjaan tersisa: tambah → tutup
+python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
+python tools/open_items.py close backup-script --by "커밋 abc1234"
 ```
+
+> Contoh dokumen (`docs/`) dan contoh pekerjaan tersisa (`memory/open_items/`) juga fiktif. Jika dihapus, baris awal sesi · daftar isi ikut kosong (jalankan `python tools/doc_index.py` sekali).
 
 **Untuk menyimpan memori secara privat**, jalankan `git init` di dalam `memory/` dan tambahkan remote **privat**. `hub_git_sync.py` akan push di setiap awal · akhir sesi.
 
@@ -255,7 +321,8 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
 1. Salin `.claude/hooks/` · `.claude/statusline.py` ke `~/.claude/`, serta skill · perintah ke `~/.claude/skills/` · `~/.claude/commands/`.
 2. Gabungkan `global-settings.example.json` ke `~/.claude/settings.json`.
-3. Simpan memori di `~/.claude/projects/<kunci proyek>/memory/` lalu isi `CLAUDE_MEMORY_PROJECT_KEY`. Kunci proyek adalah nama yang didapat dari path folder tempat Claude Code dibuka, dengan semua karakter selain alfanumerik · `-` diganti menjadi `-` (mis. `D:\work\my-kit` → `D--work-my-kit`).
+3. Alat dokumen · pekerjaan tersisa · penutupan serah-terima dijalankan dari `tools/` di folder kit (hook tetap berjalan tanpa alat ini). Agar petunjuk penutupan serah-terima menunjuk ke alat kit, isi `COMPACT_HANDOFF_CLOSE_SCRIPT` dengan `<folder kit>/tools/handoff_close.py`.
+4. Simpan memori di `~/.claude/projects/<kunci proyek>/memory/` lalu isi `CLAUDE_MEMORY_PROJECT_KEY`. Kunci proyek adalah nama yang didapat dari path folder tempat Claude Code dibuka, dengan semua karakter selain alfanumerik · `-` diganti menjadi `-` (mis. `D:\work\my-kit` → `D--work-my-kit`).
 
 ### ⚙️ Variabel lingkungan
 
@@ -267,7 +334,11 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 | `MEMORY_INJECT_ROLE` | Peran injeksi (`worker` · `orchestrator`) | `worker` |
 | `HUB_REPO` · `HUB_LABEL` | Path repo memori · nama tampilan di baris pertama | Folder memori |
 | `CLAUDE_TRANSCRIPT_DIR` | Folder transkrip yang dibaca oleh ringkasan sesi | Dicari otomatis |
-| `COMPACT_HANDOFF_TEAM_REPO` dll. | Hanya bila memakai aturan serah-terima repo tim | — |
+| `HARNESS_DOCS_DIR` | Menentukan folder dokumen secara langsung | Folder yang dibuka → `docs/` di kit |
+| `HARNESS_HANDOFF_DIR` | Folder tempat `handoff_close.py` mencari serah-terima berdasarkan nama | `~/.claude/personal/handoffs/` |
+| `HARNESS_GUARD_ASK_OFF` | Nama hook konfirmasi yang diloloskan tanpa bertanya (dipisah koma, mis. `revert_guard`) | — |
+| `HARNESS_UNATTENDED` | Bila `1`, eksekusi tanpa pengawasan — memblokir di titik konfirmasi | — |
+| `COMPACT_HANDOFF_TEAM_REPO` dll. | Hanya bila memakai aturan serah-terima repo tim (`COMPACT_HANDOFF_CLOSE_SCRIPT` = alat penutup serah-terima, bawaan = `tools/handoff_close.py` di kit) | — |
 
 Urutan pencarian folder memori: `HARNESS_MEMORY_DIR` → `memory/` di dalam kit → `memory/` di folder yang dibuka → `~/.claude/projects/<kunci>/memory/`
 
@@ -281,6 +352,8 @@ Sekali menjalankan `python tools/kit_selfcheck.py` sudah memeriksa semua hal di 
 - **Perilaku nyata di empat alat** — menjalankan hook injeksi dengan format input Claude Code · Codex · Gemini CLI · Grok Build (untuk Gemini, sampai memastikan nama event `BeforeAgent` dikembalikan apa adanya), serta memastikan input kosong · JSON rusak berhenti diam-diam
 - **Hook awal sesi · serah-terima pemadatan** — output peran · pengingat retro · sinkron repo, uji mandiri serah-terima pemadatan
 - **Sistem memori** — pemeriksaan frontmatter (sampai memastikan atom yang sengaja dirusak tertangkap), daftar injeksi = frontmatter atom, pemeriksaan injeksi, laporan skor, keterhubungan skill retro, kotak masuk → ringkasan sesi
+- **Hook keamanan · pekerjaan tersisa** — 18 skenario revert di repositori git sementara (yang harus tertangkap dan yang tidak boleh tertangkap), satu baris awal sesi, pemeriksaan frontmatter daftar
+- **Layer dokumen** — pemeriksaan dokumen (sampai memastikan dokumen yang hierarkinya terbalik tertangkap), dokumen baru → lolos pemeriksaan, daftar isi = frontmatter
 - **Gerbang publikasi** — email · nomor telepon · path home pribadi · token (termasuk uji mandiri bahwa pemeriksa benar-benar menangkapnya)
 
 ---
@@ -290,18 +363,19 @@ Sekali menjalankan `python tools/kit_selfcheck.py` sudah memeriksa semua hal di 
 ```
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # aturan tetap (asli + salinan otomatis)
-├── SCHEMA.md                           # struktur frontmatter (YAML)
+├── SCHEMA.md                           # struktur frontmatter (YAML) — atom · retro · dokumen · pekerjaan tersisa
 ├── .claude/
 │   ├── settings.json                   # hook Claude Code · Grok Build · baris status
-│   ├── hooks/                          # 5 hook + uji mandiri serah-terima pemadatan
+│   ├── hooks/                          # 7 hook + penguraian perintah bersama (_shell.py) + 2 uji mandiri
 │   ├── skills/                         # 9 skill
 │   ├── commands/                       # 6 perintah
 │   └── statusline.py
 ├── .codex/hooks.json                   # OpenAI Codex
 ├── .gemini/settings.json               # Gemini CLI
 ├── global-settings.example.json        # contoh untuk instalasi global
-├── memory/                             # contoh atom · retro (fiktif)
-└── tools/                              # alat memori · retro dan pemeriksaan mandiri
+├── docs/                               # contoh dokumen layer (fiktif) + daftar isi otomatis INDEX.md
+├── memory/                             # contoh atom · retro · pekerjaan tersisa (fiktif)
+└── tools/                              # alat memori · retro · dokumen · pekerjaan tersisa dan pemeriksaan mandiri
 ```
 
 ---
@@ -311,9 +385,10 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.id.md) | **personal-harness-kit** |
 |---|---|---|
 | Sifat | Kerangka terkecil, dibuat sebagai lampiran buku | Edisi publik dari harness yang benar-benar dipakai penulis |
-| Hook | 2 (injeksi memori · pengingat retro) | 5 (+ peran sesi · sinkron repo memori · serah-terima pemadatan) |
+| Hook | 2 (injeksi memori · pengingat retro) | 7 (+ peran sesi · sinkron repo memori · serah-terima pemadatan · pekerjaan tersisa · konfirmasi revert) |
 | Skill · perintah | tidak ada | 9 skill · 6 perintah |
-| Alat memori | memori baru · pembuatan manifest | pembuatan atom · pemeriksaan frontmatter · skor · gerbang promosi · ringkasan sesi |
+| Alat memori | memori baru · pembuatan manifest | pembuatan atom · pemeriksaan frontmatter · skor · gerbang promosi · ringkasan sesi · daftar pekerjaan tersisa · penutupan serah-terima |
+| Dokumen | tidak ada | dokumen layer (L0 ~ L3) · pemeriksaan · daftar isi otomatis · diagram hierarki |
 | Jika baru mulai | Mulai di sini | Ambil yang perlu setelah kerangkanya berjalan |
 
 ---

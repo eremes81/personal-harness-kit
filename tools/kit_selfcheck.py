@@ -6,7 +6,8 @@
 #  1 문법 · 2 설정 3종(+전역 예시) · 3 훅 E2E(도구별 stdin 4종) · 4 SessionStart 훅
 #  5 압축 인계 훅(다른 도구 입력에 조용히 끝나는지) · 6 지침 사본 · 7 공개 게이트(+자기 시험)
 #  8 머리말 검사(+자기 시험) · 9 주입 목록 = atom 머리말 · 10 주입 점검 · 11 점수 리포트 · 12 회고 스킬
-#  13 상태 표시줄 · 14 압축 인계 자체 시험 · 15 회고 수신함 → 세션 요약 · 16 명령
+#  13 상태 표시줄 · 14 압축 인계 자체 시험 · 15 회고 수신함 → 세션 요약 · 16 명령 · 17 규칙 수명주기
+#  18 안전 훅 · 남은 일 훅 자체 시험 · 19 문서 레이어(검사 + 자기 시험 · 목차 · 새 문서) · 20 남은 일 대장
 #  훅은 임시 홈 폴더에서 돌린다 — 이 PC 의 ~/.claude 를 건드리지 않는다.
 #  의존성: 파이썬 표준 라이브러리만.
 # ============================================================================
@@ -153,7 +154,7 @@ def _check_inject(home: Path):
 
 def check_session_start(home: Path):
     ss = {"hook_event_name": "SessionStart", "source": "startup"}
-    for script, args in (("role_line", ()), ("retro_check", ()), ("hub_git_sync", ("start",))):
+    for script, args in (("role_line", ()), ("retro_check", ()), ("open_items_line", ()), ("hub_git_sync", ("start",))):
         rc, out, err = run(script, ss, home, *args)
         data, why = parse(out)
         if rc != 0:
@@ -256,6 +257,46 @@ def check_rule_lifecycle():
          out[-1] if p.returncode == 0 and out else (err or f"rc={p.returncode}")[-300:])
 
 
+def check_guards():
+    p = subprocess.run([sys.executable, str(HOOKS / "test_guards.py")], capture_output=True, timeout=180)
+    out = p.stdout.decode("utf-8", errors="replace").strip()
+    last = out.splitlines()[-1] if out else f"rc={p.returncode}"
+    mark("OK" if p.returncode == 0 and "PASS" in last else "FAIL", "18 안전 훅 · 남은 일 훅 자체 시험(test_guards)", last[-160:])
+
+
+def check_docs():
+    import shutil
+    rc, out = run_tool("lint_docs.py")
+    mark("OK" if rc == 0 else "FAIL", "19 문서 레이어 검사(lint_docs)", out.strip().splitlines()[-1] if out.strip() else f"rc={rc}")
+    # 자기 시험: 위계가 거꾸로 선 문서 · 이름 · 상태 · 접두가 틀린 문서를 넣으면 잡아야 한다
+    with tempfile.TemporaryDirectory() as t:
+        d = Path(t) / "docs"
+        shutil.copytree(ROOT / "docs", d)
+        (d / "L1_bad.md").write_text("---\nname: other\ntitle: x\nlayer: L1\nstatus: done\nupdated: 2026-01-05\n"
+                                     "parent: L2_calendar\n---\n", encoding="utf-8")
+        (d / "L2_wrong.md").write_text("---\nname: L2_wrong\ntitle: y\nlayer: L3\nstatus: draft\nupdated: 2026-01-05\n"
+                                       "parent: L2_calendar\n---\n", encoding="utf-8")
+        rc2, out2 = run_tool("lint_docs.py", extra_env={"HARNESS_DOCS_DIR": str(d)})
+        caught = all(tag in out2 for tag in ("[NAME]", "[STATUS]", "[UP]", "[PREFIX]"))
+        mark("OK" if rc2 == 1 and caught else "FAIL", "19 문서 레이어 검사 자기 시험",
+             "망가뜨린 문서의 NAME · STATUS · UP · PREFIX 를 모두 잡음" if caught else f"놓침(rc={rc2}): {out2[-200:]!r}")
+        (d / "L1_bad.md").unlink()
+        (d / "L2_wrong.md").unlink()
+        env = {"HARNESS_DOCS_DIR": str(d)}
+        rc3, out3 = run_tool("new_doc.py", "L2", "reminder", "알림 사양", "--parent", "L1_rules", extra_env=env)
+        rc4, out4 = run_tool("lint_docs.py", extra_env=env)
+        made = (d / "L2_reminder.md").is_file()
+        mark("OK" if rc3 == 0 and made and rc4 == 0 else "FAIL", "19 새 문서(new_doc) → 검사 통과",
+             "L2_reminder.md 생성 · 검사 통과" if made and rc4 == 0 else f"rc={rc3}/{rc4} {(out3 + out4)[-160:]!r}")
+    rc, out = run_tool("doc_index.py", "--check")
+    mark("OK" if rc == 0 else "FAIL", "19 문서 목차 = 머리말(doc_index --check)", out.strip()[:90])
+
+
+def check_open_items():
+    rc, out = run_tool("open_items.py", "check")
+    mark("OK" if rc == 0 else "FAIL", "20 남은 일 대장(open_items check)", out.strip().splitlines()[-1] if out.strip() else f"rc={rc}")
+
+
 def check_mirrors():
     sys.path.insert(0, str(ROOT / "tools"))
     import sync_agent_docs  # noqa: E402
@@ -302,6 +343,9 @@ def main() -> int:
     check_memory_system()
     check_extras()
     check_rule_lifecycle()
+    check_guards()
+    check_docs()
+    check_open_items()
     check_mirrors()
     check_gate()
     for state, item, note in results:

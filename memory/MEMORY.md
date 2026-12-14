@@ -16,6 +16,8 @@
 - **사이드 프로젝트 A**(가상): [project_sample.md](project_sample.md) — 일정 공유 웹 도구 · 진입 = `<작업 폴더>/side-project-a/NEXT_SESSION.md`
 - 세션 역할표: [rnr.md](rnr.md) — 허브 · 집필 · 단발 세션이 각각 무엇을 쓰나
 - [「없다」고 말하기 전에 검색 범위부터](pending-check_before_claim.md) — (승격 대기) retro 4절 예시
+- [기획 · 설계 문서는 docs/ 에 레이어(L0 ~ L3)로 쓰고 위 문서에서 내린다](doc_layer_rules.md)
+- [해결 못 한 남은 일은 인계 · 회고 끝이 아니라 남은 일 대장에 넣는다](open_items_not_doc_tail.md)
 
 ### 회고 (retro/)
 

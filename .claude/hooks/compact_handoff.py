@@ -53,7 +53,11 @@ SCRIPT = Path(__file__).resolve().as_posix()
 TEAM_REPO = os.environ.get("COMPACT_HANDOFF_TEAM_REPO", "<회사 저장소>")
 COMMIT_RULES = os.environ.get("COMPACT_HANDOFF_COMMIT_RULES", f"{TEAM_REPO}/commit_rules.md")
 HANDOFF_NOTE = os.environ.get("COMPACT_HANDOFF_NOTE_SCRIPT", f"{TEAM_REPO}/scripts/handoff_note.py")
-HANDOFF_CLOSE = os.environ.get("COMPACT_HANDOFF_CLOSE_SCRIPT", f"{TEAM_REPO}/scripts/handoff_close.py")
+# 닫기 도구: 지정 → 팀 저장소 → 키트의 tools/handoff_close.py (팀 저장소 없이 쓰는 개인 설치에서도 실제로 있는 도구를 가리키게)
+_KIT_CLOSE = Path(__file__).resolve().parents[2] / "tools" / "handoff_close.py"
+HANDOFF_CLOSE = os.environ.get("COMPACT_HANDOFF_CLOSE_SCRIPT") or (
+    f"{TEAM_REPO}/scripts/handoff_close.py" if os.environ.get("COMPACT_HANDOFF_TEAM_REPO") or not _KIT_CLOSE.is_file()
+    else _KIT_CLOSE.as_posix())
 
 
 # ---------- small helpers ----------
@@ -594,8 +598,10 @@ def handoff_steps(sid, existing=None):
         "6. 닫기(이 인계의 일이 끝났을 때): 남은 일이 해결됐으면 frontmatter 에 status: resolved · resolved_by, "
         "다른 문서로 등록됐으면 status: registered · registered_in, 더 이상 쓰지 않으면 status: closed · closed_reason 을 적고 "
         f"python {HANDOFF_CLOSE} <이름> --apply 로 닫습니다. "
-        "머리말 적기 · 커밋 · 옮기기 · 옮김 커밋을 한 번에 하려면 handoff_note.py <인계> --status resolved|registered|closed --status-note \"<근거>\" --msg \"<첫 줄>\" --msg-tail-file <꼬리 줄 파일> --close [--done-session <세션>] 을 씁니다. "
-        "다른 인계 · 회고 · 메모리에 옮겨 적기만 한 것은 닫는 근거가 아닙니다."
+        + ("머리말 적기 · 커밋 · 옮기기 · 옮김 커밋을 한 번에 하려면 handoff_note.py <인계> --status resolved|registered|closed --status-note \"<근거>\" --msg \"<첫 줄>\" --msg-tail-file <꼬리 줄 파일> --close [--done-session <세션>] 을 씁니다. "
+           if os.environ.get("COMPACT_HANDOFF_TEAM_REPO") else
+           "남은 일은 python tools/open_items.py add <이름> \"<한 줄>\" --owner <me|ai|check> 로 대장에 넣고 registered_in 에 open_items/<이름> 을 적습니다. ")
+        + "다른 인계 · 회고 · 메모리에 옮겨 적기만 한 것은 닫는 근거가 아닙니다."
     )
 
 

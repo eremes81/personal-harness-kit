@@ -35,6 +35,9 @@
 | 📌 | **대화가 압축돼도 끊기지 않기** | 긴 대화가 압축되기 직전에 기록을 떠 두고, 압축 뒤 이어서 할 일을 다시 넣습니다 |
 | 🔒 | **기억은 비공개 저장소에** | 메모리 폴더를 세션 시작 · 끝마다 비공개 git 저장소에 자동으로 올립니다 |
 | 🧭 | **세션마다 역할 한 줄** | 여러 세션을 동시에 띄워도 공유 파일을 누가 쓰는지 정해 서로 덮어쓰지 않습니다 |
+| 📚 | **문서를 위계로 쌓기** | 기획 · 설계 문서를 원칙(L0)부터 구현 상세(L3)까지 레이어로 나누고, 위계가 거꾸로 서거나 확정 문서가 초안을 근거로 삼으면 검사기가 잡습니다 |
+| 📋 | **남은 일 대장** | 끝내지 못한 일을 항목 하나에 파일 하나로 두고, 세션을 열 때마다 사람별 수를 한 줄로 보입니다. 근거 없이는 닫히지 않습니다 |
+| 🛡️ | **되돌릴 수 없는 동작만 막기** | 커밋 안 한 수정을 지우는 되돌리기는 지워질 파일을 보이고 확인을 받습니다 |
 | 🧪 | **스스로 검사하는 키트** | 네 도구의 실제 입력 형식으로 훅을 돌려 보고, 일부러 망가뜨린 입력도 잡는지 확인합니다 |
 
 ---
@@ -54,9 +57,12 @@ flowchart LR
     A([🌅 세션 시작]) --> B[역할 한 줄<br/>role_line]
     A --> C[회고 밀림 알림<br/>retro_check]
     A --> D[메모리 저장소 동기화<br/>hub_git_sync]
-    B & C & D --> E{{💬 말을 걸 때마다}}
+    A --> L[남은 일 한 줄<br/>open_items_line]
+    B & C & D & L --> E{{💬 말을 걸 때마다}}
     E --> F[관련 atom 주입<br/>inject_memory]
     F --> G[작업]
+    G -->|되돌리기| S[되돌리기 확인<br/>revert_guard]
+    S --> G
     G -->|대화가 길어지면| H[압축 전 기록 · 압축 뒤 인계<br/>compact_handoff]
     H --> G
     G -->|「세션 종료」| I[session-end<br/>5단계 마무리]
@@ -77,6 +83,8 @@ flowchart LR
 | `role_line.py` | 세션 시작 | 이 세션의 역할 한 줄 | 네 도구 모두 |
 | `hub_git_sync.py` | 세션 시작 · 끝 | 메모리 폴더를 비공개 저장소에 commit · push | 시작 = 네 도구 · 끝 = Claude Code |
 | `compact_handoff.py` | 압축 전 · 후, 응답 · 도구 사용 뒤 | 압축에 대비한 기록 · 인계 | Claude Code |
+| `open_items_line.py` | 세션 시작 | 남은 일 대장의 열린 항목을 사람별로 세어 한 줄로 알리기 | 네 도구 모두 |
+| `revert_guard.py` | 명령 실행 전 | 커밋 안 한 수정을 지우는 되돌리기(`git restore` · `reset --hard` · `clean -f` · `svn revert` 등)면 지워질 파일을 보이고 확인받기 | Claude Code |
 
 <details>
 <summary><b>🧠 inject_memory.py — 필요한 기억만 그때 넣기</b></summary>
@@ -118,6 +126,15 @@ flowchart LR
 - `snapshot`(압축 직전): 사용자 지시 원문 · 고친 파일 · 커밋을 뽑은 요약과 대화 기록 사본을 남깁니다. 압축은 막지 않습니다.
 - `resume`(압축 뒤): 써 둔 인계를 가리키거나, 없으면 요약으로 인계를 쓰게 합니다.
 - 자리를 비운 사이 일어나는 압축도 `snapshot` + `resume` 으로 메웁니다. 자체 시험 = `.claude/hooks/test_compact_handoff_after_compact.py`.
+- 다 쓴 인계는 `tools/handoff_close.py` 로 근거와 함께 닫습니다(아래 📋 절).
+</details>
+
+<details>
+<summary><b>🛡️ revert_guard.py — 되돌릴 수 없는 동작만 막기 (Claude Code)</b></summary>
+
+- 이 키트는 규칙을 위에서 덧붙이지 않고 회고로 키우는 쪽입니다. 다만 **되돌릴 수 없는 동작**은 예외로 기계가 막습니다.
+- `revert_guard`: 되돌리기 명령의 대상에 커밋 안 한 수정이 **있을 때만** 묻습니다. 지울 것이 없으면 아무것도 내지 않습니다. 파일마다 상태 · 마지막 수정 시각 · 크기를 보여 줘서, 다른 세션이나 사람의 수정이 섞였는지 확인할 수 있습니다. 대상을 미리 풀 수 없으면(변수 · 명령 치환) 묻고, 무인 실행(`HARNESS_UNATTENDED=1`)이면 막습니다.
+- heredoc 본문 · 따옴표 안 글자(커밋 메시지 등)는 명령으로 보지 않고, 판정이 예외로 죽으면 stderr 에 한 줄 남기고 통과합니다(고장 난 훅이 모든 명령을 막지 않게). 공용 명령 해석 = `_shell.py`.
 </details>
 
 ### 🧰 스킬 — 상황에 맞춰 AI 가 따르는 절차 (`.claude/skills/`)
@@ -146,6 +163,11 @@ flowchart LR
 | `extract_session_digest.py` | 그날 대화 기록과 회고 수신함을 한 장으로 요약(일간 회고 재료) |
 | `retro_inbox.py` | 대화 밖에서 한 일 · 결정을 회고 수신함에 한 줄 넣기 |
 | `sync_agent_docs.py` | `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` 사본 동기화(+ 스킬 목록) |
+| `new_doc.py` | 레이어 문서를 머리말 틀과 레이어별 절(첫 절 = 「의도」)로 만들기 |
+| `lint_docs.py` | 문서 검사 — 필수 필드 · 허용 값 · 위계 역전(parent 가 더 위 레이어가 아님) · 없는 문서 참조 · 초안 근거 알림 |
+| `doc_index.py` | `docs/INDEX.md` 레이어별 목차와 위계도(머메이드)를 머리말로 다시 만들기 · `--check` |
+| `open_items.py` | 남은 일 대장 — 넣기 · 기다림 · 근거 붙여 닫기 · 목록 · 검사 · 세션 시작 한 줄 |
+| `handoff_close.py` | 다 쓴 인계 문서를 근거 필드 확인 뒤 `_completed/` 로 옮기기 |
 | `kit_selfcheck.py` | 키트 전체 자체검사 |
 
 - **명령 6개**: `memory`(메모리 보기 · 검색 · 추가) · `memory-optimize`(깨진 링크 · 중복 · 고아 파일 진단) · `scan-pii`(개인정보 스캔) · `clean-repo` · `explain` · `sync`(비공개 메모리 저장소 점검)
@@ -162,6 +184,7 @@ memory/
 ├── rnr.md                  # atom: 세션 역할표
 ├── pending-…md             # 승격 대기 atom(주입 안 함)
 ├── _jit_manifest.json      # 주입 목록 — build_manifest.py 가 만든다
+├── open_items/             # 남은 일 대장 — 항목 하나에 파일 하나
 └── retro/
     ├── daily/YYYY-MM-DD.md # 일간 회고 (+ inbox/ 수신함)
     ├── weekly/YYYY-Www.md  # 주간 회고
@@ -184,6 +207,39 @@ created: 2026-01-05                  # (선택) 점수 계산에 쓴다
 ```
 
 > 예시 atom · 회고는 **전부 가상**이고 한국어로 쓰여 있습니다. 지우고 자기 것으로 채우면 됩니다.
+
+### 📚 문서 레이어 (`docs/`)
+
+기획 · 설계 문서를 위계로 쌓습니다. 아래 레이어 문서는 바로 위 레이어 문서(`parent`)에서 나옵니다. 예시 네 장은 가상 「사이드 프로젝트 A」를 따라 쓴 것입니다.
+
+| 레이어 | 무엇을 적나 | 예시 |
+|---|---|---|
+| `L0` | 바뀌지 않는 원칙 · 하지 않을 것 | `L0_vision.md` |
+| `L1` | 기본 규칙 · 공식 · 값 | `L1_rules.md` |
+| `L2` | 시스템 하나의 사양 | `L2_calendar.md` |
+| `L3` | 화면 · 기능 하나의 구현 상세 | `L3_weekly_view.md`(초안) |
+| `meta` | 문서 관리용 | — |
+
+```yaml
+---
+name: L2_calendar        # 파일 이름과 같다
+title: "달력 화면 사양"
+layer: L2                # L0 | L1 | L2 | L3 | meta
+status: confirmed        # draft | confirmed | superseded | deprecated
+updated: 2026-01-05
+parent: L1_rules         # 더 위 레이어 문서여야 한다 — 거꾸로면 검사기가 막는다
+refs: [L0_vision]        # 근거 문서 — 확정 문서가 초안을 근거로 삼으면 알린다
+---
+```
+
+- `new_doc.py` 가 틀을 만들고, `lint_docs.py` 가 검사하고, `doc_index.py` 가 [`docs/INDEX.md`](docs/INDEX.md)(레이어별 목차 + 위계도)를 다시 씁니다. 전체 = [`SCHEMA.md`](SCHEMA.md) §6.
+- 문서 이야기가 나오면 atom `doc_layer_rules` 가 주입되어, AI 도 같은 규칙으로 문서를 씁니다.
+
+### 📋 남은 일 대장 (`memory/open_items/`) · 인계 닫기
+
+- 세션 안에 끝내지 못한 일은 인계 · 회고 끝에 적지 않고 대장에 한 파일로 넣습니다. 해결할 사람(`me` · `ai` · `check` · `other:<누구>`), 상태(`open` · `waiting` · `done` · `dropped`), 기다리는 조건(`until`), 닫는 근거(`resolved_by`)를 머리말에 둡니다.
+- 세션을 열면 `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …` 한 줄이 실립니다. 우선 표시(`priority: high`)가 오래된 순보다 앞에 섭니다.
+- 다 쓴 인계 문서는 `status: resolved | registered | closed | superseded` 와 근거 필드를 적고 `tools/handoff_close.py <인계> --apply` 로 닫습니다. `registered` 면 가리킨 대장 항목이 실제로 있어야 닫힙니다. 전체 = [`SCHEMA.md`](SCHEMA.md) §7.
 
 ---
 
@@ -244,7 +300,17 @@ python tools/sync_agent_docs.py
 
 # 대화 밖에서 한 일을 회고 수신함에
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
+
+# 문서: 새 문서 → 검사 → 목차
+python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
+python tools/lint_docs.py && python tools/doc_index.py
+
+# 남은 일: 넣기 → 닫기
+python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
+python tools/open_items.py close backup-script --by "커밋 abc1234"
 ```
+
+> 예시 문서(`docs/`)와 예시 남은 일(`memory/open_items/`)도 가상입니다. 지우면 세션 시작 줄 · 목차가 함께 비워집니다(`python tools/doc_index.py` 를 한 번 돌립니다).
 
 **메모리를 비공개로 보관하려면** `memory/` 안에서 `git init` 하고 **비공개** 원격을 붙이세요. `hub_git_sync.py` 가 세션 시작 · 끝마다 올립니다.
 
@@ -255,7 +321,8 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
 1. `.claude/hooks/` · `.claude/statusline.py` 를 `~/.claude/` 로, 스킬 · 명령을 `~/.claude/skills/` · `~/.claude/commands/` 로 복사합니다.
 2. `global-settings.example.json` 을 `~/.claude/settings.json` 에 합칩니다.
-3. 메모리는 `~/.claude/projects/<프로젝트 키>/memory/` 에 두고 `CLAUDE_MEMORY_PROJECT_KEY` 를 넣습니다. 프로젝트 키는 Claude Code 를 연 폴더 경로에서 영숫자 · `-` 밖의 글자를 `-` 로 바꾼 이름입니다(예: `D:\work\my-kit` → `D--work-my-kit`).
+3. 문서 · 남은 일 · 인계 닫기 도구는 키트 폴더의 `tools/` 에서 돌립니다(훅은 도구 없이도 돕니다). 인계 닫기 안내가 키트 도구를 가리키게 하려면 `COMPACT_HANDOFF_CLOSE_SCRIPT` 에 `<키트 폴더>/tools/handoff_close.py` 를 넣습니다.
+4. 메모리는 `~/.claude/projects/<프로젝트 키>/memory/` 에 두고 `CLAUDE_MEMORY_PROJECT_KEY` 를 넣습니다. 프로젝트 키는 Claude Code 를 연 폴더 경로에서 영숫자 · `-` 밖의 글자를 `-` 로 바꾼 이름입니다(예: `D:\work\my-kit` → `D--work-my-kit`).
 
 ### ⚙️ 환경변수
 
@@ -267,7 +334,11 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 | `MEMORY_INJECT_ROLE` | 주입 역할(`worker` · `orchestrator`) | `worker` |
 | `HUB_REPO` · `HUB_LABEL` | 메모리 저장소 경로 · 첫 줄 표시명 | 메모리 폴더 |
 | `CLAUDE_TRANSCRIPT_DIR` | 세션 요약이 읽을 대화 기록 폴더 | 자동 탐색 |
-| `COMPACT_HANDOFF_TEAM_REPO` 외 | 팀 저장소 인계 규약을 쓸 때만 | — |
+| `HARNESS_DOCS_DIR` | 문서 폴더를 직접 지정 | 열린 폴더 → 키트의 `docs/` |
+| `HARNESS_HANDOFF_DIR` | `handoff_close.py` 가 이름으로 인계를 찾을 폴더 | `~/.claude/personal/handoffs/` |
+| `HARNESS_GUARD_ASK_OFF` | 묻지 않고 넘길 확인 훅 이름(쉼표 구분, 예: `revert_guard`) | — |
+| `HARNESS_UNATTENDED` | `1` 이면 무인 실행 — 확인 자리에서 막는다 | — |
+| `COMPACT_HANDOFF_TEAM_REPO` 외 | 팀 저장소 인계 규약을 쓸 때만(`COMPACT_HANDOFF_CLOSE_SCRIPT` = 인계 닫기 도구, 기본 = 키트 `tools/handoff_close.py`) | — |
 
 메모리 폴더를 찾는 순서: `HARNESS_MEMORY_DIR` → 키트 안 `memory/` → 열린 폴더의 `memory/` → `~/.claude/projects/<키>/memory/`
 
@@ -281,6 +352,8 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 - **네 도구 실동작** — Claude Code · Codex · Gemini CLI · Grok Build 의 입력 형식으로 주입 훅 실행(Gemini 는 이벤트 이름 `BeforeAgent` 를 그대로 돌려받는지까지), 빈 입력 · 깨진 JSON 은 조용히 끝나는지
 - **세션 시작 훅 · 압축 인계** — 역할 · 회고 알림 · 저장소 동기화 출력, 압축 인계 자체 시험
 - **메모리 시스템** — 머리말 검사(일부러 망가뜨린 atom 을 잡는지까지), 주입 목록 = atom 머리말, 주입 점검, 점수 리포트, 회고 스킬 연결, 수신함 → 세션 요약
+- **안전 훅 · 남은 일** — 임시 git 저장소에서 되돌리기 시나리오 18가지(걸려야 하는 것과 걸리면 안 되는 것), 세션 시작 한 줄, 대장 머리말 검사
+- **문서 레이어** — 문서 검사(위계가 거꾸로 선 문서를 잡는지까지), 새 문서 → 검사 통과, 목차 = 머리말
 - **공개 게이트** — 이메일 · 전화번호 · 개인 홈 경로 · 토큰(검사기가 실제로 잡는지 자기 시험 포함)
 
 ---
@@ -290,18 +363,19 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 ```
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # 상시 규칙(원본 + 자동 사본)
-├── SCHEMA.md                           # 머리말(YAML frontmatter) 구조
+├── SCHEMA.md                           # 머리말(YAML frontmatter) 구조 — atom · 회고 · 문서 · 남은 일
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build 훅 · 상태 표시줄
-│   ├── hooks/                          # 훅 5개 + 압축 인계 자체 시험
+│   ├── hooks/                          # 훅 7개 + 공용 명령 해석(_shell.py) + 자체 시험 2개
 │   ├── skills/                         # 스킬 9개
 │   ├── commands/                       # 명령 6개
 │   └── statusline.py
 ├── .codex/hooks.json                   # OpenAI Codex
 ├── .gemini/settings.json               # Gemini CLI
 ├── global-settings.example.json        # 전역 설치용 예시
-├── memory/                             # atom · 회고 예시(가상)
-└── tools/                              # 메모리 · 회고 도구와 자체검사
+├── docs/                               # 레이어 문서 예시(가상) + 자동 목차 INDEX.md
+├── memory/                             # atom · 회고 · 남은 일 예시(가상)
+└── tools/                              # 메모리 · 회고 · 문서 · 남은 일 도구와 자체검사
 ```
 
 ---
@@ -311,9 +385,10 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) | **personal-harness-kit** |
 |---|---|---|
 | 성격 | 책 부록으로 만든 가장 작은 뼈대 | 저자가 실제로 쓰는 하네스의 공개판 |
-| 훅 | 2개 (메모리 주입 · 회고 알림) | 5개 (+ 세션 역할 · 메모리 저장소 동기화 · 압축 인계) |
+| 훅 | 2개 (메모리 주입 · 회고 알림) | 7개 (+ 세션 역할 · 메모리 저장소 동기화 · 압축 인계 · 남은 일 · 되돌리기 확인) |
 | 스킬 · 명령 | 없음 | 스킬 9개 · 명령 6개 |
-| 메모리 도구 | 새 메모리 · 매니페스트 생성 | atom 만들기 · 머리말 검사 · 점수 · 승격 게이트 · 세션 요약 |
+| 메모리 도구 | 새 메모리 · 매니페스트 생성 | atom 만들기 · 머리말 검사 · 점수 · 승격 게이트 · 세션 요약 · 남은 일 대장 · 인계 닫기 |
+| 문서 | 없음 | 레이어 문서(L0 ~ L3) · 검사 · 자동 목차 · 위계도 |
 | 처음이라면 | 여기서 시작 | 뼈대가 돈 뒤 필요한 것만 가져오기 |
 
 ---

@@ -30,6 +30,15 @@
         ]
       },
       {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/open_items_line.py || python3 .claude/hooks/open_items_line.py",
+            "timeout": 10
+          }
+        ]
+      },
+      {
         "matcher": "startup|resume",
         "hooks": [
           {
@@ -57,6 +66,18 @@
             "type": "command",
             "command": "python .claude/hooks/hub_git_sync.py end || python3 .claude/hooks/hub_git_sync.py end",
             "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/revert_guard.py || python3 .claude/hooks/revert_guard.py",
+            "timeout": 30
           }
         ]
       }

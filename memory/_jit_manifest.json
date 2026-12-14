@@ -55,6 +55,20 @@
         "orchestrator": 70,
         "worker": 50
       }
+    },
+    {
+      "name": "doc_layer_rules",
+      "path": "doc_layer_rules.md",
+      "regex": "문서|기획서|사양|설계서|레이어|docs/",
+      "score": 50.0,
+      "description": "기획 · 설계 문서는 docs/ 에 레이어(L0 ~ L3)로 쓰고 위 문서에서 내린다"
+    },
+    {
+      "name": "open_items_not_doc_tail",
+      "path": "open_items_not_doc_tail.md",
+      "regex": "남은 일|인계|핸드오프|다음 세션|미뤄|보류",
+      "score": 50.0,
+      "description": "해결 못 한 남은 일은 인계 · 회고 끝이 아니라 남은 일 대장에 넣는다"
     }
   ]
 }

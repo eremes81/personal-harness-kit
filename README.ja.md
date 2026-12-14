@@ -35,6 +35,9 @@
 | 📌 | **会話が圧縮されても途切れない** | 長い会話が圧縮される直前に記録を控え、圧縮後に続けてやることを再び差し込みます |
 | 🔒 | **記憶は非公開リポジトリに** | メモリフォルダをセッションの開始 · 終了ごとに非公開 git リポジトリへ自動で送ります |
 | 🧭 | **セッションごとに役割を 1 行** | 複数のセッションを同時に立ち上げても、共有ファイルを誰が書くかを決めて互いに上書きしないようにします |
+| 📚 | **文書を階層で積み上げる** | 企画 · 設計の文書を原則（L0）から実装の詳細（L3）までレイヤーに分け、階層が逆転したり確定文書が草案を根拠にしたりすると検査器が捕まえます |
+| 📋 | **残作業台帳** | 終わらなかった仕事を項目 1 つにつきファイル 1 つで置き、セッションを開くたびに人ごとの件数を 1 行で示します。根拠なしには閉じられません |
+| 🛡️ | **取り消せない動作だけを止める** | コミットしていない修正を消す巻き戻しは、消えるファイルを見せて確認を取ります |
 | 🧪 | **自分で検査するキット** | 4 つのツールの実際の入力形式でフックを動かし、わざと壊した入力も捕まえるかを確かめます |
 
 ---
@@ -54,9 +57,12 @@ flowchart LR
     A([🌅 セッション開始]) --> B[役割 1 行<br/>role_line]
     A --> C[振り返り遅れの通知<br/>retro_check]
     A --> D[メモリリポジトリ同期<br/>hub_git_sync]
-    B & C & D --> E{{💬 話しかけるたびに}}
+    A --> L[残作業を 1 行<br/>open_items_line]
+    B & C & D & L --> E{{💬 話しかけるたびに}}
     E --> F[関連 atom の注入<br/>inject_memory]
     F --> G[作業]
+    G -->|巻き戻し| S[巻き戻しの確認<br/>revert_guard]
+    S --> G
     G -->|会話が長くなると| H[圧縮前の記録 · 圧縮後の引き継ぎ<br/>compact_handoff]
     H --> G
     G -->|「セッション終了」| I[session-end<br/>5 段階の締め]
@@ -77,6 +83,8 @@ flowchart LR
 | `role_line.py` | セッション開始 | このセッションの役割を 1 行 | 4 つのツールすべて |
 | `hub_git_sync.py` | セッション開始 · 終了 | メモリフォルダを非公開リポジトリへ commit · push | 開始 = 4 つのツール · 終了 = Claude Code |
 | `compact_handoff.py` | 圧縮の前 · 後、応答 · ツール使用の後 | 圧縮に備えた記録 · 引き継ぎ | Claude Code |
+| `open_items_line.py` | セッション開始 | 残作業台帳の開いている項目を人ごとに数えて 1 行で知らせる | 4 つのツールすべて |
+| `revert_guard.py` | コマンド実行前 | コミットしていない修正を消す巻き戻し（`git restore` · `reset --hard` · `clean -f` · `svn revert` など）なら、消えるファイルを見せて確認を取る | Claude Code |
 
 <details>
 <summary><b>🧠 inject_memory.py — 必要な記憶だけをその時に入れる</b></summary>
@@ -118,6 +126,15 @@ flowchart LR
 - `snapshot`（圧縮直前）: ユーザー指示の原文 · 直したファイル · コミットを抜き出した要約と、会話記録のコピーを残します。圧縮は止めません。
 - `resume`（圧縮後）: 書いておいた引き継ぎを指し示すか、なければ要約をもとに引き継ぎを書かせます。
 - 席を外している間に起きる圧縮も `snapshot` + `resume` で埋めます。自己テスト = `.claude/hooks/test_compact_handoff_after_compact.py`。
+- 使い終わった引き継ぎは `tools/handoff_close.py` で根拠とともに閉じます（下の 📋 節）。
+</details>
+
+<details>
+<summary><b>🛡️ revert_guard.py — 取り消せない動作だけを止める（Claude Code）</b></summary>
+
+- このキットはルールを上から付け足さず、振り返りで育てる側です。ただし**取り消せない動作**は例外として機械が止めます。
+- `revert_guard`: 巻き戻しコマンドの対象にコミットしていない修正が**あるときだけ**尋ねます。消すものがなければ何も出しません。ファイルごとに状態 · 最終更新時刻 · サイズを見せるので、ほかのセッションや人の修正が混ざっていないかを確かめられます。対象を前もって解決できなければ（変数 · コマンド置換）尋ね、無人実行（`HARNESS_UNATTENDED=1`）なら止めます。
+- heredoc の本文 · 引用符の中の文字（コミットメッセージなど）はコマンドとして見ず、判定が例外で落ちたら stderr に 1 行残して通します（壊れたフックがすべてのコマンドを止めないように）。共通のコマンド解析 = `_shell.py`。
 </details>
 
 ### 🧰 スキル — 状況に合わせて AI が従う手順（`.claude/skills/`）
@@ -146,6 +163,11 @@ flowchart LR
 | `extract_session_digest.py` | その日の会話記録と振り返りの受信箱を 1 枚に要約（日次振り返りの材料） |
 | `retro_inbox.py` | 会話の外でやったこと · 決定を振り返りの受信箱に 1 行入れる |
 | `sync_agent_docs.py` | `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` のコピー同期（+ スキル一覧） |
+| `new_doc.py` | レイヤー文書をフロントマターのひな形とレイヤー別の節（最初の節 = 「의도」（意図））で作る |
+| `lint_docs.py` | 文書検査 — 必須項目 · 許容値 · 階層の逆転（parent がより上のレイヤーではない） · 存在しない文書への参照 · 草案を根拠にしたときの通知 |
+| `doc_index.py` | `docs/INDEX.md` のレイヤー別目次と階層図（Mermaid）をフロントマターから作り直す · `--check` |
+| `open_items.py` | 残作業台帳 — 追加 · 待機 · 根拠を付けて閉じる · 一覧 · 検査 · セッション開始の 1 行 |
+| `handoff_close.py` | 使い終わった引き継ぎ文書を、根拠の項目を確かめてから `_completed/` へ移す |
 | `kit_selfcheck.py` | キット全体の自己検査 |
 
 - **コマンド 6 個**: `memory`（メモリの閲覧 · 検索 · 追加） · `memory-optimize`（壊れたリンク · 重複 · 孤立ファイルの診断） · `scan-pii`（個人情報スキャン） · `clean-repo` · `explain` · `sync`（非公開メモリリポジトリの点検）
@@ -162,6 +184,7 @@ memory/
 ├── rnr.md                  # atom: セッション役割表
 ├── pending-…md             # 昇格待ち atom（注入しない）
 ├── _jit_manifest.json      # 注入リスト — build_manifest.py が作る
+├── open_items/             # 残作業台帳 — 項目 1 つにファイル 1 つ
 └── retro/
     ├── daily/YYYY-MM-DD.md # 日次振り返り（+ inbox/ 受信箱）
     ├── weekly/YYYY-Www.md  # 週次振り返り
@@ -184,6 +207,39 @@ created: 2026-01-05                  # （任意）点数の計算に使う
 ```
 
 > 例の atom · 振り返りは**すべて架空**で、韓国語で書かれています。消して自分のもので埋めてください。
+
+### 📚 文書レイヤー（`docs/`）
+
+企画 · 設計の文書を階層で積み上げます。下のレイヤーの文書は、すぐ上のレイヤーの文書（`parent`）から出てきます。例の 4 枚は、架空の「サイドプロジェクト A」に沿って書いたものです。
+
+| レイヤー | 何を書くか | 例 |
+|---|---|---|
+| `L0` | 変わらない原則 · やらないこと | `L0_vision.md` |
+| `L1` | 基本ルール · 公式 · 値 | `L1_rules.md` |
+| `L2` | システム 1 つの仕様 | `L2_calendar.md` |
+| `L3` | 画面 · 機能 1 つの実装の詳細 | `L3_weekly_view.md`（草案） |
+| `meta` | 文書管理用 | — |
+
+```yaml
+---
+name: L2_calendar        # ファイル名と同じ
+title: "カレンダー画面の仕様"
+layer: L2                # L0 | L1 | L2 | L3 | meta
+status: confirmed        # draft | confirmed | superseded | deprecated
+updated: 2026-01-05
+parent: L1_rules         # より上のレイヤーの文書でなければならない — 逆なら検査器が止める
+refs: [L0_vision]        # 根拠文書 — 確定文書が草案を根拠にすると知らせる
+---
+```
+
+- `new_doc.py` がひな形を作り、`lint_docs.py` が検査し、`doc_index.py` が [`docs/INDEX.md`](docs/INDEX.md)（レイヤー別目次 + 階層図）を書き直します。全体 = [`SCHEMA.md`](SCHEMA.md) §6。
+- 文書の話が出ると atom `doc_layer_rules` が注入され、AI も同じルールで文書を書きます。
+
+### 📋 残作業台帳（`memory/open_items/`） · 引き継ぎを閉じる
+
+- セッション内に終わらなかった仕事は、引き継ぎ · 振り返りの末尾に書かず、台帳にファイル 1 つとして入れます。解決する人（`me` · `ai` · `check` · `other:<誰>`）、状態（`open` · `waiting` · `done` · `dropped`）、待っている条件（`until`）、閉じる根拠（`resolved_by`）をフロントマターに置きます。
+- セッションを開くと `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …` という 1 行が載ります。優先の印（`priority: high`）が古い順より前に立ちます。
+- 使い終わった引き継ぎ文書は `status: resolved | registered | closed | superseded` と根拠の項目を書き、`tools/handoff_close.py <引き継ぎ> --apply` で閉じます。`registered` なら、指し示した台帳の項目が実際にあるときだけ閉じられます。全体 = [`SCHEMA.md`](SCHEMA.md) §7。
 
 ---
 
@@ -244,7 +300,17 @@ python tools/sync_agent_docs.py
 
 # 会話の外でやったことを振り返りの受信箱へ
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
+
+# 文書: 新しい文書 → 検査 → 目次
+python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
+python tools/lint_docs.py && python tools/doc_index.py
+
+# 残作業: 追加 → 閉じる
+python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
+python tools/open_items.py close backup-script --by "커밋 abc1234"
 ```
+
+> 例の文書（`docs/`）と例の残作業（`memory/open_items/`）も架空です。消すとセッション開始の行 · 目次も一緒に空になります（`python tools/doc_index.py` を 1 回実行します）。
 
 **メモリを非公開で保管するなら**、`memory/` の中で `git init` して**非公開**のリモートを付けてください。`hub_git_sync.py` がセッションの開始 · 終了ごとに送ります。
 
@@ -255,7 +321,8 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
 1. `.claude/hooks/` · `.claude/statusline.py` を `~/.claude/` に、スキル · コマンドを `~/.claude/skills/` · `~/.claude/commands/` にコピーします。
 2. `global-settings.example.json` を `~/.claude/settings.json` にマージします。
-3. メモリは `~/.claude/projects/<プロジェクトキー>/memory/` に置き、`CLAUDE_MEMORY_PROJECT_KEY` を設定します。プロジェクトキーは、Claude Code を開いたフォルダのパスで英数字 · `-` 以外の文字を `-` に置き換えた名前です（例: `D:\work\my-kit` → `D--work-my-kit`）。
+3. 文書 · 残作業 · 引き継ぎを閉じるツールは、キットフォルダの `tools/` から実行します（フックはツールがなくても動きます）。引き継ぎを閉じる案内がキットのツールを指すようにするには、`COMPACT_HANDOFF_CLOSE_SCRIPT` に `<キットフォルダ>/tools/handoff_close.py` を設定します。
+4. メモリは `~/.claude/projects/<プロジェクトキー>/memory/` に置き、`CLAUDE_MEMORY_PROJECT_KEY` を設定します。プロジェクトキーは、Claude Code を開いたフォルダのパスで英数字 · `-` 以外の文字を `-` に置き換えた名前です（例: `D:\work\my-kit` → `D--work-my-kit`）。
 
 ### ⚙️ 環境変数
 
@@ -267,7 +334,11 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 | `MEMORY_INJECT_ROLE` | 注入の役割（`worker` · `orchestrator`） | `worker` |
 | `HUB_REPO` · `HUB_LABEL` | メモリリポジトリのパス · 最初の行の表示名 | メモリフォルダ |
 | `CLAUDE_TRANSCRIPT_DIR` | セッション要約が読む会話記録のフォルダ | 自動検出 |
-| `COMPACT_HANDOFF_TEAM_REPO` ほか | チームリポジトリの引き継ぎ規約を使うときだけ | — |
+| `HARNESS_DOCS_DIR` | 文書フォルダを直接指定 | 開いたフォルダ → キットの `docs/` |
+| `HARNESS_HANDOFF_DIR` | `handoff_close.py` が名前で引き継ぎを探すフォルダ | `~/.claude/personal/handoffs/` |
+| `HARNESS_GUARD_ASK_OFF` | 尋ねずに通す確認フックの名前（カンマ区切り、例: `revert_guard`） | — |
+| `HARNESS_UNATTENDED` | `1` なら無人実行 — 確認の場面で止める | — |
+| `COMPACT_HANDOFF_TEAM_REPO` ほか | チームリポジトリの引き継ぎ規約を使うときだけ（`COMPACT_HANDOFF_CLOSE_SCRIPT` = 引き継ぎを閉じるツール、既定 = キットの `tools/handoff_close.py`） | — |
 
 メモリフォルダを探す順番: `HARNESS_MEMORY_DIR` → キット内の `memory/` → 開いたフォルダの `memory/` → `~/.claude/projects/<キー>/memory/`
 
@@ -281,6 +352,8 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 - **4 つのツールの実動作** — Claude Code · Codex · Gemini CLI · Grok Build の入力形式で注入フックを実行（Gemini はイベント名 `BeforeAgent` がそのまま返ってくるかまで）、空の入力 · 壊れた JSON で静かに終わるか
 - **セッション開始フック · 圧縮引き継ぎ** — 役割 · 振り返り通知 · リポジトリ同期の出力、圧縮引き継ぎの自己テスト
 - **メモリシステム** — フロントマター検査（わざと壊した atom を捕まえるかまで）、注入リスト = atom のフロントマター、注入の点検、点数レポート、振り返りスキルとの連結、受信箱 → セッション要約
+- **安全フック · 残作業** — 一時的な git リポジトリで巻き戻しのシナリオ 18 通り（引っかかるべきものと引っかかってはいけないもの）、セッション開始の 1 行、台帳のフロントマター検査
+- **文書レイヤー** — 文書検査（階層が逆転した文書を捕まえるかまで）、新しい文書 → 検査通過、目次 = フロントマター
 - **公開ゲート** — メールアドレス · 電話番号 · 個人のホームパス · トークン（検査器が実際に捕まえるかの自己テストを含む）
 
 ---
@@ -290,18 +363,19 @@ python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 ```
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # 常時ルール（原本 + 自動コピー）
-├── SCHEMA.md                           # フロントマター（YAML frontmatter）の構造
+├── SCHEMA.md                           # フロントマター（YAML frontmatter）の構造 — atom · 振り返り · 文書 · 残作業
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build のフック · ステータスライン
-│   ├── hooks/                          # フック 5 個 + 圧縮引き継ぎの自己テスト
+│   ├── hooks/                          # フック 7 個 + 共通のコマンド解析（_shell.py） + 自己テスト 2 個
 │   ├── skills/                         # スキル 9 個
 │   ├── commands/                       # コマンド 6 個
 │   └── statusline.py
 ├── .codex/hooks.json                   # OpenAI Codex
 ├── .gemini/settings.json               # Gemini CLI
 ├── global-settings.example.json        # グローバルインストール用の例
-├── memory/                             # atom · 振り返りの例（架空）
-└── tools/                              # メモリ · 振り返りのツールと自己検査
+├── docs/                               # レイヤー文書の例（架空） + 自動目次 INDEX.md
+├── memory/                             # atom · 振り返り · 残作業の例（架空）
+└── tools/                              # メモリ · 振り返り · 文書 · 残作業のツールと自己検査
 ```
 
 ---
@@ -311,9 +385,10 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.ja.md) | **personal-harness-kit** |
 |---|---|---|
 | 性格 | 本の付録として作った最小の骨組み | 著者が実際に使うハーネスの公開版 |
-| フック | 2 個（メモリ注入 · 振り返り通知） | 5 個（+ セッション役割 · メモリリポジトリ同期 · 圧縮引き継ぎ） |
+| フック | 2 個（メモリ注入 · 振り返り通知） | 7 個（+ セッション役割 · メモリリポジトリ同期 · 圧縮引き継ぎ · 残作業 · 巻き戻しの確認） |
 | スキル · コマンド | なし | スキル 9 個 · コマンド 6 個 |
-| メモリツール | 新しいメモリ · マニフェスト生成 | atom 作成 · フロントマター検査 · 点数 · 昇格ゲート · セッション要約 |
+| メモリツール | 新しいメモリ · マニフェスト生成 | atom 作成 · フロントマター検査 · 点数 · 昇格ゲート · セッション要約 · 残作業台帳 · 引き継ぎを閉じる |
+| 文書 | なし | レイヤー文書（L0 〜 L3） · 検査 · 自動目次 · 階層図 |
 | 初めてなら | ここから始める | 骨組みが動いてから必要なものだけを持ってくる |
 
 ---

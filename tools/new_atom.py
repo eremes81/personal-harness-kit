@@ -79,7 +79,8 @@ def main(argv: list[str] | None = None) -> int:
     if index.exists() and f"({a.name}.md)" not in index.read_text(encoding="utf-8"):
         text = index.read_text(encoding="utf-8")
         line = f"- [{a.description}]({a.name}.md)" + (" — (승격 대기)" if a.pending else "")
-        m = re.search(r"^## 참조 파일\s*\n(?:.*\n)*?(?=^## |\Z)", text, re.M)
+        # 다음 제목(## · ### 모두)에서 멈춘다 — `## ` 만 보면 「### 회고」 같은 하위 절 끝에 붙는다
+        m = re.search(r"^## 참조 파일\s*\n(?:.*\n)*?(?=^#{1,3} |\Z)", text, re.M)
         if m:
             block = m.group(0).rstrip("\n") + "\n" + line + "\n\n"
             text = text[:m.start()] + block + text[m.end():].lstrip("\n")
