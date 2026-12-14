@@ -346,12 +346,12 @@ Urutan pencarian folder memori: `HARNESS_MEMORY_DIR` → `memory/` di dalam kit 
 
 ## 🧪 Pemeriksaan mandiri
 
-Sekali menjalankan `python tools/kit_selfcheck.py` sudah memeriksa semua hal di bawah. Hook dijalankan di folder home sementara sehingga tidak menyentuh `~/.claude` di PC ini.
+Sekali menjalankan `python tools/kit_selfcheck.py` sudah memeriksa semua hal di bawah. Hook dijalankan di folder home sementara sehingga tidak menyentuh `~/.claude` di PC ini. Setiap push · PR ke GitHub, pemeriksaan yang sama berjalan otomatis di Windows · Linux (`.github/workflows/selfcheck.yml`). Ini memeriksa hook dengan meniru format input keempat alat, bukan memasang dan memverifikasi langsung di setiap aplikasi.
 
 - **Sintaks · konfigurasi** — sintaks semua `.py`, JSON dan path berkas hook di 4 berkas konfigurasi per alat
 - **Perilaku nyata di empat alat** — menjalankan hook injeksi dengan format input Claude Code · Codex · Gemini CLI · Grok Build (untuk Gemini, sampai memastikan nama event `BeforeAgent` dikembalikan apa adanya), serta memastikan input kosong · JSON rusak berhenti diam-diam
 - **Hook awal sesi · serah-terima pemadatan** — output peran · pengingat retro · sinkron repo, uji mandiri serah-terima pemadatan
-- **Sistem memori** — pemeriksaan frontmatter (sampai memastikan atom yang sengaja dirusak tertangkap), daftar injeksi = frontmatter atom, pemeriksaan injeksi, laporan skor, keterhubungan skill retro, kotak masuk → ringkasan sesi
+- **Sistem memori** — pemeriksaan frontmatter (sampai memastikan atom yang sengaja dirusak tertangkap), daftar injeksi = frontmatter atom, pemeriksaan injeksi (sampai memastikan atom menunggu promosi yang diberi komentar di ujung baris tidak dianggap hilang, dan atom yang tidak terdaftar tertangkap), laporan skor, keterhubungan skill retro, kotak masuk → ringkasan sesi
 - **Hook keamanan · pekerjaan tersisa** — 18 skenario revert di repositori git sementara (yang harus tertangkap dan yang tidak boleh tertangkap), satu baris awal sesi, pemeriksaan frontmatter daftar
 - **Layer dokumen** — pemeriksaan dokumen (sampai memastikan dokumen yang hierarkinya terbalik tertangkap), dokumen baru → lolos pemeriksaan, daftar isi = frontmatter
 - **Gerbang publikasi** — email · nomor telepon · path home pribadi · token (termasuk uji mandiri bahwa pemeriksa benar-benar menangkapnya)
@@ -364,6 +364,7 @@ Sekali menjalankan `python tools/kit_selfcheck.py` sudah memeriksa semua hal di 
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # aturan tetap (asli + salinan otomatis)
 ├── SCHEMA.md                           # struktur frontmatter (YAML) — atom · retro · dokumen · pekerjaan tersisa
+├── .github/workflows/selfcheck.yml     # pemeriksaan mandiri di Windows · Linux setiap push · PR
 ├── .claude/
 │   ├── settings.json                   # hook Claude Code · Grok Build · baris status
 │   ├── hooks/                          # 7 hook + penguraian perintah bersama (_shell.py) + 2 uji mandiri

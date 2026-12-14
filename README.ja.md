@@ -346,12 +346,12 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 
 ## 🧪 自己検査
 
-`python tools/kit_selfcheck.py` を 1 回実行するだけで、以下をすべて確認します。フックは一時的なホームフォルダで動かすので、この PC の `~/.claude` には触れません。
+`python tools/kit_selfcheck.py` を 1 回実行するだけで、以下をすべて確認します。フックは一時的なホームフォルダで動かすので、この PC の `~/.claude` には触れません。GitHub への push · PR のたびに、同じ検査が Windows · Linux で自動的に動きます（`.github/workflows/selfcheck.yml`）。4 つのツールの入力形式をまねてフックを検査したもので、各アプリに実際にインストールして確認したものではありません。
 
 - **文法 · 設定** — すべての `.py` の文法、ツール別の設定 4 種の JSON · フックファイルのパス
 - **4 つのツールの実動作** — Claude Code · Codex · Gemini CLI · Grok Build の入力形式で注入フックを実行（Gemini はイベント名 `BeforeAgent` がそのまま返ってくるかまで）、空の入力 · 壊れた JSON で静かに終わるか
 - **セッション開始フック · 圧縮引き継ぎ** — 役割 · 振り返り通知 · リポジトリ同期の出力、圧縮引き継ぎの自己テスト
-- **メモリシステム** — フロントマター検査（わざと壊した atom を捕まえるかまで）、注入リスト = atom のフロントマター、注入の点検、点数レポート、振り返りスキルとの連結、受信箱 → セッション要約
+- **メモリシステム** — フロントマター検査（わざと壊した atom を捕まえるかまで）、注入リスト = atom のフロントマター、注入の点検（行末にコメントが付いた昇格待ち atom を漏れと誤検出しないか、リストにない atom を捕まえるかまで）、点数レポート、振り返りスキルとの連結、受信箱 → セッション要約
 - **安全フック · 残作業** — 一時的な git リポジトリで巻き戻しのシナリオ 18 通り（引っかかるべきものと引っかかってはいけないもの）、セッション開始の 1 行、台帳のフロントマター検査
 - **文書レイヤー** — 文書検査（階層が逆転した文書を捕まえるかまで）、新しい文書 → 検査通過、目次 = フロントマター
 - **公開ゲート** — メールアドレス · 電話番号 · 個人のホームパス · トークン（検査器が実際に捕まえるかの自己テストを含む）
@@ -364,6 +364,7 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # 常時ルール（原本 + 自動コピー）
 ├── SCHEMA.md                           # フロントマター（YAML frontmatter）の構造 — atom · 振り返り · 文書 · 残作業
+├── .github/workflows/selfcheck.yml     # push · PR ごとに Windows · Linux で自己検査
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build のフック · ステータスライン
 │   ├── hooks/                          # フック 7 個 + 共通のコマンド解析（_shell.py） + 自己テスト 2 個

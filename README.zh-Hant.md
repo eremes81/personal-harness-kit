@@ -346,12 +346,12 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 
 ## 🧪 自我檢查
 
-執行一次 `python tools/kit_selfcheck.py` 就會檢查下列全部項目。鉤子在臨時家目錄中執行，不會動到這台電腦的 `~/.claude`。
+執行一次 `python tools/kit_selfcheck.py` 就會檢查下列全部項目。鉤子在臨時家目錄中執行，不會動到這台電腦的 `~/.claude`。每次向 GitHub push · PR 時，同樣的檢查會在 Windows · Linux 上自動執行（`.github/workflows/selfcheck.yml`）。這是模仿四個工具的輸入格式來檢查鉤子，並沒有在各應用中實際安裝驗證。
 
 - **語法 · 設定** — 所有 `.py` 的語法，各工具 4 種設定檔的 JSON · 鉤子檔案路徑
 - **四個工具的實際運作** — 以 Claude Code · Codex · Gemini CLI · Grok Build 的輸入格式執行注入鉤子（Gemini 還會確認事件名稱 `BeforeAgent` 是否原樣傳回），以及空輸入 · 損壞的 JSON 是否安靜結束
 - **會話開始鉤子 · 壓縮交接** — 角色 · 復盤提醒 · 倉庫同步的輸出，壓縮交接的自我測試
-- **記憶系統** — 前置中繼資料檢查（包括能否抓到故意弄壞的 atom）、注入清單 = atom 前置中繼資料、注入檢查、分數報告、復盤技能連結、收件匣 → 會話摘要
+- **記憶系統** — 前置中繼資料檢查（包括能否抓到故意弄壞的 atom）、注入清單 = atom 前置中繼資料、注入檢查（包括不把行尾帶註解的待晉升 atom 誤報為遺漏，並能抓到不在清單中的 atom）、分數報告、復盤技能連結、收件匣 → 會話摘要
 - **安全鉤子 · 待辦** — 在臨時 git 倉庫中跑還原的 18 種情境（應被擋下的與不應被擋下的）、會話開始的一行、台帳前置中繼資料檢查
 - **文件分層** — 文件檢查（包括能否抓到層級倒置的文件）、新建文件 → 通過檢查、目錄 = 前置中繼資料
 - **公開關卡** — 電子郵件 · 電話號碼 · 個人家目錄路徑 · token（包括確認檢查器真的能抓到的自我測試）
@@ -364,6 +364,7 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # 常設規則（原版 + 自動副本）
 ├── SCHEMA.md                           # 前置中繼資料（YAML frontmatter）結構 — atom · 復盤 · 文件 · 待辦
+├── .github/workflows/selfcheck.yml     # 每次 push · PR 在 Windows · Linux 上自我檢查
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build 鉤子 · 狀態列
 │   ├── hooks/                          # 7 個鉤子 + 共用命令解析（_shell.py）+ 2 個自我測試

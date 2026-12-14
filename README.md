@@ -346,12 +346,12 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 
 ## 🧪 자체검사
 
-`python tools/kit_selfcheck.py` 한 번으로 아래를 모두 봅니다. 훅은 임시 홈 폴더에서 돌려 이 PC 의 `~/.claude` 를 건드리지 않습니다.
+`python tools/kit_selfcheck.py` 한 번으로 아래를 모두 봅니다. 훅은 임시 홈 폴더에서 돌려 이 PC 의 `~/.claude` 를 건드리지 않습니다. GitHub 에 올릴 때마다(push · PR) Windows · Linux 에서 같은 검사가 자동으로 돕니다(`.github/workflows/selfcheck.yml`). 네 도구의 입력 형식을 흉내 내 훅을 검사한 것이고, 각 앱에 직접 설치해 확인한 것은 아닙니다.
 
 - **문법 · 설정** — 모든 `.py` 문법, 도구별 설정 4종의 JSON · 훅 파일 경로
 - **네 도구 실동작** — Claude Code · Codex · Gemini CLI · Grok Build 의 입력 형식으로 주입 훅 실행(Gemini 는 이벤트 이름 `BeforeAgent` 를 그대로 돌려받는지까지), 빈 입력 · 깨진 JSON 은 조용히 끝나는지
 - **세션 시작 훅 · 압축 인계** — 역할 · 회고 알림 · 저장소 동기화 출력, 압축 인계 자체 시험
-- **메모리 시스템** — 머리말 검사(일부러 망가뜨린 atom 을 잡는지까지), 주입 목록 = atom 머리말, 주입 점검, 점수 리포트, 회고 스킬 연결, 수신함 → 세션 요약
+- **메모리 시스템** — 머리말 검사(일부러 망가뜨린 atom 을 잡는지까지), 주입 목록 = atom 머리말, 주입 점검(줄 끝에 주석이 붙은 승격 대기 atom 을 누락으로 오탐하지 않는지, 목록에 없는 atom 은 잡는지까지), 점수 리포트, 회고 스킬 연결, 수신함 → 세션 요약
 - **안전 훅 · 남은 일** — 임시 git 저장소에서 되돌리기 시나리오 18가지(걸려야 하는 것과 걸리면 안 되는 것), 세션 시작 한 줄, 대장 머리말 검사
 - **문서 레이어** — 문서 검사(위계가 거꾸로 선 문서를 잡는지까지), 새 문서 → 검사 통과, 목차 = 머리말
 - **공개 게이트** — 이메일 · 전화번호 · 개인 홈 경로 · 토큰(검사기가 실제로 잡는지 자기 시험 포함)
@@ -364,6 +364,7 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # 상시 규칙(원본 + 자동 사본)
 ├── SCHEMA.md                           # 머리말(YAML frontmatter) 구조 — atom · 회고 · 문서 · 남은 일
+├── .github/workflows/selfcheck.yml     # push · PR 마다 Windows · Linux 자체검사
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build 훅 · 상태 표시줄
 │   ├── hooks/                          # 훅 7개 + 공용 명령 해석(_shell.py) + 자체 시험 2개

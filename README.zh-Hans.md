@@ -346,12 +346,12 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 
 ## 🧪 自检
 
-运行一次 `python tools/kit_selfcheck.py` 就能检查下面全部项目。钩子在临时主目录中运行，不会动到这台电脑的 `~/.claude`。
+运行一次 `python tools/kit_selfcheck.py` 就能检查下面全部项目。钩子在临时主目录中运行，不会动到这台电脑的 `~/.claude`。每次向 GitHub push · PR 时，同样的检查会在 Windows · Linux 上自动运行（`.github/workflows/selfcheck.yml`）。这是模仿四个工具的输入格式来检查钩子，并没有在各应用中实际安装验证。
 
 - **语法 · 配置** — 所有 `.py` 的语法，各工具 4 种配置的 JSON · 钩子文件路径
 - **四个工具实际运行** — 用 Claude Code · Codex · Gemini CLI · Grok Build 的输入格式运行注入钩子（Gemini 还检查是否原样返回事件名 `BeforeAgent`），以及空输入 · 损坏的 JSON 是否安静结束
 - **会话开始钩子 · 压缩交接** — 角色 · 复盘提醒 · 仓库同步的输出，压缩交接自测
-- **记忆系统** — 前置元数据检查（包括能否捕获故意弄坏的 atom）、注入清单 = atom 前置元数据、注入检查、分数报告、复盘技能衔接、收件箱 → 会话摘要
+- **记忆系统** — 前置元数据检查（包括能否捕获故意弄坏的 atom）、注入清单 = atom 前置元数据、注入检查（包括不把行尾带注释的待晋升 atom 误报为遗漏，并能捕获不在清单中的 atom）、分数报告、复盘技能衔接、收件箱 → 会话摘要
 - **安全钩子 · 待办** — 在临时 git 仓库中跑还原的 18 种场景（应被拦下的和不应被拦下的）、会话开始的一行、台账前置元数据检查
 - **文档分层** — 文档检查（包括能否捕获层级倒置的文档）、新建文档 → 通过检查、目录 = 前置元数据
 - **公开闸门** — 邮箱 · 电话号码 · 个人主目录路径 · 令牌（包括检查器是否真的能捕获的自测）
@@ -364,6 +364,7 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # 常设规则（原文 + 自动副本）
 ├── SCHEMA.md                           # 前置元数据（YAML frontmatter）结构 — atom · 复盘 · 文档 · 待办
+├── .github/workflows/selfcheck.yml     # 每次 push · PR 在 Windows · Linux 上自检
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build 钩子 · 状态栏
 │   ├── hooks/                          # 7 个钩子 + 共用命令解析（_shell.py）+ 2 个自测

@@ -346,12 +346,12 @@ Memory folder lookup order: `HARNESS_MEMORY_DIR` → `memory/` inside the kit �
 
 ## 🧪 Self-check
 
-One run of `python tools/kit_selfcheck.py` checks everything below. The hooks run in a temporary home folder, so they don't touch this machine's `~/.claude`.
+One run of `python tools/kit_selfcheck.py` checks everything below. The hooks run in a temporary home folder, so they don't touch this machine's `~/.claude`. The same check also runs automatically on Windows and Linux for every push and pull request (`.github/workflows/selfcheck.yml`). It tests the hooks by imitating the four tools' input formats; it does not install and verify each app itself.
 
 - **Syntax · config** — syntax of every `.py`, and the JSON · hook file paths of the 4 per-tool config files
 - **Live runs under four tools** — runs the injection hook with the input formats of Claude Code · Codex · Gemini CLI · Grok Build (for Gemini, down to whether the event name `BeforeAgent` comes back unchanged), and checks that empty input · broken JSON exit quietly
 - **Session-start hooks · compaction handoff** — role · retro reminder · repo sync output, and the compaction handoff self-test
-- **Memory system** — frontmatter lint (including whether it catches a deliberately broken atom), injection list = atom frontmatter, injection check, score report, retro skill wiring, inbox → session digest
+- **Memory system** — frontmatter lint (including whether it catches a deliberately broken atom), injection list = atom frontmatter, injection check (including that an atom awaiting promotion with a trailing comment is not flagged as missing, and that an unlisted atom is caught), score report, retro skill wiring, inbox → session digest
 - **Safety hooks · open items** — 18 revert scenarios in a temporary git repository (what must be caught and what must not be), the session-start line, ledger frontmatter lint
 - **Document layers** — document lint (including whether it catches a document whose hierarchy is inverted), new document → passes lint, table of contents = frontmatter
 - **Publishing gate** — emails · phone numbers · personal home paths · tokens (including a self-test that the checker really catches them)
@@ -364,6 +364,7 @@ One run of `python tools/kit_selfcheck.py` checks everything below. The hooks ru
 personal-harness-kit/
 ├── CLAUDE.md · AGENTS.md · GEMINI.md   # standing rules (original + auto-generated copies)
 ├── SCHEMA.md                           # frontmatter (YAML) structure — atoms · retros · documents · open items
+├── .github/workflows/selfcheck.yml     # self-check on Windows · Linux for every push · PR
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build hooks · status line
 │   ├── hooks/                          # 7 hooks + shared command parsing (_shell.py) + 2 self-tests

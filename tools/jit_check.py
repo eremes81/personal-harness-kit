@@ -7,7 +7,8 @@
 #      2026-09-12 실측: atom 42건 중 5건 미등록 — 그 안에 user_preferences
 #      (실행 우선·확인 질문 최소화)가 있었다. 규칙이 있는데 안 읽히고 있었다.
 #
-#  쓰는 법:  python tools/jit_check.py   (전역 설치면 python ~/.claude/tools/jit_check.py)
+#  쓰는 법:  python tools/jit_check.py   (전역 설치면 tools/ 폴더째 두고 python ~/.claude/tools/jit_check.py —
+#            같은 폴더의 frontmatter.py 를 쓴다)
 #  종료코드: 문제 있으면 1
 #  표준 라이브러리만 사용.
 # ============================================================================
@@ -15,6 +16,9 @@ from __future__ import annotations
 import json, os, re, sys
 import sys as _s; _s.stdout.reconfigure(encoding='utf-8')
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import frontmatter as fm  # noqa: E402  build_manifest.py 와 같은 머리말 해석기(줄 끝 주석 · 따옴표 처리)
 
 CLAUDE = Path(__file__).resolve().parents[1]
 PROJECT_KEY = os.environ.get("CLAUDE_MEMORY_PROJECT_KEY", "<프로젝트 키>")  # ~/.claude/projects/ 아래 메모리 폴더 이름
@@ -71,9 +75,12 @@ def main() -> int:
 
     # 2. 파일은 있는데 등록이 안 된 atom
     covered = {_atom_path(a.get("path", "")).resolve() for a in atoms}
-    def _injectable(p):  # 승격 대기(status: pending) atom 은 일부러 주입하지 않는다(retro 4절)
-        head = p.read_text(encoding="utf-8").split("\n---", 1)[0]
-        return not re.search(r"^status:\s*pending\s*$", head, re.M)
+    def _injectable(p):
+        # 승격 대기(status: pending) atom 은 일부러 주입하지 않는다(retro 4절).
+        # 판정은 주입 목록을 만드는 build_manifest.py 와 같은 해석기로 한다. 예전에는 줄을 날 글자로
+        # 비교해서 `status: pending   # 주석`(SCHEMA.md 예시 꼴)을 놓치고 「주입되지 않는다」로 오탐했다.
+        meta = fm.read(p) or {}
+        return str(meta.get("status", "")).lower() != "pending"
     files = {p.resolve() for p in MEM.glob("*.md") if p.name != "MEMORY.md" and _injectable(p)}
     missing = sorted(f.stem for f in files - covered)
     print(f"2. 미등록 atom     atom 파일 {len(files)}건 · 주입 대상에서 빠짐 {len(missing)}건")

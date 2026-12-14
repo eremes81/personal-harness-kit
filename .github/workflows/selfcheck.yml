@@ -1,0 +1,32 @@
+# 키트 자체검사(tools/kit_selfcheck.py)를 Windows · Linux 에서 자동으로 돌린다.
+# 네 도구(Claude Code · Codex · Gemini CLI · Grok Build)의 입력 형식을 흉내 내 훅을 검사한다.
+# 각 앱에 직접 설치해 확인하는 검사는 아니다.
+name: selfcheck
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selfcheck:
+    name: selfcheck (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: kit selfcheck
+        run: python tools/kit_selfcheck.py

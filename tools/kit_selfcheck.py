@@ -5,7 +5,7 @@
 # ----------------------------------------------------------------------------
 #  1 문법 · 2 설정 3종(+전역 예시) · 3 훅 E2E(도구별 stdin 4종) · 4 SessionStart 훅
 #  5 압축 인계 훅(다른 도구 입력에 조용히 끝나는지) · 6 지침 사본 · 7 공개 게이트(+자기 시험)
-#  8 머리말 검사(+자기 시험) · 9 주입 목록 = atom 머리말 · 10 주입 점검 · 11 점수 리포트 · 12 회고 스킬
+#  8 머리말 검사(+자기 시험) · 9 주입 목록 = atom 머리말 · 10 주입 점검(+자기 시험) · 11 점수 리포트 · 12 회고 스킬
 #  13 상태 표시줄 · 14 압축 인계 자체 시험 · 15 회고 수신함 → 세션 요약 · 16 명령 · 17 규칙 수명주기
 #  18 안전 훅 · 남은 일 훅 자체 시험 · 19 문서 레이어(검사 + 자기 시험 · 목차 · 새 문서) · 20 남은 일 대장
 #  훅은 임시 홈 폴더에서 돌린다 — 이 PC 의 ~/.claude 를 건드리지 않는다.
@@ -210,6 +210,7 @@ def check_memory_system():
     mark("OK" if rc == 0 else "FAIL", "9 주입 목록 = atom 머리말(build_manifest --check)", out.strip()[:90])
     rc, out = run_tool("jit_check.py")
     mark("OK" if rc == 0 else "FAIL", "10 주입 점검(jit_check)", out.strip().splitlines()[-1] if out.strip() else f"rc={rc}")
+    check_jit_check_selftest()
     rc, out = run_tool("atom_autoscore.py")
     mark("OK" if rc == 0 and "atom" in out else "FAIL", "11 점수 리포트(atom_autoscore, dry-run)",
          next((l for l in out.splitlines() if l.startswith("총 ")), f"rc={rc}"))
@@ -217,6 +218,37 @@ def check_memory_system():
     ok_retro = (ROOT / ".claude/skills/retro/SKILL.md").exists() and "`retro` 스킬" in se
     mark("OK" if ok_retro else "FAIL", "12 회고 스킬(retro) · session-end 연결",
          "retro 스킬 있음 · session-end 가 가리킴" if ok_retro else "retro 스킬 없음 또는 연결 끊김")
+
+
+def check_jit_check_selftest():
+    """주입 점검 자기 시험 — 두 방향을 함께 본다(2026-12-14 외부 리뷰가 재현한 오탐).
+    ① SCHEMA.md 예시 꼴 `status: pending   # 주석` 인 승격 대기 atom 은 일부러 주입하지 않으므로 누락이 아니다.
+       예전 점검기는 줄을 날 글자로 비교해 이 꼴을 「절대 주입되지 않는다」로 잡았다.
+    ② 주입 목록에 없는 활성 atom 은 반드시 잡는다(①만 고치다 진짜 누락을 놓치지 않게)."""
+    import shutil
+    with tempfile.TemporaryDirectory() as t:
+        mem = Path(t) / "memory"
+        shutil.copytree(ROOT / "memory", mem)
+        pend = next((p for p in mem.glob("*.md")
+                     if re.search(r"^status:\s*pending\s*$", p.read_text(encoding="utf-8"), re.M)), None)
+        if pend is None:
+            mark("FAIL", "10 주입 점검 자기 시험", "시험 재료 없음 — memory/ 에 status: pending atom 이 없다")
+            return
+        text = pend.read_text(encoding="utf-8")
+        pend.write_text(re.sub(r"^status:\s*pending\s*$", "status: pending   # 승격 대기(SCHEMA.md 예시 꼴)",
+                               text, count=1, flags=re.M), encoding="utf-8")
+        envm = {"HARNESS_MEMORY_DIR": str(mem)}
+        run_tool("build_manifest.py", extra_env=envm)
+        rc1, out1 = run_tool("jit_check.py", extra_env=envm)
+        (mem / "selfcheck_unlisted.md").write_text(
+            "---\nname: selfcheck_unlisted\ndescription: 자체검사용 — 주입 목록에 일부러 올리지 않은 활성 atom\n"
+            "metadata:\n  type: feedback\njit:\n  regex: \"(자체검사 표지)\"\n  score: 50\n---\n\n본문\n", encoding="utf-8")
+        rc2, out2 = run_tool("jit_check.py", extra_env=envm)
+    ok1 = rc1 == 0 and pend.stem not in out1
+    ok2 = rc2 == 1 and "selfcheck_unlisted" in out2
+    note = ("주석 붙은 pending = 누락 아님 · 목록에 없는 활성 atom = 잡음" if ok1 and ok2 else
+            f"주석 pending 오탐(rc={rc1})" if not ok1 else f"진짜 누락을 놓침(rc={rc2})")
+    mark("OK" if ok1 and ok2 else "FAIL", "10 주입 점검 자기 시험", note)
 
 
 def check_extras():
