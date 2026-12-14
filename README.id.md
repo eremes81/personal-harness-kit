@@ -19,7 +19,7 @@ Ini edisi publik dari harness yang benar-benar dipakai seorang game designer ber
 </div>
 
 > [!TIP]
-> 💛 **Jika kit ini membantu, dukung dengan membeli bukunya** — [『게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법』](https://www.yes24.com/product/goods/192113087) (e-book YES24, bahasa Korea) · [『직장인을 위한 AI 업무 설계의 기술』](https://www.yes24.com/product/goods/196815993) (Hanbit Media, YES24, bahasa Korea)
+> 💛 **Jika kit ini membantu, dukung dengan membeli bukunya** — [*AI Workflow for Game Designers*](https://www.amazon.com/dp/B0H421TWBM) (Amazon Kindle, edisi bahasa Inggris)
 >
 > 📖 **Buku asal kit ini** — [AI dan Claude Code untuk Praktik Game Design](https://github.com/eremes81/game-design-ai-practice-id) (teks lengkap gratis di GitHub · 7 edisi bahasa)
 > 🧰 **Jika baru mulai**, Anda juga boleh memulai dari kerangka terkecil, [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.id.md).

@@ -19,7 +19,7 @@ The public edition of the harness a game designer with 24 years in the industry 
 </div>
 
 > [!TIP]
-> 💛 **If this kit helped you, please support it by buying the books** — [『게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법』](https://www.yes24.com/product/goods/192113087) (YES24 eBook, Korean) · [『직장인을 위한 AI 업무 설계의 기술』](https://www.yes24.com/product/goods/196815993) (Hanbit Media, YES24, Korean)
+> 💛 **If this kit helped you, please support it by buying the book** — [*AI Workflow for Game Designers*](https://www.amazon.com/dp/B0H421TWBM) (Amazon Kindle, English edition)
 >
 > 📖 **The book this kit comes from** — [AI Workflow for Game Designers](https://github.com/eremes81/game-design-ai-practice-en) (full text free on GitHub · 7 language editions)
 > 🧰 **If you are new**, you can also start with [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md), the smallest skeleton.

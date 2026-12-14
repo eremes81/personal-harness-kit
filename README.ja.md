@@ -19,7 +19,7 @@
 </div>
 
 > [!TIP]
-> 💛 **役に立ったら、本の購入で応援してください** — [『게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법』](https://www.yes24.com/product/goods/192113087)（YES24 電子書籍、韓国語）・[『직장인을 위한 AI 업무 설계의 기술』](https://www.yes24.com/product/goods/196815993)（Hanbit Media、YES24、韓国語）
+> 💛 **役に立ったら、本の購入で応援してください** — [『ゲームプランナーのための AI 実務ワークフロー』](https://www.amazon.co.jp/dp/B0GZ33SGMK)（Amazon Kindle、日本語版）
 >
 > 📖 **このキットが生まれた本** — [ゲームプランナーのための AI 実務ワークフロー](https://github.com/eremes81/game-design-ai-practice-ja)（GitHub で全文無料 · 7 言語版）
 > 🧰 **初めてなら**、いちばん小さな骨組みである [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.ja.md) から始めても構いません。

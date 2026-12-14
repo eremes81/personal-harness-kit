@@ -19,7 +19,7 @@
 </div>
 
 > [!TIP]
-> 💛 **ถ้าชุดนี้เป็นประโยชน์ ช่วยสนับสนุนด้วยการซื้อหนังสือ** — [『게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법』](https://www.yes24.com/product/goods/192113087) (อีบุ๊ก YES24 ภาษาเกาหลี) · [『직장인을 위한 AI 업무 설계의 기술』](https://www.yes24.com/product/goods/196815993) (Hanbit Media, YES24 ภาษาเกาหลี)
+> 💛 **ถ้าชุดนี้เป็นประโยชน์ ช่วยสนับสนุนด้วยการซื้อหนังสือ** — [*AI Workflow for Game Designers*](https://www.amazon.com/dp/B0H421TWBM) (Amazon Kindle ฉบับภาษาอังกฤษ)
 >
 > 📖 **หนังสือที่เป็นที่มาของชุดนี้** — [AI และ Claude Code สำหรับงานออกแบบเกมในทางปฏิบัติ](https://github.com/eremes81/game-design-ai-practice-th) (อ่านฟรีทั้งเล่มบน GitHub · 7 ภาษา)
 > 🧰 **ถ้าเพิ่งเริ่ม** จะเริ่มจาก [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.th.md) ซึ่งเป็นโครงที่เล็กที่สุดก่อนก็ได้
