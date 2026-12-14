@@ -9,6 +9,7 @@
 #
 #  쓰는 법:  python tools/jit_check.py   (전역 설치면 tools/ 폴더째 두고 python ~/.claude/tools/jit_check.py —
 #            같은 폴더의 frontmatter.py 를 쓴다)
+#  팀 메모리(team_memory/, SCHEMA.md §8)가 있으면 팀 주입 목록도 본다(7번).
 #  종료코드: 문제 있으면 1
 #  표준 라이브러리만 사용.
 # ============================================================================
@@ -58,6 +59,56 @@ MEM = _memory_dir()
 MANIFEST = MEM / "_jit_manifest.json"
 
 
+def _injectable(p):
+    # 승격 대기(status: pending) atom 은 일부러 주입하지 않는다(retro 4절).
+    # 판정은 주입 목록을 만드는 build_manifest.py 와 같은 해석기로 한다. 예전에는 줄을 날 글자로
+    # 비교해서 `status: pending   # 주석`(SCHEMA.md 예시 꼴)을 놓치고 「주입되지 않는다」로 오탐했다.
+    meta = fm.read(p) or {}
+    return str(meta.get("status", "")).lower() != "pending"
+
+
+def wscore(a):
+    sc = a.get("scores") or {}
+    return sc.get("worker", a.get("score", 0))
+
+
+def _check_team(team: Path, personal_atoms: list, mx: int) -> int:
+    """7. 팀 주입 목록(SCHEMA.md §8) — 경로 실존 · 빠진 팀 atom · 정규식 · 개인과 합친 크라우딩."""
+    files = {p.resolve() for p in fm.team_atom_files(team) if _injectable(p)}
+    tm = team / "_jit_manifest.json"
+    if not tm.exists():
+        print(f"7. 팀 주입 목록    없음 · 팀 atom {len(files)}건  ({tm})")
+        if files:
+            print("   ❌ 팀 atom 이 하나도 주입되지 않는다 — python tools/build_manifest.py")
+        return 1 if files else 0
+    tatoms = json.loads(tm.read_text(encoding="utf-8")).get("atoms", [])
+    broken = [(a.get("name"), a.get("path")) for a in tatoms if not (team / a.get("path", "")).exists()]
+    covered = {(team / a.get("path", "")).resolve() for a in tatoms}
+    missing = sorted(f.stem for f in files - covered)
+    bad_rx = []
+    for a in tatoms:
+        try:
+            re.compile(a.get("regex", ""))
+        except re.error as e:
+            bad_rx.append((a.get("name"), str(e)))
+    print(f"7. 팀 주입 목록    목록 {len(tatoms)}건 · 깨진 경로 {len(broken)}건 · 빠진 팀 atom {len(missing)}건 · "
+          f"깨진 정규식 {len(bad_rx)}건  ({team})")
+    problems = len(broken) + len(missing) + len(bad_rx)
+    for n, p in broken:
+        print(f"   ❌ {n} -> {p}")
+    for n in missing:
+        print(f"   ❌ {n}  ← 이 팀 atom 은 절대 주입되지 않는다")
+    for n, e in bad_rx:
+        print(f"   ❌ {n}: {e}")
+    # 개인 · 팀을 합쳐도 상시 규칙이 주입 자리 안에 드는가(팀 atom 점수를 너무 높이면 밀려난다)
+    top = [a.get("name") for a in sorted(personal_atoms + tatoms, key=wscore, reverse=True)[:mx]]
+    print(f"   크라우딩(개인 + 팀 top {mx})  {top}")
+    if any(a.get("name") == "collab_rules" for a in personal_atoms) and "collab_rules" not in top:
+        problems += 1
+        print("   X 팀 atom 때문에 collab_rules 가 상위권 밖 — 팀 atom 점수를 낮출 것(SCHEMA.md §8)")
+    return problems
+
+
 def main() -> int:
     if not MANIFEST.exists():
         print(f"[!] manifest 없음: {MANIFEST}")
@@ -75,12 +126,6 @@ def main() -> int:
 
     # 2. 파일은 있는데 등록이 안 된 atom
     covered = {_atom_path(a.get("path", "")).resolve() for a in atoms}
-    def _injectable(p):
-        # 승격 대기(status: pending) atom 은 일부러 주입하지 않는다(retro 4절).
-        # 판정은 주입 목록을 만드는 build_manifest.py 와 같은 해석기로 한다. 예전에는 줄을 날 글자로
-        # 비교해서 `status: pending   # 주석`(SCHEMA.md 예시 꼴)을 놓치고 「주입되지 않는다」로 오탐했다.
-        meta = fm.read(p) or {}
-        return str(meta.get("status", "")).lower() != "pending"
     files = {p.resolve() for p in MEM.glob("*.md") if p.name != "MEMORY.md" and _injectable(p)}
     missing = sorted(f.stem for f in files - covered)
     print(f"2. 미등록 atom     atom 파일 {len(files)}건 · 주입 대상에서 빠짐 {len(missing)}건")
@@ -130,10 +175,7 @@ def main() -> int:
 
     # 6. 크라우딩 — 상위 max_matches 안에 상시 규칙이 드는가
     mx = m.get("config", {}).get("max_matches", 3)
-    def wscore(a):
-        sc = a.get("scores") or {}
-        return sc.get("worker", a.get("score", 0))
-    top = [a.get("name") for a in sorted(atoms, key=wscore, reverse=True)[:mx]]
+    top =[a.get("name") for a in sorted(atoms, key=wscore, reverse=True)[:mx]]
     always = [n for n in ("collab_rules", "user_preferences") if n in top]
     print(f"6. 크라우딩(top {mx})   상시 규칙 진입 {len(always)}/2  {top}")
     if "collab_rules" not in top:
@@ -146,6 +188,10 @@ def main() -> int:
     print(f"4. MEMORY.md 색인  색인에 없는 atom {len(unlinked)}건" + ("  (권고 사항)" if unlinked else ""))
     for name in unlinked:
         print(f"   ⚠  {name}")
+
+    team = fm.team_dir()
+    if team is not None:
+        problems += _check_team(team, atoms, mx)
 
     print(f"\n결과: 문제 {problems}건" + ("" if problems else "  — JIT 주입 정상"))
     return 1 if problems else 0

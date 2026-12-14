@@ -92,6 +92,13 @@ for f in sorted(glob.glob(os.path.expanduser(f"~/.claude/projects/{key}/*.jsonl"
    - **보류**: 경계에 있거나 아직 짧다. 다음 주에 다시 본다.
    - 판정 결과는 그 주 주간 회고의 「atom 후보」 표에 승격 N · 폐기 N · 보류 N 으로 남긴다.
 6. **루프**: 다음 세션에서 키워드가 나오면 주입 훅이 그 atom 을 먼저 넣는다. 그 사용이 또 새 반복을 드러내면 1로 돌아간다.
+7. **팀으로 올리기(팀 메모리를 쓸 때만, SCHEMA.md §8)**: 승격한 개인 atom 이 다른 팀원에게도 쓸모 있다는 것이 확인되면, 팀 회고에서 합의한 뒤에만 팀 atom 으로 올린다.
+   ```
+   python tools/new_atom.py <type> <이름> "<규칙 한 줄>" --regex "<조건>" --team   # team_memory/atoms/ · 범위 팀 · 점수 60
+   python tools/build_manifest.py → python tools/lint_frontmatter.py → python tools/jit_check.py
+   ```
+   - 팀 atom 의 `related` 는 팀 atom 만 가리킨다(팀원 PC 에 내 개인 atom 은 없다). 개인 atom 은 지우지 않고 팀 atom 을 가리키게 둔다.
+   - 합의 없이 혼자 올리지 않는다. 공통 규칙(`team_memory/shared/`)도 같다.
 
 **함정**
 - **게이트 건너뛰기**: 직감을 곧바로 정식 atom 으로 만들면, 검증 안 된 규칙이 쌓여 아무도 규칙을 믿지 않게 된다.

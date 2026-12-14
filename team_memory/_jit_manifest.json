@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "description": "JIT 주입 목록 — tools/build_manifest.py 가 atom 머리말로 만든다. 손으로 고치지 않는다.",
+  "config": {
+    "max_matches": 3,
+    "max_atom_body": 6000,
+    "case_insensitive": true,
+    "log_enabled": true,
+    "default_role": "worker"
+  },
+  "atoms": [
+    {
+      "name": "team_commit_name_tag",
+      "path": "atoms/team_commit_name_tag.md",
+      "regex": "커밋|commit|푸시|push",
+      "score": 60.0,
+      "description": "팀 저장소 커밋 메시지는 [이름] 으로 시작하고, 무엇보다 왜를 쓴다"
+    },
+    {
+      "name": "team_shared_rules_after_agreement",
+      "path": "atoms/team_shared_rules_after_agreement.md",
+      "regex": "shared/|공통 규칙|팀 규칙|팀 atom|team_memory|컨벤션",
+      "score": 60.0,
+      "description": "team_memory/shared/ 의 공통 규칙과 팀 atom 은 회고에서 합의한 뒤에만 바꾼다"
+    }
+  ]
+}

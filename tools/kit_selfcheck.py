@@ -8,6 +8,7 @@
 #  8 머리말 검사(+자기 시험) · 9 주입 목록 = atom 머리말 · 10 주입 점검(+자기 시험) · 11 점수 리포트 · 12 회고 스킬
 #  13 상태 표시줄 · 14 압축 인계 자체 시험 · 15 회고 수신함 → 세션 요약 · 16 명령 · 17 규칙 수명주기
 #  18 안전 훅 · 남은 일 훅 자체 시험 · 19 문서 레이어(검사 + 자기 시험 · 목차 · 새 문서) · 20 남은 일 대장
+#  21 팀 메모리(팀 atom 주입 · 세션 시작 줄 · new_atom --team · 점검기 자기 시험)
 #  훅은 임시 홈 폴더에서 돌린다 — 이 PC 의 ~/.claude 를 건드리지 않는다.
 #  의존성: 파이썬 표준 라이브러리만.
 # ============================================================================
@@ -154,7 +155,8 @@ def _check_inject(home: Path):
 
 def check_session_start(home: Path):
     ss = {"hook_event_name": "SessionStart", "source": "startup"}
-    for script, args in (("role_line", ()), ("retro_check", ()), ("open_items_line", ()), ("hub_git_sync", ("start",))):
+    for script, args in (("role_line", ()), ("retro_check", ()), ("open_items_line", ()), ("team_line", ()),
+                         ("hub_git_sync", ("start",))):
         rc, out, err = run(script, ss, home, *args)
         data, why = parse(out)
         if rc != 0:
@@ -329,6 +331,80 @@ def check_open_items():
     mark("OK" if rc == 0 else "FAIL", "20 남은 일 대장(open_items check)", out.strip().splitlines()[-1] if out.strip() else f"rc={rc}")
 
 
+def check_team():
+    """21 팀 메모리(SCHEMA.md §8) — 팀 atom 주입 · 끄기 · 사람 특정 · 만들기 · 점검기가 팀 쪽을 실제로 잡는지.
+    각 시험은 걸려야 하는 입력과 걸리면 안 되는 입력을 함께 넣는다."""
+    import shutil
+    with tempfile.TemporaryDirectory() as t:
+        home = Path(t) / "home"
+        home.mkdir()
+
+        def hook(script, payload, extra=None):
+            env = env_for(home)
+            env.update(extra or {})
+            pr = subprocess.run([sys.executable, str(HOOKS / f"{script}.py")],
+                                input=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+                                capture_output=True, env=env, cwd=str(ROOT), timeout=60)
+            data, _ = parse(pr.stdout.decode("utf-8", errors="replace").strip())
+            return (data or {}).get("hookSpecificOutput", {}).get("additionalContext", "")
+
+        # ① 주입: 커밋 요청 = 팀 atom 이 [팀] 으로 들어감 · 다른 요청 = 안 들어감 · 끄면 안 들어감
+        up = {"hook_event_name": "UserPromptSubmit"}
+        commit_req = "이번 변경 커밋 메시지 써 줘"
+        on = hook("inject_memory", {**up, "prompt": commit_req})
+        off = hook("inject_memory", {**up, "prompt": commit_req}, {"HARNESS_TEAM_DIR": "off"})
+        other = hook("inject_memory", {**up, "prompt": SAMPLE_PROMPT})
+        ok = "[팀] team_commit_name_tag" in on and "[팀]" not in off and "[팀]" not in other and EXPECT_ATOM in other
+        mark("OK" if ok else "FAIL", "21 팀 atom 주입(개인 목록과 함께)",
+             "커밋 요청 = [팀] 주입 · 다른 요청 = 안 들어감 · HARNESS_TEAM_DIR=off = 꺼짐" if ok else
+             f"on={'[팀]' in on} off={'[팀]' in off} other={'[팀]' in other}")
+
+        # ② 세션 시작 줄: 단서 맞음 = 그 사람 스타일 · 단서 없음 = 묻기 · 단서 둘 = 묻기 · 끔 = 조용
+        mem2, team2 = Path(t) / "memory", Path(t) / "team_memory"
+        shutil.copytree(ROOT / "memory", mem2)
+        shutil.copytree(ROOT / "team_memory", team2)
+        work = Path(t) / "side-project-a"
+        work.mkdir()
+        ss = {"hook_event_name": "SessionStart"}
+        named = hook("team_line", {**ss, "cwd": str(work)})
+        nobody = hook("team_line", {**ss, "cwd": "."})
+        users = team2 / "users.md"
+        users.write_text(users.read_text(encoding="utf-8") + "| member-b | side-project | 단서 겹침 시험 |\n", encoding="utf-8")
+        both = hook("team_line", {**ss, "cwd": str(work)}, {"HARNESS_TEAM_DIR": str(team2)})
+        quiet = hook("team_line", ss, {"HARNESS_TEAM_DIR": "off"})
+        ok = ("이 세션 = member-a" in named and "협업 스타일" in named and "추측하지 말고 묻는다" in nobody
+              and "둘 이상" in both and "추측하지 말고 묻는다" in both and quiet == "")
+        mark("OK" if ok else "FAIL", "21 팀 세션 시작 줄(team_line)",
+             "단서 맞음 = 그 사람 스타일 · 단서 없음 · 둘 = 묻기 · 끔 = 조용" if ok else
+             f"named={named[:40]!r} nobody={nobody[:40]!r} both={both[:40]!r} quiet={quiet[:20]!r}")
+
+        # ③ 만들기 → 목록 → 점검: new_atom --team 이 팀 폴더에 「팀」 · 60 으로 만들고, 목록에 오르면 점검 통과
+        envt = {"HARNESS_MEMORY_DIR": str(mem2), "HARNESS_TEAM_DIR": str(team2)}
+        rc1, out1 = run_tool("new_atom.py", "feedback", "team_selfcheck_made", "자체검사용 팀 atom", "--regex", "자체검사 표지",
+                             "--team", extra_env=envt)
+        made = team2 / "atoms" / "team_selfcheck_made.md"
+        text = made.read_text(encoding="utf-8") if made.exists() else ""
+        run_tool("build_manifest.py", extra_env=envt)
+        listed = "team_selfcheck_made" in (team2 / "_jit_manifest.json").read_text(encoding="utf-8")
+        rc2, out2 = run_tool("jit_check.py", extra_env=envt)
+        ok = rc1 == 0 and "scope: 팀" in text and "score: 60" in text and listed and rc2 == 0
+        mark("OK" if ok else "FAIL", "21 팀 atom 만들기 → 목록 → 점검(new_atom --team)",
+             "팀 폴더에 범위 팀 · 점수 60 · 팀 목록에 오름 · 점검 통과" if ok else
+             f"rc={rc1} 범위·점수={'scope: 팀' in text and 'score: 60' in text} 목록={listed} 점검 rc={rc2} {out2[-120:]!r}")
+
+        # ④ 점검기 자기 시험: 팀 목록에 없는 팀 atom = jit_check 가 잡음 · 팀 atom 이 개인 atom 을 가리킴 = lint 가 잡음
+        (team2 / "atoms" / "team_selfcheck_unlisted.md").write_text(
+            "---\nname: team_selfcheck_unlisted\ndescription: 자체검사용 — 목록에 일부러 올리지 않은 팀 atom\n"
+            "metadata:\n  type: feedback\njit:\n  regex: \"(자체검사 표지 둘)\"\n  score: 60\n"
+            "related: [collab_rules]\n---\n\n본문\n", encoding="utf-8")
+        rc3, out3 = run_tool("jit_check.py", extra_env=envt)
+        rc4, out4 = run_tool("lint_frontmatter.py", extra_env=envt)
+        ok = (rc3 == 1 and "team_selfcheck_unlisted" in out3
+              and rc4 == 1 and "[REL]" in out4 and "team_selfcheck_unlisted" in out4)
+        mark("OK" if ok else "FAIL", "21 팀 점검 자기 시험(빠진 팀 atom · 팀 → 개인 related)",
+             "jit_check · lint_frontmatter 가 모두 잡음" if ok else f"jit_check rc={rc3} · lint rc={rc4} {out4[-120:]!r}")
+
+
 def check_mirrors():
     sys.path.insert(0, str(ROOT / "tools"))
     import sync_agent_docs  # noqa: E402
@@ -378,6 +454,7 @@ def main() -> int:
     check_guards()
     check_docs()
     check_open_items()
+    check_team()
     check_mirrors()
     check_gate()
     for state, item, note in results:

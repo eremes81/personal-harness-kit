@@ -35,6 +35,11 @@
             "type": "command",
             "command": "python .claude/hooks/open_items_line.py || python3 .claude/hooks/open_items_line.py",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python .claude/hooks/team_line.py || python3 .claude/hooks/team_line.py",
+            "timeout": 10
           }
         ]
       },

@@ -7,6 +7,8 @@
 #  - 이미 목록에 있던 atom 의 score · scores 는 그대로 둔다(atom_autoscore.py 가 매긴 값 보존).
 #    새 atom 은 jit.score · jit.scores 를 쓴다(없으면 50).  --reset-scores 면 전부 머리말 값으로.
 #  - config 블록은 그대로 둔다.
+#  - 팀 메모리(team_memory/, SCHEMA.md §8)가 있으면 팀 atom 으로 team_memory/_jit_manifest.json 을 따로 만든다.
+#    경로는 팀 폴더 기준이라 저장소째 팀원과 나눠도 그대로 맞는다. 새 팀 atom 의 기본 점수는 60.
 #
 #  실행:  python tools/build_manifest.py           (다시 쓰기)
 #         python tools/build_manifest.py --check   (어긋났는지만, 어긋나면 exit 1)
@@ -39,12 +41,14 @@ def keywords_to_regex(words) -> str:
     return "|".join(re.escape(str(w).strip()) for w in words)
 
 
-def build(mem: Path, reset: bool = False) -> tuple[dict, list[str]]:
+def build(mem: Path, reset: bool = False, files: list[Path] | None = None,
+          default_score: float = 50) -> tuple[dict, list[str]]:
+    """mem = 목록을 둘 폴더(개인 = memory/, 팀 = team_memory/). 목록의 path 는 이 폴더 기준이다."""
     path = mem / "_jit_manifest.json"
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     old_by_name = {a.get("name"): a for a in old.get("atoms", [])}
     atoms, notes = [], []
-    for p in fm.atom_files(mem):
+    for p in (fm.atom_files(mem) if files is None else files):
         meta = fm.read(p)
         if not meta:
             continue
@@ -57,8 +61,8 @@ def build(mem: Path, reset: bool = False) -> tuple[dict, list[str]]:
         if not regex:
             notes.append(f"주입 안 함(jit 블록 없음) — {name}")
             continue
-        entry = {"name": name, "path": p.name, "regex": str(regex),
-                 "score": float(jit.get("score", 50)),
+        entry = {"name": name, "path": p.relative_to(mem).as_posix(), "regex": str(regex),
+                 "score": float(jit.get("score", default_score)),
                  "description": str(meta.get("description", ""))}
         if isinstance(jit.get("scores"), dict):
             entry["scores"] = jit["scores"]
@@ -77,22 +81,29 @@ def build(mem: Path, reset: bool = False) -> tuple[dict, list[str]]:
     return out, notes
 
 
-def main(argv: list[str] | None = None) -> int:
-    argv = sys.argv[1:] if argv is None else argv
-    mem = fm.memory_dir()
-    new, notes = build(mem, reset="--reset-scores" in argv)
+def _one(label: str, mem: Path, argv: list[str], **kw) -> int:
+    new, notes = build(mem, reset="--reset-scores" in argv, **kw)
     path = mem / "_jit_manifest.json"
     text = json.dumps(new, ensure_ascii=False, indent=2) + "\n"
     current = path.read_text(encoding="utf-8") if path.exists() else ""
     if "--check" in argv:
         same = json.loads(current or "{}").get("atoms") == new["atoms"] if current else False
-        print(f"주입 목록 {'= atom 머리말과 일치' if same else '≠ atom 머리말 — python tools/build_manifest.py 실행'} ({len(new['atoms'])}건, {mem})")
+        print(f"{label}주입 목록 {'= atom 머리말과 일치' if same else '≠ atom 머리말 — python tools/build_manifest.py 실행'} ({len(new['atoms'])}건, {mem})")
         return 0 if same else 1
     path.write_text(text, encoding="utf-8", newline="\n")
-    print(f"주입 목록 {len(new['atoms'])}건 → {path}")
+    print(f"{label}주입 목록 {len(new['atoms'])}건 → {path}")
     for n in notes:
         print(f"  · {n}")
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    rc = _one("", fm.memory_dir(), argv)
+    team = fm.team_dir()
+    if team is not None:
+        rc |= _one("팀 ", team, argv, files=fm.team_atom_files(team), default_score=60)
+    return rc
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # ============================================================================
-#  frontmatter.py  —  atom · 회고 · 문서 · 남은 일 머리말(YAML frontmatter) 공통 파서 + 폴더 찾기
+#  frontmatter.py  —  atom · 회고 · 문서 · 남은 일 · 팀 메모리 머리말(YAML frontmatter) 공통 파서 + 폴더 찾기
 # ----------------------------------------------------------------------------
 #  PyYAML 없이 표준 라이브러리만으로, 이 키트가 쓰는 모양만 읽는다(SCHEMA.md 참조).
 #    key: value                     스칼라(따옴표 있어도 됨, 숫자는 숫자로)
@@ -164,3 +164,33 @@ def doc_files(docs: Path) -> list[Path]:
 def open_items_dir(mem: Path) -> Path:
     """남은 일 대장 — 메모리 폴더 안 open_items/ (비공개 메모리 저장소와 함께 동기화된다)."""
     return mem / "open_items"
+
+
+# ---------- 팀 메모리(team_memory/) — SCHEMA.md §8 ----------
+
+TEAM_SKIP = {"README.md"}
+
+
+def team_dir() -> Path | None:
+    """팀 메모리 폴더 찾기 — ① HARNESS_TEAM_DIR(값이 off 면 끈다) ② 열린 폴더(CLAUDE_PROJECT_DIR ·
+    GEMINI_PROJECT_DIR)의 team_memory/ ③ 이 키트 안의 team_memory/ ④ 현재 폴더의 team_memory/.
+    팀 메모리는 프로젝트 저장소에 속하므로 열린 폴더가 키트보다 먼저다. 없으면 None(팀 층을 쓰지 않는다).
+    주입 훅(inject_memory.py) · 세션 시작 훅(team_line.py)도 같은 순서로 찾는다."""
+    env = os.environ.get("HARNESS_TEAM_DIR")
+    if env:
+        return None if env.strip().lower() == "off" else Path(env).expanduser()
+    kit = Path(__file__).resolve().parents[1] / "team_memory"
+    bases = [Path(os.environ[v]) / "team_memory" for v in ("CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR") if os.environ.get(v)]
+    for d in (*bases, kit, Path.cwd() / "team_memory"):
+        if (d / "atoms").is_dir():
+            return d
+    return None
+
+
+def team_atom_files(team: Path) -> list[Path]:
+    """team_memory/atoms/ 아래(하위 폴더 포함)의 팀 atom. 안내 파일과 _ 로 시작하는 폴더는 뺀다."""
+    atoms = team / "atoms"
+    if not atoms.is_dir():
+        return []
+    return sorted(p for p in atoms.rglob("*.md")
+                  if p.name not in TEAM_SKIP and not any(part.startswith("_") for part in p.relative_to(atoms).parts[:-1]))

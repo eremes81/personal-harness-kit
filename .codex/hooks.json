@@ -40,6 +40,13 @@
           },
           {
             "type": "command",
+            "command": "python3 .claude/hooks/team_line.py",
+            "commandWindows": "python .claude/hooks/team_line.py",
+            "timeout": 60,
+            "statusMessage": "팀 메모리"
+          },
+          {
+            "type": "command",
             "command": "python3 .claude/hooks/hub_git_sync.py start",
             "commandWindows": "python .claude/hooks/hub_git_sync.py start",
             "timeout": 60,

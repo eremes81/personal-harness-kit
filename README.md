@@ -19,6 +19,8 @@
 </div>
 
 > [!TIP]
+> 💛 **도움이 되었다면 책으로 응원해 주세요** — [『게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법』](https://www.yes24.com/product/goods/192113087)(YES24 전자책) · [『직장인을 위한 AI 업무 설계의 기술』](https://www.yes24.com/product/goods/196815993)(한빛미디어, YES24)
+>
 > 📖 **이 키트가 나온 책** — [게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법](https://github.com/eremes81/game-design-ai-practice) (GitHub 에서 전문 무료 · 7개 언어판)
 > 🧰 **처음이라면** 가장 작은 뼈대인 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 부터 시작해도 됩니다.
 
@@ -37,6 +39,7 @@
 | 🧭 | **세션마다 역할 한 줄** | 여러 세션을 동시에 띄워도 공유 파일을 누가 쓰는지 정해 서로 덮어쓰지 않습니다 |
 | 📚 | **문서를 위계로 쌓기** | 기획 · 설계 문서를 원칙(L0)부터 구현 상세(L3)까지 레이어로 나누고, 위계가 거꾸로 서거나 확정 문서가 초안을 근거로 삼으면 검사기가 잡습니다 |
 | 📋 | **남은 일 대장** | 끝내지 못한 일을 항목 하나에 파일 하나로 두고, 세션을 열 때마다 사람별 수를 한 줄로 보입니다. 근거 없이는 닫히지 않습니다 |
+| 👥 | **팀이 함께 쓰는 메모리** | 팀 규칙(`team_memory/`)을 개인 규칙과 함께 주입하고, 세션을 열면 누구의 세션인지 특정해 그 사람의 협업 스타일을 넣습니다. 모르면 묻게 합니다 |
 | 🛡️ | **되돌릴 수 없는 동작만 막기** | 커밋 안 한 수정을 지우는 되돌리기는 지워질 파일을 보이고 확인을 받습니다 |
 | 🧪 | **스스로 검사하는 키트** | 네 도구의 실제 입력 형식으로 훅을 돌려 보고, 일부러 망가뜨린 입력도 잡는지 확인합니다 |
 
@@ -58,7 +61,8 @@ flowchart LR
     A --> C[회고 밀림 알림<br/>retro_check]
     A --> D[메모리 저장소 동기화<br/>hub_git_sync]
     A --> L[남은 일 한 줄<br/>open_items_line]
-    B & C & D & L --> E{{💬 말을 걸 때마다}}
+    A --> T[팀원 특정 · 협업 스타일<br/>team_line]
+    B & C & D & L & T --> E{{💬 말을 걸 때마다}}
     E --> F[관련 atom 주입<br/>inject_memory]
     F --> G[작업]
     G -->|되돌리기| S[되돌리기 확인<br/>revert_guard]
@@ -78,12 +82,13 @@ flowchart LR
 
 | 훅 | 언제 | 하는 일 | 도구 |
 |---|---|---|---|
-| `inject_memory.py` | 말을 걸 때마다 | 대화에 맞는 atom 을 찾아 먼저 넣기 | 네 도구 모두 |
+| `inject_memory.py` | 말을 걸 때마다 | 대화에 맞는 atom(개인 · 팀)을 찾아 먼저 넣기 | 네 도구 모두 |
 | `retro_check.py` | 세션 시작 | 마지막 회고가 7일 넘게 밀렸으면 알리기 | 네 도구 모두 |
 | `role_line.py` | 세션 시작 | 이 세션의 역할 한 줄 | 네 도구 모두 |
 | `hub_git_sync.py` | 세션 시작 · 끝 | 메모리 폴더를 비공개 저장소에 commit · push | 시작 = 네 도구 · 끝 = Claude Code |
 | `compact_handoff.py` | 압축 전 · 후, 응답 · 도구 사용 뒤 | 압축에 대비한 기록 · 인계 | Claude Code |
 | `open_items_line.py` | 세션 시작 | 남은 일 대장의 열린 항목을 사람별로 세어 한 줄로 알리기 | 네 도구 모두 |
+| `team_line.py` | 세션 시작 | 팀 메모리가 있으면 누구의 세션인지 특정해 그 사람의 협업 스타일을 넣기(모르면 묻게 하기) | 네 도구 모두 |
 | `revert_guard.py` | 명령 실행 전 | 커밋 안 한 수정을 지우는 되돌리기(`git restore` · `reset --hard` · `clean -f` · `svn revert` 등)면 지워질 파일을 보이고 확인받기 | Claude Code |
 
 <details>
@@ -155,7 +160,7 @@ flowchart LR
 
 | 도구 | 하는 일 |
 |---|---|
-| `new_atom.py` | 새 atom 을 머리말 틀에 맞춰 만들고 `MEMORY.md` 색인에 한 줄 추가 |
+| `new_atom.py` | 새 atom 을 머리말 틀에 맞춰 만들고 `MEMORY.md` 색인에 한 줄 추가 · `--team` 이면 팀 메모리에 |
 | `build_manifest.py` | atom 머리말의 `jit:` 블록으로 주입 목록(`_jit_manifest.json`)을 다시 만들기 · `--check` 로 어긋남 확인 |
 | `lint_frontmatter.py` | 머리말 검사 — 필수 필드 · 허용 값 · 이름 = 파일명 · 정규식 · `related` 링크 · 회고 파일 이름 |
 | `jit_check.py` | 주입 목록 점검 — 깨진 경로 · 미등록 atom · 정규식 · 색인 누락 · 본문 길이 · 상시 규칙 자리 |
@@ -241,6 +246,13 @@ refs: [L0_vision]        # 근거 문서 — 확정 문서가 초안을 근거�
 - 세션을 열면 `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …` 한 줄이 실립니다. 우선 표시(`priority: high`)가 오래된 순보다 앞에 섭니다.
 - 다 쓴 인계 문서는 `status: resolved | registered | closed | superseded` 와 근거 필드를 적고 `tools/handoff_close.py <인계> --apply` 로 닫습니다. `registered` 면 가리킨 대장 항목이 실제로 있어야 닫힙니다. 전체 = [`SCHEMA.md`](SCHEMA.md) §7.
 
+### 👥 팀 메모리 (`team_memory/`, 선택)
+
+- 여러 사람이 같은 하네스를 쓸 때만 켭니다. 프로젝트 저장소에 `team_memory/` 를 두고 함께 받습니다. 개인 `memory/` 는 그대로 각자의 것입니다. 처음 만든 곳은 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 의 같은 이름 폴더이고, 이 키트는 도구 쪽(주입 · 검사 · 세션 시작 줄)을 붙였습니다.
+- **팀 atom(`atoms/`)** 은 개인 atom 과 같은 머리말입니다. 주입 훅이 개인 · 팀 주입 목록을 함께 읽어 `[팀]` 표시로 넣습니다. 새 팀 atom 은 `python tools/new_atom.py … --team`(범위 팀 · 점수 60), 목록은 `build_manifest.py` 가 개인 · 팀 각각 만듭니다.
+- **세션 시작 줄(`team_line`)** 이 `users.md` 로 누구의 세션인지 특정해 그 사람의 `context.md` 를 넣습니다. 단서가 없거나 둘 이상 맞으면 추측하지 않고 묻게 합니다. PC 마다 `HARNESS_TEAM_MEMBER` 를 두면 가장 확실합니다.
+- **공통 규칙(`shared/`)** 은 주입하지 않고 필요할 때 읽습니다. `shared/` · `atoms/` 는 회고에서 합의한 뒤에만 고치고, 다른 팀원 폴더는 읽기만 합니다. 개인 규칙을 팀으로 올리는 길은 회고 스킬 승격 게이트 7번입니다. 전체 = [`SCHEMA.md`](SCHEMA.md) §8 · [`team_memory/README.md`](team_memory/README.md).
+
 ---
 
 ## 🔁 회고가 규칙이 되는 순환
@@ -308,9 +320,13 @@ python tools/lint_docs.py && python tools/doc_index.py
 # 남은 일: 넣기 → 닫기
 python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
 python tools/open_items.py close backup-script --by "커밋 abc1234"
+
+# 팀으로 쓸 때: 팀 atom 만들기(회고 합의 뒤) → 목록 갱신
+python tools/new_atom.py feedback team_review_before_merge "합치기 전 한 명이 읽는다" --regex "합치|병합" --team
+python tools/build_manifest.py
 ```
 
-> 예시 문서(`docs/`)와 예시 남은 일(`memory/open_items/`)도 가상입니다. 지우면 세션 시작 줄 · 목차가 함께 비워집니다(`python tools/doc_index.py` 를 한 번 돌립니다).
+> 예시 문서(`docs/`)와 예시 남은 일(`memory/open_items/`)도 가상입니다. 지우면 세션 시작 줄 · 목차가 함께 비워집니다(`python tools/doc_index.py` 를 한 번 돌립니다). 예시 팀 메모리(`team_memory/` 의 `member-a` · 팀 atom 둘 · `shared/`)도 가상입니다. 팀으로 쓰기 전에 지우거나 바꾸고 `python tools/build_manifest.py` 를 돌립니다.
 
 **메모리를 비공개로 보관하려면** `memory/` 안에서 `git init` 하고 **비공개** 원격을 붙이세요. `hub_git_sync.py` 가 세션 시작 · 끝마다 올립니다.
 
@@ -336,6 +352,8 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 | `CLAUDE_TRANSCRIPT_DIR` | 세션 요약이 읽을 대화 기록 폴더 | 자동 탐색 |
 | `HARNESS_DOCS_DIR` | 문서 폴더를 직접 지정 | 열린 폴더 → 키트의 `docs/` |
 | `HARNESS_HANDOFF_DIR` | `handoff_close.py` 가 이름으로 인계를 찾을 폴더 | `~/.claude/personal/handoffs/` |
+| `HARNESS_TEAM_DIR` | 팀 메모리 폴더를 직접 지정(`off` 면 끔) | 열린 폴더 → 키트의 `team_memory/` |
+| `HARNESS_TEAM_MEMBER` | 이 PC 의 팀원 이름(`team_memory/<이름>/`) — 세션 시작 줄이 가장 먼저 본다 | `users.md` 의 작업 폴더 단서 |
 | `HARNESS_GUARD_ASK_OFF` | 묻지 않고 넘길 확인 훅 이름(쉼표 구분, 예: `revert_guard`) | — |
 | `HARNESS_UNATTENDED` | `1` 이면 무인 실행 — 확인 자리에서 막는다 | — |
 | `COMPACT_HANDOFF_TEAM_REPO` 외 | 팀 저장소 인계 규약을 쓸 때만(`COMPACT_HANDOFF_CLOSE_SCRIPT` = 인계 닫기 도구, 기본 = 키트 `tools/handoff_close.py`) | — |
@@ -354,6 +372,7 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 - **메모리 시스템** — 머리말 검사(일부러 망가뜨린 atom 을 잡는지까지), 주입 목록 = atom 머리말, 주입 점검(줄 끝에 주석이 붙은 승격 대기 atom 을 누락으로 오탐하지 않는지, 목록에 없는 atom 은 잡는지까지), 점수 리포트, 회고 스킬 연결, 수신함 → 세션 요약
 - **안전 훅 · 남은 일** — 임시 git 저장소에서 되돌리기 시나리오 18가지(걸려야 하는 것과 걸리면 안 되는 것), 세션 시작 한 줄, 대장 머리말 검사
 - **문서 레이어** — 문서 검사(위계가 거꾸로 선 문서를 잡는지까지), 새 문서 → 검사 통과, 목차 = 머리말
+- **팀 메모리** — 팀 atom 주입(맞는 요청에만 들어가는지 · 끄기), 세션 시작 사람 특정(단서가 없거나 둘이면 묻는지), `new_atom --team` → 목록 → 점검, 점검기가 빠진 팀 atom · 팀 → 개인 related 를 잡는지
 - **공개 게이트** — 이메일 · 전화번호 · 개인 홈 경로 · 토큰(검사기가 실제로 잡는지 자기 시험 포함)
 
 ---
@@ -367,7 +386,7 @@ personal-harness-kit/
 ├── .github/workflows/selfcheck.yml     # push · PR 마다 Windows · Linux 자체검사
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build 훅 · 상태 표시줄
-│   ├── hooks/                          # 훅 7개 + 공용 명령 해석(_shell.py) + 자체 시험 2개
+│   ├── hooks/                          # 훅 8개 + 공용 명령 해석(_shell.py) + 자체 시험 2개
 │   ├── skills/                         # 스킬 9개
 │   ├── commands/                       # 명령 6개
 │   └── statusline.py
@@ -376,6 +395,7 @@ personal-harness-kit/
 ├── global-settings.example.json        # 전역 설치용 예시
 ├── docs/                               # 레이어 문서 예시(가상) + 자동 목차 INDEX.md
 ├── memory/                             # atom · 회고 · 남은 일 예시(가상)
+├── team_memory/                        # (선택) 팀 메모리 — 팀 atom · 공통 규칙 · 팀원 명부 · 팀원별 공간(가상 예시)
 └── tools/                              # 메모리 · 회고 · 문서 · 남은 일 도구와 자체검사
 ```
 
@@ -386,10 +406,11 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) | **personal-harness-kit** |
 |---|---|---|
 | 성격 | 책 부록으로 만든 가장 작은 뼈대 | 저자가 실제로 쓰는 하네스의 공개판 |
-| 훅 | 2개 (메모리 주입 · 회고 알림) | 7개 (+ 세션 역할 · 메모리 저장소 동기화 · 압축 인계 · 남은 일 · 되돌리기 확인) |
+| 훅 | 2개 (메모리 주입 · 회고 알림) | 8개 (+ 세션 역할 · 메모리 저장소 동기화 · 압축 인계 · 남은 일 · 되돌리기 확인 · 팀 세션 줄) |
 | 스킬 · 명령 | 없음 | 스킬 9개 · 명령 6개 |
 | 메모리 도구 | 새 메모리 · 매니페스트 생성 | atom 만들기 · 머리말 검사 · 점수 · 승격 게이트 · 세션 요약 · 남은 일 대장 · 인계 닫기 |
 | 문서 | 없음 | 레이어 문서(L0 ~ L3) · 검사 · 자동 목차 · 위계도 |
+| 팀 메모리 | `team_memory/`(팀 atom 주입 · 공통 규칙 · 팀원 공간, 사람 특정은 CLAUDE.md 지시) | 같은 층 + 팀 주입 목록 따로 · 점검 · 세션 시작 훅이 사람 특정 |
 | 처음이라면 | 여기서 시작 | 뼈대가 돈 뒤 필요한 것만 가져오기 |
 
 ---

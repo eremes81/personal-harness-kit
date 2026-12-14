@@ -19,6 +19,8 @@
 </div>
 
 > [!TIP]
+> 💛 **如果對你有幫助，歡迎購書支持** — [『게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법』](https://www.yes24.com/product/goods/192113087)（YES24 電子書，韓文）· [『직장인을 위한 AI 업무 설계의 기술』](https://www.yes24.com/product/goods/196815993)（Hanbit Media，YES24，韓文）
+>
 > 📖 **本套件出自這本書** — [遊戲策劃實務即用的 AI · Claude Code 活用法](https://github.com/eremes81/game-design-ai-practice-zh-hant)（GitHub 全文免費 · 7 種語言版本）
 > 🧰 **如果剛開始**，也可以從最小的骨架 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hant.md) 起步。
 
@@ -37,6 +39,7 @@
 | 🧭 | **每個會話一行角色** | 即使同時開啟多個會話，也事先定好由誰寫入共享檔案，彼此不會互相覆寫 |
 | 📚 | **把文件按層級堆疊** | 把策劃 · 設計文件從原則（L0）到實作細節（L3）分成不同的層；層級倒置，或已確認的文件以草稿為依據時，由檢查器抓出 |
 | 📋 | **待辦台帳** | 沒做完的事每項一個檔案，每次開啟會話時用一行顯示每個人的數量。沒有依據就無法關閉 |
+| 👥 | **團隊共用的記憶** | 把團隊規則（`team_memory/`）與個人規則一起注入；會話開始時辨識這是誰的會話，並載入此人的協作風格。辨識不了就讓 AI 詢問 |
 | 🛡️ | **只擋下無法復原的動作** | 會刪除未提交修改的還原會先列出將被刪除的檔案，並需要確認 |
 | 🧪 | **會自我檢查的套件** | 用四個工具的實際輸入格式執行鉤子，並確認連故意弄壞的輸入也能抓到 |
 
@@ -58,7 +61,8 @@ flowchart LR
     A --> C[復盤拖延提醒<br/>retro_check]
     A --> D[記憶倉庫同步<br/>hub_git_sync]
     A --> L[一行待辦<br/>open_items_line]
-    B & C & D & L --> E{{💬 每次輸入時}}
+    A --> T[辨識團隊成員 · 協作風格<br/>team_line]
+    B & C & D & L & T --> E{{💬 每次輸入時}}
     E --> F[注入相關 atom<br/>inject_memory]
     F --> G[工作]
     G -->|還原| S[還原確認<br/>revert_guard]
@@ -78,12 +82,13 @@ flowchart LR
 
 | 鉤子 | 何時 | 作用 | 工具 |
 |---|---|---|---|
-| `inject_memory.py` | 每次輸入時 | 找出與對話相符的 atom 並先行注入 | 四個工具皆可 |
+| `inject_memory.py` | 每次輸入時 | 找出與對話相符的 atom（個人 · 團隊） 並先行注入 | 四個工具皆可 |
 | `retro_check.py` | 會話開始 | 上一次復盤拖延超過 7 天時提醒 | 四個工具皆可 |
 | `role_line.py` | 會話開始 | 本會話的一行角色 | 四個工具皆可 |
 | `hub_git_sync.py` | 會話開始 · 結束 | 把記憶資料夾 commit · push 到私有倉庫 | 開始 = 四個工具 · 結束 = Claude Code |
 | `compact_handoff.py` | 壓縮前 · 後，回應 · 工具使用後 | 為壓縮預做的紀錄 · 交接 | Claude Code |
 | `open_items_line.py` | 會話開始 | 依人統計待辦台帳中未關閉的項目，用一行提醒 | 四個工具皆可 |
+| `team_line.py` | 會話開始 | 有團隊記憶時辨識這是誰的會話，並載入此人的協作風格（不知道就讓 AI 詢問） | 四個工具皆可 |
 | `revert_guard.py` | 命令執行前 | 若是會刪除未提交修改的還原（`git restore` · `reset --hard` · `clean -f` · `svn revert` 等），列出將被刪除的檔案並要求確認 | Claude Code |
 
 <details>
@@ -155,7 +160,7 @@ flowchart LR
 
 | 工具 | 作用 |
 |---|---|
-| `new_atom.py` | 依前置中繼資料範本新建 atom，並在 `MEMORY.md` 索引中加一行 |
+| `new_atom.py` | 依前置中繼資料範本新建 atom，並在 `MEMORY.md` 索引中加一行 · 加 `--team` 則建在團隊記憶中 |
 | `build_manifest.py` | 依 atom 前置中繼資料的 `jit:` 區塊重建注入清單（`_jit_manifest.json`）· 用 `--check` 確認是否不一致 |
 | `lint_frontmatter.py` | 前置中繼資料檢查 — 必填欄位 · 允許值 · 名稱 = 檔名 · 正規表示式 · `related` 連結 · 復盤檔名 |
 | `jit_check.py` | 注入清單檢查 — 損壞路徑 · 未登錄 atom · 正規表示式 · 索引遺漏 · 正文長度 · 常設規則位置 |
@@ -241,6 +246,13 @@ refs: [L0_vision]        # 依據文件 — 已確認的文件以草稿為依據
 - 開啟會話時會出現一行 `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …`。帶優先標記（`priority: high`）的項目排在依從舊到新排序的項目之前。
 - 用完的交接文件寫上 `status: resolved | registered | closed | superseded` 與依據欄位，再以 `tools/handoff_close.py <交接> --apply` 關閉。若是 `registered`，所指向的台帳項目必須真的存在才能關閉。完整說明 = [`SCHEMA.md`](SCHEMA.md) §7。
 
+### 👥 團隊記憶（`team_memory/`，選用）
+
+- 只有多人使用同一套 harness 時才開啟。把 `team_memory/` 放進專案倉庫，大家一起拉取。個人 `memory/` 仍歸各自所有。最早來自 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 中的同名資料夾，本工具包補上了工具這一側（注入 · 檢查 · 會話開始行）。
+- **團隊 atom（`atoms/`）** 與個人 atom 使用相同的前置中繼資料。注入鉤子同時讀取個人與團隊的注入清單，團隊 atom 帶 `[팀]`（團隊）標記注入。新建團隊 atom 用 `python tools/new_atom.py … --team`（範圍 團隊 · 分數 60），清單由 `build_manifest.py` 分別為個人與團隊產生。
+- **會話開始行（`team_line`）** 用 `users.md` 辨識這是誰的會話，並載入此人的 `context.md`。沒有線索或有兩個以上符合時，不去猜測而是讓 AI 詢問。在每台電腦上設定 `HARNESS_TEAM_MEMBER` 最可靠。
+- **共同規則（`shared/`）** 不注入，需要時再讀。`shared/` · `atoms/` 只在復盤達成共識後才修改，其他成員的資料夾只讀。把個人規則升為團隊規則，走復盤技能晉升關卡的第 7 步。完整說明 = [`SCHEMA.md`](SCHEMA.md) §8 · [`team_memory/README.md`](team_memory/README.md)。
+
 ---
 
 ## 🔁 復盤變成規則的循環
@@ -308,9 +320,13 @@ python tools/lint_docs.py && python tools/doc_index.py
 # 待辦：新增 → 關閉
 python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
 python tools/open_items.py close backup-script --by "커밋 abc1234"
+
+# 團隊使用時：新建團隊 atom（復盤達成共識後）→ 更新清單
+python tools/new_atom.py feedback team_review_before_merge "합치기 전 한 명이 읽는다" --regex "합치|병합" --team
+python tools/build_manifest.py
 ```
 
-> 範例文件（`docs/`）與範例待辦（`memory/open_items/`）也是虛構的。刪掉後，會話開始的那一行 · 目錄也會一起清空（執行一次 `python tools/doc_index.py`）。
+> 範例文件（`docs/`）與範例待辦（`memory/open_items/`）也是虛構的。刪掉後，會話開始的那一行 · 目錄也會一起清空（執行一次 `python tools/doc_index.py`）。範例團隊記憶（`team_memory/` 中的 `member-a` · 兩個團隊 atom · `shared/`）也是虛構的。作為團隊使用前請刪除或替換，再執行 `python tools/build_manifest.py`。
 
 **若要私下保存記憶**，在 `memory/` 中執行 `git init` 並加入**私有**遠端。`hub_git_sync.py` 會在每次會話開始 · 結束時推送。
 
@@ -336,6 +352,8 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 | `CLAUDE_TRANSCRIPT_DIR` | 會話摘要要讀取的對話紀錄資料夾 | 自動搜尋 |
 | `HARNESS_DOCS_DIR` | 直接指定文件資料夾 | 開啟的資料夾 → 套件的 `docs/` |
 | `HARNESS_HANDOFF_DIR` | `handoff_close.py` 依名稱尋找交接的資料夾 | `~/.claude/personal/handoffs/` |
+| `HARNESS_TEAM_DIR` | 直接指定團隊記憶資料夾（`off` 為關閉） | 開啟的資料夾 → 工具包的 `team_memory/` |
+| `HARNESS_TEAM_MEMBER` | 這台電腦的團隊成員名稱（`team_memory/<名稱>/`）— 會話開始行最先查看 | `users.md` 中的工作資料夾線索 |
 | `HARNESS_GUARD_ASK_OFF` | 不詢問直接放行的確認鉤子名稱（逗號分隔，例如 `revert_guard`） | — |
 | `HARNESS_UNATTENDED` | 為 `1` 時表示無人值守執行 — 在需要確認處擋下 | — |
 | `COMPACT_HANDOFF_TEAM_REPO` 等 | 僅在使用團隊倉庫交接約定時（`COMPACT_HANDOFF_CLOSE_SCRIPT` = 關閉交接的工具，預設 = 套件的 `tools/handoff_close.py`） | — |
@@ -354,6 +372,7 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 - **記憶系統** — 前置中繼資料檢查（包括能否抓到故意弄壞的 atom）、注入清單 = atom 前置中繼資料、注入檢查（包括不把行尾帶註解的待晉升 atom 誤報為遺漏，並能抓到不在清單中的 atom）、分數報告、復盤技能連結、收件匣 → 會話摘要
 - **安全鉤子 · 待辦** — 在臨時 git 倉庫中跑還原的 18 種情境（應被擋下的與不應被擋下的）、會話開始的一行、台帳前置中繼資料檢查
 - **文件分層** — 文件檢查（包括能否抓到層級倒置的文件）、新建文件 → 通過檢查、目錄 = 前置中繼資料
+- **團隊記憶** — 團隊 atom 注入（只對相符的請求注入 · 關閉）、會話開始時辨識人員（沒有線索或有兩個符合時是否詢問）、`new_atom --team` → 清單 → 檢查、檢查工具能否抓到遺漏的團隊 atom · 團隊 → 個人的 related
 - **公開關卡** — 電子郵件 · 電話號碼 · 個人家目錄路徑 · token（包括確認檢查器真的能抓到的自我測試）
 
 ---
@@ -367,7 +386,7 @@ personal-harness-kit/
 ├── .github/workflows/selfcheck.yml     # 每次 push · PR 在 Windows · Linux 上自我檢查
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build 鉤子 · 狀態列
-│   ├── hooks/                          # 7 個鉤子 + 共用命令解析（_shell.py）+ 2 個自我測試
+│   ├── hooks/                          # 8 個鉤子 + 共用命令解析（_shell.py）+ 2 個自我測試
 │   ├── skills/                         # 9 個技能
 │   ├── commands/                       # 6 個命令
 │   └── statusline.py
@@ -376,6 +395,7 @@ personal-harness-kit/
 ├── global-settings.example.json        # 全域安裝用範例
 ├── docs/                               # 分層文件範例（虛構）+ 自動目錄 INDEX.md
 ├── memory/                             # atom · 復盤 · 待辦範例（虛構）
+├── team_memory/                        #（選用）團隊記憶 — 團隊 atom · 共同規則 · 成員名冊 · 成員個人空間（虛構範例）
 └── tools/                              # 記憶 · 復盤 · 文件 · 待辦工具與自我檢查
 ```
 
@@ -386,10 +406,11 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hant.md) | **personal-harness-kit** |
 |---|---|---|
 | 性質 | 作為書的附錄製作的最小骨架 | 作者實際使用的駕馭系統的公開版 |
-| 鉤子 | 2 個（記憶注入 · 復盤提醒） | 7 個（+ 會話角色 · 記憶倉庫同步 · 壓縮交接 · 待辦 · 還原確認） |
+| 鉤子 | 2 個（記憶注入 · 復盤提醒） | 8 個（+ 會話角色 · 記憶倉庫同步 · 壓縮交接 · 待辦 · 還原確認 · 團隊會話行） |
 | 技能 · 命令 | 無 | 9 個技能 · 6 個命令 |
 | 記憶工具 | 新建記憶 · 產生注入清單 | 新建 atom · 前置中繼資料檢查 · 評分 · 晉升關卡 · 會話摘要 · 待辦台帳 · 關閉交接 |
 | 文件 | 無 | 分層文件（L0 ~ L3）· 檢查 · 自動目錄 · 層級圖 |
+| 團隊記憶 | `team_memory/`（團隊 atom 注入 · 共同規則 · 成員個人空間，人員辨識靠 CLAUDE.md 指示） | 同一層 + 團隊注入清單分開存放 · 檢查 · 會話開始鉤子辨識人員 |
 | 如果剛開始 | 從這裡開始 | 骨架跑起來後再按需取用 |
 
 ---

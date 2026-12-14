@@ -19,6 +19,8 @@ Ini edisi publik dari harness yang benar-benar dipakai seorang game designer ber
 </div>
 
 > [!TIP]
+> 💛 **Jika kit ini membantu, dukung dengan membeli bukunya** — [『게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법』](https://www.yes24.com/product/goods/192113087) (e-book YES24, bahasa Korea) · [『직장인을 위한 AI 업무 설계의 기술』](https://www.yes24.com/product/goods/196815993) (Hanbit Media, YES24, bahasa Korea)
+>
 > 📖 **Buku asal kit ini** — [AI dan Claude Code untuk Praktik Game Design](https://github.com/eremes81/game-design-ai-practice-id) (teks lengkap gratis di GitHub · 7 edisi bahasa)
 > 🧰 **Jika baru mulai**, Anda juga boleh memulai dari kerangka terkecil, [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.id.md).
 
@@ -37,6 +39,7 @@ Ini edisi publik dari harness yang benar-benar dipakai seorang game designer ber
 | 🧭 | **Satu baris peran per sesi** | Meski beberapa sesi dibuka bersamaan, ditentukan siapa yang menulis berkas bersama agar tidak saling menimpa |
 | 📚 | **Menyusun dokumen secara hierarkis** | Membagi dokumen perencanaan · desain ke dalam layer, dari prinsip (L0) sampai detail implementasi (L3), dan pemeriksa menangkapnya bila hierarkinya terbalik atau dokumen final memakai draf sebagai dasar |
 | 📋 | **Daftar pekerjaan tersisa** | Pekerjaan yang belum selesai disimpan satu berkas per item, dan setiap kali sesi dibuka jumlahnya per orang ditampilkan dalam satu baris. Item tidak bisa ditutup tanpa dasar |
+| 👥 | **Memori yang dipakai bersama tim** | Menyisipkan aturan tim (`team_memory/`) bersama aturan pribadi, dan saat sesi dibuka mengenali sesi milik siapa lalu memasukkan gaya kerja orang itu. Jika tidak bisa dikenali, AI diminta bertanya |
 | 🛡️ | **Hanya memblokir tindakan yang tidak bisa dibatalkan** | Revert yang menghapus perubahan yang belum di-commit menampilkan berkas yang akan hilang dan harus dikonfirmasi dulu |
 | 🧪 | **Kit yang memeriksa dirinya sendiri** | Menjalankan hook dengan format input asli keempat alat, dan memastikan input yang sengaja dirusak juga tertangkap |
 
@@ -58,7 +61,8 @@ flowchart LR
     A --> C[Pengingat retro tertunda<br/>retro_check]
     A --> D[Sinkron repo memori<br/>hub_git_sync]
     A --> L[Satu baris pekerjaan tersisa<br/>open_items_line]
-    B & C & D & L --> E{{💬 Setiap kali Anda berbicara}}
+    A --> T[Kenali anggota tim · gaya kerja<br/>team_line]
+    B & C & D & L & T --> E{{💬 Setiap kali Anda berbicara}}
     E --> F[Masukkan atom terkait<br/>inject_memory]
     F --> G[Bekerja]
     G -->|revert| S[Konfirmasi revert<br/>revert_guard]
@@ -78,12 +82,13 @@ flowchart LR
 
 | Hook | Kapan | Fungsi | Alat |
 |---|---|---|---|
-| `inject_memory.py` | Setiap kali Anda berbicara | Mencari atom yang cocok dengan percakapan lalu memasukkannya lebih dulu | Keempat alat |
+| `inject_memory.py` | Setiap kali Anda berbicara | Mencari atom (pribadi · tim) yang cocok dengan percakapan lalu memasukkannya lebih dulu | Keempat alat |
 | `retro_check.py` | Awal sesi | Mengingatkan bila retro terakhir sudah tertunda lebih dari 7 hari | Keempat alat |
 | `role_line.py` | Awal sesi | Satu baris peran sesi ini | Keempat alat |
 | `hub_git_sync.py` | Awal · akhir sesi | Commit · push folder memori ke repositori privat | Awal = keempat alat · akhir = Claude Code |
 | `compact_handoff.py` | Sebelum · sesudah pemadatan, setelah respons · pemakaian alat | Catatan · serah-terima untuk menghadapi pemadatan | Claude Code |
 | `open_items_line.py` | Awal sesi | Menghitung item terbuka di daftar pekerjaan tersisa per orang lalu memberitahukannya dalam satu baris | Keempat alat |
+| `team_line.py` | Awal sesi | Jika ada memori tim, mengenali sesi milik siapa lalu memasukkan gaya kerja orang itu (jika tidak tahu, AI diminta bertanya) | Keempat alat |
 | `revert_guard.py` | Sebelum perintah dijalankan | Bila revert menghapus perubahan yang belum di-commit (`git restore` · `reset --hard` · `clean -f` · `svn revert` dll.), menampilkan berkas yang akan terhapus dan meminta konfirmasi | Claude Code |
 
 <details>
@@ -155,7 +160,7 @@ flowchart LR
 
 | Alat | Fungsi |
 |---|---|
-| `new_atom.py` | Membuat atom baru sesuai templat frontmatter dan menambahkan satu baris ke indeks `MEMORY.md` |
+| `new_atom.py` | Membuat atom baru sesuai templat frontmatter dan menambahkan satu baris ke indeks `MEMORY.md` · dengan `--team`, di memori tim |
 | `build_manifest.py` | Membangun ulang daftar injeksi (`_jit_manifest.json`) dari blok `jit:` di frontmatter atom · cek ketidaksesuaian dengan `--check` |
 | `lint_frontmatter.py` | Pemeriksaan frontmatter — kolom wajib · nilai yang diizinkan · nama = nama berkas · regex · tautan `related` · nama berkas retro |
 | `jit_check.py` | Pemeriksaan daftar injeksi — path rusak · atom tak terdaftar · regex · indeks yang terlewat · panjang isi · posisi aturan tetap |
@@ -241,6 +246,13 @@ refs: [L0_vision]        # dokumen dasar — memberi tahu bila dokumen final mem
 - Saat sesi dibuka, satu baris `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …` dimuat. Item bertanda prioritas (`priority: high`) ditempatkan di depan urutan dari yang terlama.
 - Dokumen serah-terima yang sudah selesai ditutup dengan menulis `status: resolved | registered | closed | superseded` beserta kolom dasarnya, lalu menjalankan `tools/handoff_close.py <serah-terima> --apply`. Bila `registered`, item daftar yang ditunjuk harus benar-benar ada agar bisa ditutup. Lengkapnya = [`SCHEMA.md`](SCHEMA.md) §7.
 
+### 👥 Memori tim (`team_memory/`, opsional)
+
+- Aktifkan hanya bila beberapa orang memakai harness yang sama. Taruh `team_memory/` di repositori proyek agar semua orang menariknya. `memory/` pribadi tetap milik masing-masing. Asalnya adalah folder bernama sama di [harness-starter-kit](https://github.com/eremes81/harness-starter-kit); kit ini menambahkan sisi alatnya (injeksi · pemeriksaan · baris awal sesi).
+- **Atom tim (`atoms/`)** memakai frontmatter yang sama dengan atom pribadi. Hook injeksi membaca daftar injeksi pribadi dan tim bersama-sama, lalu menyisipkan atom tim dengan tanda `[팀]` (tim). Buat atom tim baru dengan `python tools/new_atom.py … --team` (cakupan tim · skor 60); `build_manifest.py` membuat daftar pribadi dan tim secara terpisah.
+- **Baris awal sesi (`team_line`)** memakai `users.md` untuk mengenali sesi milik siapa lalu memasukkan `context.md` orang itu. Jika tidak ada petunjuk atau ada dua atau lebih yang cocok, ia tidak menebak dan meminta AI bertanya. Mengatur `HARNESS_TEAM_MEMBER` di setiap PC adalah cara paling pasti.
+- **Aturan bersama (`shared/`)** tidak disisipkan; baca saat perlu. Ubah `shared/` · `atoms/` hanya setelah disepakati di retro, dan folder anggota lain hanya dibaca. Jalur menaikkan aturan pribadi menjadi aturan tim adalah langkah 7 gerbang promosi di skill retro. Selengkapnya = [`SCHEMA.md`](SCHEMA.md) §8 · [`team_memory/README.md`](team_memory/README.md).
+
 ---
 
 ## 🔁 Siklus retro menjadi aturan
@@ -308,9 +320,13 @@ python tools/lint_docs.py && python tools/doc_index.py
 # pekerjaan tersisa: tambah → tutup
 python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
 python tools/open_items.py close backup-script --by "커밋 abc1234"
+
+# Saat dipakai tim: buat atom tim (setelah disepakati di retro) → perbarui daftar
+python tools/new_atom.py feedback team_review_before_merge "합치기 전 한 명이 읽는다" --regex "합치|병합" --team
+python tools/build_manifest.py
 ```
 
-> Contoh dokumen (`docs/`) dan contoh pekerjaan tersisa (`memory/open_items/`) juga fiktif. Jika dihapus, baris awal sesi · daftar isi ikut kosong (jalankan `python tools/doc_index.py` sekali).
+> Contoh dokumen (`docs/`) dan contoh pekerjaan tersisa (`memory/open_items/`) juga fiktif. Jika dihapus, baris awal sesi · daftar isi ikut kosong (jalankan `python tools/doc_index.py` sekali). Contoh memori tim (`member-a`, dua atom tim, dan `shared/` di `team_memory/`) juga fiktif. Hapus atau ganti sebelum dipakai sebagai tim, lalu jalankan `python tools/build_manifest.py`.
 
 **Untuk menyimpan memori secara privat**, jalankan `git init` di dalam `memory/` dan tambahkan remote **privat**. `hub_git_sync.py` akan push di setiap awal · akhir sesi.
 
@@ -336,6 +352,8 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 | `CLAUDE_TRANSCRIPT_DIR` | Folder transkrip yang dibaca oleh ringkasan sesi | Dicari otomatis |
 | `HARNESS_DOCS_DIR` | Menentukan folder dokumen secara langsung | Folder yang dibuka → `docs/` di kit |
 | `HARNESS_HANDOFF_DIR` | Folder tempat `handoff_close.py` mencari serah-terima berdasarkan nama | `~/.claude/personal/handoffs/` |
+| `HARNESS_TEAM_DIR` | Menentukan folder memori tim secara langsung (`off` mematikannya) | Folder yang dibuka → `team_memory/` milik kit |
+| `HARNESS_TEAM_MEMBER` | Nama anggota tim di PC ini (`team_memory/<nama>/`) — baris awal sesi memeriksanya lebih dulu | Petunjuk folder kerja di `users.md` |
 | `HARNESS_GUARD_ASK_OFF` | Nama hook konfirmasi yang diloloskan tanpa bertanya (dipisah koma, mis. `revert_guard`) | — |
 | `HARNESS_UNATTENDED` | Bila `1`, eksekusi tanpa pengawasan — memblokir di titik konfirmasi | — |
 | `COMPACT_HANDOFF_TEAM_REPO` dll. | Hanya bila memakai aturan serah-terima repo tim (`COMPACT_HANDOFF_CLOSE_SCRIPT` = alat penutup serah-terima, bawaan = `tools/handoff_close.py` di kit) | — |
@@ -354,6 +372,7 @@ Sekali menjalankan `python tools/kit_selfcheck.py` sudah memeriksa semua hal di 
 - **Sistem memori** — pemeriksaan frontmatter (sampai memastikan atom yang sengaja dirusak tertangkap), daftar injeksi = frontmatter atom, pemeriksaan injeksi (sampai memastikan atom menunggu promosi yang diberi komentar di ujung baris tidak dianggap hilang, dan atom yang tidak terdaftar tertangkap), laporan skor, keterhubungan skill retro, kotak masuk → ringkasan sesi
 - **Hook keamanan · pekerjaan tersisa** — 18 skenario revert di repositori git sementara (yang harus tertangkap dan yang tidak boleh tertangkap), satu baris awal sesi, pemeriksaan frontmatter daftar
 - **Layer dokumen** — pemeriksaan dokumen (sampai memastikan dokumen yang hierarkinya terbalik tertangkap), dokumen baru → lolos pemeriksaan, daftar isi = frontmatter
+- **Memori tim** — injeksi atom tim (hanya untuk permintaan yang cocok · mematikannya), mengenali orang saat sesi dimulai (bertanya bila tidak ada petunjuk atau ada dua), `new_atom --team` → daftar → pemeriksaan, apakah pemeriksa menangkap atom tim yang hilang · related dari tim ke pribadi
 - **Gerbang publikasi** — email · nomor telepon · path home pribadi · token (termasuk uji mandiri bahwa pemeriksa benar-benar menangkapnya)
 
 ---
@@ -367,7 +386,7 @@ personal-harness-kit/
 ├── .github/workflows/selfcheck.yml     # pemeriksaan mandiri di Windows · Linux setiap push · PR
 ├── .claude/
 │   ├── settings.json                   # hook Claude Code · Grok Build · baris status
-│   ├── hooks/                          # 7 hook + penguraian perintah bersama (_shell.py) + 2 uji mandiri
+│   ├── hooks/                          # 8 hook + penguraian perintah bersama (_shell.py) + 2 uji mandiri
 │   ├── skills/                         # 9 skill
 │   ├── commands/                       # 6 perintah
 │   └── statusline.py
@@ -376,6 +395,7 @@ personal-harness-kit/
 ├── global-settings.example.json        # contoh untuk instalasi global
 ├── docs/                               # contoh dokumen layer (fiktif) + daftar isi otomatis INDEX.md
 ├── memory/                             # contoh atom · retro · pekerjaan tersisa (fiktif)
+├── team_memory/                        # (opsional) memori tim — atom tim · aturan bersama · daftar anggota · ruang per anggota (contoh fiktif)
 └── tools/                              # alat memori · retro · dokumen · pekerjaan tersisa dan pemeriksaan mandiri
 ```
 
@@ -386,10 +406,11 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.id.md) | **personal-harness-kit** |
 |---|---|---|
 | Sifat | Kerangka terkecil, dibuat sebagai lampiran buku | Edisi publik dari harness yang benar-benar dipakai penulis |
-| Hook | 2 (injeksi memori · pengingat retro) | 7 (+ peran sesi · sinkron repo memori · serah-terima pemadatan · pekerjaan tersisa · konfirmasi revert) |
+| Hook | 2 (injeksi memori · pengingat retro) | 8 (+ peran sesi · sinkron repo memori · serah-terima pemadatan · pekerjaan tersisa · konfirmasi revert · baris sesi tim) |
 | Skill · perintah | tidak ada | 9 skill · 6 perintah |
 | Alat memori | memori baru · pembuatan manifest | pembuatan atom · pemeriksaan frontmatter · skor · gerbang promosi · ringkasan sesi · daftar pekerjaan tersisa · penutupan serah-terima |
 | Dokumen | tidak ada | dokumen layer (L0 ~ L3) · pemeriksaan · daftar isi otomatis · diagram hierarki |
+| Memori tim | `team_memory/` (injeksi atom tim · aturan bersama · ruang per anggota; pengenalan orang lewat instruksi CLAUDE.md) | Lapisan yang sama + daftar injeksi tim terpisah · pemeriksaan · hook awal sesi mengenali orangnya |
 | Jika baru mulai | Mulai di sini | Ambil yang perlu setelah kerangkanya berjalan |
 
 ---

@@ -8,8 +8,12 @@
 #    [STATUS] status 가 허용 값 밖      [RX]     jit.regex 가 정규식으로 깨짐
 #    [SCORE]  jit.score 가 숫자가 아님  [REL]    related: 목록이 없는 atom 을 가리킴
 #    [FILE]   회고 파일 이름이 YYYY-MM-DD · YYYY-Www · YYYY-MM 꼴이 아님
+#    [DUP]    팀 atom 이름이 팀 안에서 겹침(하위 폴더가 달라도)
+#  팀 메모리(team_memory/atoms/, SCHEMA.md §8)가 있으면 팀 atom 도 같은 규칙으로 본다.
+#  팀 atom 의 related 는 팀 atom 만 가리켜야 한다(팀원 PC 에 내 개인 atom 은 없다).
 #  알림(오류 아님):
 #    [LINK]   본문 [[이름]] 이 아직 없는 atom 을 가리킴 — 「나중에 쓸 것」 표시로 허용
+#    [SCOPE]  개인 atom 과 팀 atom 이름이 같음 — 주입은 둘 다 되지만 가리킬 때 헷갈린다
 #
 #  실행:  python tools/lint_frontmatter.py
 #  의존성: 표준 라이브러리만.
@@ -51,43 +55,58 @@ def check_common(rel: str, meta: dict | None, errors: list, warns: list) -> bool
     return True
 
 
+def check_atom(p: Path, rel: str, names: set, errors: list, warns: list) -> None:
+    """atom 한 장. names = related · [[링크]] 가 가리켜도 되는 atom 이름들."""
+    text = p.read_text(encoding="utf-8")
+    meta = fm.parse(text)
+    if not check_common(rel, meta, errors, warns):
+        return
+    if str(meta.get("name", "")) != p.stem:
+        errors.append(f"[NAME]   {rel}: name={meta.get('name')} ≠ 파일 이름 {p.stem}")
+    st = str(meta.get("status", "")).strip().lower()
+    if st not in STATUSES:
+        errors.append(f"[STATUS] {rel}: status={st} (허용: pending · active · 비움)")
+    jit = meta.get("jit")
+    if jit is not None and not isinstance(jit, dict):
+        errors.append(f"[REQ]    {rel}: jit 는 들여쓴 블록이어야 함")
+    elif isinstance(jit, dict):
+        if jit.get("regex"):
+            try:
+                re.compile(str(jit["regex"]))
+            except re.error as e:
+                errors.append(f"[RX]     {rel}: jit.regex 깨짐 — {e}")
+        if "score" in jit and not isinstance(jit["score"], (int, float)):
+            errors.append(f"[SCORE]  {rel}: jit.score={jit['score']!r} 는 숫자여야 함")
+    rel_list = meta.get("related") or []
+    for r in (rel_list if isinstance(rel_list, list) else [rel_list]):
+        if str(r) and str(r) not in names:
+            errors.append(f"[REL]    {rel}: related → {r} (없는 atom)")
+    _, body = fm.split_doc(text)
+    for link in sorted(set(re.findall(r"\[\[([^\]|#]+)", body))):
+        if link.strip() not in names:
+            warns.append(f"[LINK]   {rel}: [[{link.strip()}]] 아직 없음")
+
+
 def main() -> int:
     mem = fm.memory_dir()
     errors: list[str] = []
     warns: list[str] = []
     atoms = fm.atom_files(mem)
     names = {p.stem for p in atoms}
+    team = fm.team_dir()
+    team_atoms = fm.team_atom_files(team) if team else []
+    team_names = {p.stem for p in team_atoms}
 
-    for p in atoms:
-        rel = p.name
-        text = p.read_text(encoding="utf-8")
-        meta = fm.parse(text)
-        if not check_common(rel, meta, errors, warns):
-            continue
-        if str(meta.get("name", "")) != p.stem:
-            errors.append(f"[NAME]   {rel}: name={meta.get('name')} ≠ 파일 이름 {p.stem}")
-        st = str(meta.get("status", "")).strip().lower()
-        if st not in STATUSES:
-            errors.append(f"[STATUS] {rel}: status={st} (허용: pending · active · 비움)")
-        jit = meta.get("jit")
-        if jit is not None and not isinstance(jit, dict):
-            errors.append(f"[REQ]    {rel}: jit 는 들여쓴 블록이어야 함")
-        elif isinstance(jit, dict):
-            if jit.get("regex"):
-                try:
-                    re.compile(str(jit["regex"]))
-                except re.error as e:
-                    errors.append(f"[RX]     {rel}: jit.regex 깨짐 — {e}")
-            if "score" in jit and not isinstance(jit["score"], (int, float)):
-                errors.append(f"[SCORE]  {rel}: jit.score={jit['score']!r} 는 숫자여야 함")
-        rel_list = meta.get("related") or []
-        for r in (rel_list if isinstance(rel_list, list) else [rel_list]):
-            if str(r) and str(r) not in names:
-                errors.append(f"[REL]    {rel}: related → {r} (없는 atom)")
-        _, body = fm.split_doc(text)
-        for link in sorted(set(re.findall(r"\[\[([^\]|#]+)", body))):
-            if link.strip() not in names:
-                warns.append(f"[LINK]   {rel}: [[{link.strip()}]] 아직 없음")
+    for p in atoms:                      # 개인 atom 은 개인 · 팀 atom 을 가리켜도 된다
+        check_atom(p, p.name, names | team_names, errors, warns)
+    for p in team_atoms:                 # 팀 atom 은 팀 atom 만
+        check_atom(p, "team_memory/" + p.relative_to(team).as_posix(), team_names, errors, warns)
+    for n in sorted(team_names):
+        same = [q.relative_to(team).as_posix() for q in team_atoms if q.stem == n]
+        if len(same) > 1:
+            errors.append(f"[DUP]    team_memory: 팀 atom 이름 {n} 이 겹침 — {', '.join(same)}")
+    for n in sorted(names & team_names):
+        warns.append(f"[SCOPE]  {n}: 개인 atom 과 팀 atom 이름이 같음")
 
     retro = mem / "retro"
     for p in sorted(retro.rglob("*.md")) if retro.is_dir() else []:
@@ -105,7 +124,9 @@ def main() -> int:
         print("❌ " + e)
     for w in warns:
         print("⚠  " + w)
-    print(f"\n검사: atom {len(atoms)}개 · 회고 {sum(1 for _ in retro.rglob('*.md')) if retro.is_dir() else 0}개 · 오류 {len(errors)} · 알림 {len(warns)}  ({mem})")
+    team_note = f"(+ 팀 {len(team_atoms)}개)" if team else ""
+    retro_n = sum(1 for _ in retro.rglob('*.md')) if retro.is_dir() else 0
+    print(f"\n검사: atom {len(atoms)}개{team_note} · 회고 {retro_n}개 · 오류 {len(errors)} · 알림 {len(warns)}  ({mem})")
     return 1 if errors else 0
 
 

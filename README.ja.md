@@ -19,6 +19,8 @@
 </div>
 
 > [!TIP]
+> 💛 **役に立ったら、本の購入で応援してください** — [『게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법』](https://www.yes24.com/product/goods/192113087)（YES24 電子書籍、韓国語）・[『직장인을 위한 AI 업무 설계의 기술』](https://www.yes24.com/product/goods/196815993)（Hanbit Media、YES24、韓国語）
+>
 > 📖 **このキットが生まれた本** — [ゲームプランナーのための AI 実務ワークフロー](https://github.com/eremes81/game-design-ai-practice-ja)（GitHub で全文無料 · 7 言語版）
 > 🧰 **初めてなら**、いちばん小さな骨組みである [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.ja.md) から始めても構いません。
 
@@ -37,6 +39,7 @@
 | 🧭 | **セッションごとに役割を 1 行** | 複数のセッションを同時に立ち上げても、共有ファイルを誰が書くかを決めて互いに上書きしないようにします |
 | 📚 | **文書を階層で積み上げる** | 企画 · 設計の文書を原則（L0）から実装の詳細（L3）までレイヤーに分け、階層が逆転したり確定文書が草案を根拠にしたりすると検査器が捕まえます |
 | 📋 | **残作業台帳** | 終わらなかった仕事を項目 1 つにつきファイル 1 つで置き、セッションを開くたびに人ごとの件数を 1 行で示します。根拠なしには閉じられません |
+| 👥 | **チームで共有するメモリ** | チームのルール（`team_memory/`）を個人のルールと一緒に注入し、セッションを開くと誰のセッションかを特定して、その人の協業スタイルを入れます。分からなければ尋ねさせます |
 | 🛡️ | **取り消せない動作だけを止める** | コミットしていない修正を消す巻き戻しは、消えるファイルを見せて確認を取ります |
 | 🧪 | **自分で検査するキット** | 4 つのツールの実際の入力形式でフックを動かし、わざと壊した入力も捕まえるかを確かめます |
 
@@ -58,7 +61,8 @@ flowchart LR
     A --> C[振り返り遅れの通知<br/>retro_check]
     A --> D[メモリリポジトリ同期<br/>hub_git_sync]
     A --> L[残作業を 1 行<br/>open_items_line]
-    B & C & D & L --> E{{💬 話しかけるたびに}}
+    A --> T[チームメンバー特定 · 協業スタイル<br/>team_line]
+    B & C & D & L & T --> E{{💬 話しかけるたびに}}
     E --> F[関連 atom の注入<br/>inject_memory]
     F --> G[作業]
     G -->|巻き戻し| S[巻き戻しの確認<br/>revert_guard]
@@ -78,12 +82,13 @@ flowchart LR
 
 | フック | いつ | すること | ツール |
 |---|---|---|---|
-| `inject_memory.py` | 話しかけるたび | 会話に合う atom を探して先に差し込む | 4 つのツールすべて |
+| `inject_memory.py` | 話しかけるたび | 会話に合う atom（個人 · チーム）を探して先に差し込む | 4 つのツールすべて |
 | `retro_check.py` | セッション開始 | 最後の振り返りが 7 日を超えて滞っていれば知らせる | 4 つのツールすべて |
 | `role_line.py` | セッション開始 | このセッションの役割を 1 行 | 4 つのツールすべて |
 | `hub_git_sync.py` | セッション開始 · 終了 | メモリフォルダを非公開リポジトリへ commit · push | 開始 = 4 つのツール · 終了 = Claude Code |
 | `compact_handoff.py` | 圧縮の前 · 後、応答 · ツール使用の後 | 圧縮に備えた記録 · 引き継ぎ | Claude Code |
 | `open_items_line.py` | セッション開始 | 残作業台帳の開いている項目を人ごとに数えて 1 行で知らせる | 4 つのツールすべて |
+| `team_line.py` | セッション開始 | チームメモリがあれば誰のセッションかを特定し、その人の協業スタイルを入れる（分からなければ尋ねさせる） | 4 つのツールすべて |
 | `revert_guard.py` | コマンド実行前 | コミットしていない修正を消す巻き戻し（`git restore` · `reset --hard` · `clean -f` · `svn revert` など）なら、消えるファイルを見せて確認を取る | Claude Code |
 
 <details>
@@ -155,7 +160,7 @@ flowchart LR
 
 | ツール | すること |
 |---|---|
-| `new_atom.py` | 新しい atom をフロントマターのひな形に合わせて作り、`MEMORY.md` の索引に 1 行追加 |
+| `new_atom.py` | 新しい atom をフロントマターのひな形に合わせて作り、`MEMORY.md` の索引に 1 行追加 · `--team` ならチームメモリに |
 | `build_manifest.py` | atom のフロントマターの `jit:` ブロックから注入リスト（`_jit_manifest.json`）を作り直す · `--check` でずれを確認 |
 | `lint_frontmatter.py` | フロントマター検査 — 必須項目 · 許容値 · 名前 = ファイル名 · 正規表現 · `related` リンク · 振り返りのファイル名 |
 | `jit_check.py` | 注入リストの点検 — 壊れたパス · 未登録 atom · 正規表現 · 索引漏れ · 本文の長さ · 常時ルールの位置 |
@@ -241,6 +246,13 @@ refs: [L0_vision]        # 根拠文書 — 確定文書が草案を根拠にす
 - セッションを開くと `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …` という 1 行が載ります。優先の印（`priority: high`）が古い順より前に立ちます。
 - 使い終わった引き継ぎ文書は `status: resolved | registered | closed | superseded` と根拠の項目を書き、`tools/handoff_close.py <引き継ぎ> --apply` で閉じます。`registered` なら、指し示した台帳の項目が実際にあるときだけ閉じられます。全体 = [`SCHEMA.md`](SCHEMA.md) §7。
 
+### 👥 チームメモリ（`team_memory/`、任意）
+
+- 複数の人が同じハーネスを使うときだけオンにします。プロジェクトのリポジトリに `team_memory/` を置き、全員で取得します。個人の `memory/` はそのまま各自のものです。最初に作ったのは [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) の同名フォルダで、このキットはツール側（注入 · 検査 · セッション開始の行）を加えました。
+- **チーム atom（`atoms/`）** は個人 atom と同じフロントマターです。注入フックが個人 · チームの注入リストを一緒に読み、`[팀]`（チーム）の印を付けて入れます。新しいチーム atom は `python tools/new_atom.py … --team`（範囲 チーム · 点数 60）、リストは `build_manifest.py` が個人 · チームそれぞれ作ります。
+- **セッション開始の行（`team_line`）** が `users.md` で誰のセッションかを特定し、その人の `context.md` を入れます。手がかりがない、または 2 つ以上合うときは推測せず尋ねさせます。PC ごとに `HARNESS_TEAM_MEMBER` を置くのがいちばん確実です。
+- **共通ルール（`shared/`）** は注入せず、必要なときに読みます。`shared/` · `atoms/` は振り返りで合意した後にだけ直し、他のメンバーのフォルダは読むだけにします。個人のルールをチームに上げる道は、振り返りスキルの昇格ゲート 7 番です。全体 = [`SCHEMA.md`](SCHEMA.md) §8 · [`team_memory/README.md`](team_memory/README.md)。
+
 ---
 
 ## 🔁 振り返りがルールになる循環
@@ -308,9 +320,13 @@ python tools/lint_docs.py && python tools/doc_index.py
 # 残作業: 追加 → 閉じる
 python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
 python tools/open_items.py close backup-script --by "커밋 abc1234"
+
+# チームで使うとき：チーム atom を作る（振り返りで合意した後）→ リスト更新
+python tools/new_atom.py feedback team_review_before_merge "합치기 전 한 명이 읽는다" --regex "합치|병합" --team
+python tools/build_manifest.py
 ```
 
-> 例の文書（`docs/`）と例の残作業（`memory/open_items/`）も架空です。消すとセッション開始の行 · 目次も一緒に空になります（`python tools/doc_index.py` を 1 回実行します）。
+> 例の文書（`docs/`）と例の残作業（`memory/open_items/`）も架空です。消すとセッション開始の行 · 目次も一緒に空になります（`python tools/doc_index.py` を 1 回実行します）。例のチームメモリ（`team_memory/` の `member-a` · チーム atom 2 つ · `shared/`）も架空です。チームで使う前に消すか置き換えて、`python tools/build_manifest.py` を実行します。
 
 **メモリを非公開で保管するなら**、`memory/` の中で `git init` して**非公開**のリモートを付けてください。`hub_git_sync.py` がセッションの開始 · 終了ごとに送ります。
 
@@ -336,6 +352,8 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 | `CLAUDE_TRANSCRIPT_DIR` | セッション要約が読む会話記録のフォルダ | 自動検出 |
 | `HARNESS_DOCS_DIR` | 文書フォルダを直接指定 | 開いたフォルダ → キットの `docs/` |
 | `HARNESS_HANDOFF_DIR` | `handoff_close.py` が名前で引き継ぎを探すフォルダ | `~/.claude/personal/handoffs/` |
+| `HARNESS_TEAM_DIR` | チームメモリのフォルダを直接指定（`off` でオフ） | 開いたフォルダ → キットの `team_memory/` |
+| `HARNESS_TEAM_MEMBER` | この PC のチームメンバー名（`team_memory/<名前>/`）— セッション開始の行が最初に見る | `users.md` の作業フォルダの手がかり |
 | `HARNESS_GUARD_ASK_OFF` | 尋ねずに通す確認フックの名前（カンマ区切り、例: `revert_guard`） | — |
 | `HARNESS_UNATTENDED` | `1` なら無人実行 — 確認の場面で止める | — |
 | `COMPACT_HANDOFF_TEAM_REPO` ほか | チームリポジトリの引き継ぎ規約を使うときだけ（`COMPACT_HANDOFF_CLOSE_SCRIPT` = 引き継ぎを閉じるツール、既定 = キットの `tools/handoff_close.py`） | — |
@@ -354,6 +372,7 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 - **メモリシステム** — フロントマター検査（わざと壊した atom を捕まえるかまで）、注入リスト = atom のフロントマター、注入の点検（行末にコメントが付いた昇格待ち atom を漏れと誤検出しないか、リストにない atom を捕まえるかまで）、点数レポート、振り返りスキルとの連結、受信箱 → セッション要約
 - **安全フック · 残作業** — 一時的な git リポジトリで巻き戻しのシナリオ 18 通り（引っかかるべきものと引っかかってはいけないもの）、セッション開始の 1 行、台帳のフロントマター検査
 - **文書レイヤー** — 文書検査（階層が逆転した文書を捕まえるかまで）、新しい文書 → 検査通過、目次 = フロントマター
+- **チームメモリ** — チーム atom の注入（合う依頼にだけ入るか · オフ）、セッション開始時の人物特定（手がかりがない · 2 つ合うときは尋ねるか）、`new_atom --team` → リスト → 点検、点検ツールが漏れたチーム atom · チーム → 個人の related を捕まえるか
 - **公開ゲート** — メールアドレス · 電話番号 · 個人のホームパス · トークン（検査器が実際に捕まえるかの自己テストを含む）
 
 ---
@@ -367,7 +386,7 @@ personal-harness-kit/
 ├── .github/workflows/selfcheck.yml     # push · PR ごとに Windows · Linux で自己検査
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build のフック · ステータスライン
-│   ├── hooks/                          # フック 7 個 + 共通のコマンド解析（_shell.py） + 自己テスト 2 個
+│   ├── hooks/                          # フック 8 個 + 共通のコマンド解析（_shell.py） + 自己テスト 2 個
 │   ├── skills/                         # スキル 9 個
 │   ├── commands/                       # コマンド 6 個
 │   └── statusline.py
@@ -376,6 +395,7 @@ personal-harness-kit/
 ├── global-settings.example.json        # グローバルインストール用の例
 ├── docs/                               # レイヤー文書の例（架空） + 自動目次 INDEX.md
 ├── memory/                             # atom · 振り返り · 残作業の例（架空）
+├── team_memory/                        #（任意）チームメモリ — チーム atom · 共通ルール · 名簿 · メンバーごとの空間（架空の例）
 └── tools/                              # メモリ · 振り返り · 文書 · 残作業のツールと自己検査
 ```
 
@@ -386,10 +406,11 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.ja.md) | **personal-harness-kit** |
 |---|---|---|
 | 性格 | 本の付録として作った最小の骨組み | 著者が実際に使うハーネスの公開版 |
-| フック | 2 個（メモリ注入 · 振り返り通知） | 7 個（+ セッション役割 · メモリリポジトリ同期 · 圧縮引き継ぎ · 残作業 · 巻き戻しの確認） |
+| フック | 2 個（メモリ注入 · 振り返り通知） | 8 個（+ セッション役割 · メモリリポジトリ同期 · 圧縮引き継ぎ · 残作業 · 巻き戻しの確認 · チームのセッション行） |
 | スキル · コマンド | なし | スキル 9 個 · コマンド 6 個 |
 | メモリツール | 新しいメモリ · マニフェスト生成 | atom 作成 · フロントマター検査 · 点数 · 昇格ゲート · セッション要約 · 残作業台帳 · 引き継ぎを閉じる |
 | 文書 | なし | レイヤー文書（L0 〜 L3） · 検査 · 自動目次 · 階層図 |
+| チームメモリ | `team_memory/`（チーム atom の注入 · 共通ルール · メンバーごとの空間、人物特定は CLAUDE.md の指示） | 同じ層 + チームの注入リストを分ける · 点検 · セッション開始フックが人物を特定 |
 | 初めてなら | ここから始める | 骨組みが動いてから必要なものだけを持ってくる |
 
 ---

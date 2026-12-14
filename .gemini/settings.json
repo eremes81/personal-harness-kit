@@ -27,6 +27,13 @@
             "description": "남은 일 대장"
           },
           {
+            "name": "team_line",
+            "type": "command",
+            "command": "python .claude/hooks/team_line.py || python3 .claude/hooks/team_line.py",
+            "timeout": 60000,
+            "description": "팀 메모리"
+          },
+          {
             "name": "hub_git_sync",
             "type": "command",
             "command": "python .claude/hooks/hub_git_sync.py start || python3 .claude/hooks/hub_git_sync.py start",

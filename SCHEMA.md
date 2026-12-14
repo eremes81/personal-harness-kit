@@ -1,7 +1,7 @@
 # 머리말(YAML frontmatter) 구조
 
 이 키트의 메모리 · 문서 · 남은 일은 마크다운 파일 하나에 머리말 하나입니다. 머리말은 파일 맨 위 `---` 와 `---` 사이에 둡니다.
-검사기는 `python tools/lint_frontmatter.py`(atom · 회고) · `tools/lint_docs.py`(문서, §6) · `tools/open_items.py check`(남은 일, §7), 파서는 `tools/frontmatter.py`(표준 라이브러리만) 입니다.
+검사기는 `python tools/lint_frontmatter.py`(atom · 회고 · 팀 atom, §8) · `tools/lint_docs.py`(문서, §6) · `tools/open_items.py check`(남은 일, §7), 파서는 `tools/frontmatter.py`(표준 라이브러리만) 입니다.
 
 > 지원하는 YAML 모양: `key: value` · 인라인 목록 `[a, b]` · 인라인 맵 `{a: 1}` · **한 단계** 들여쓴 블록(`metadata:` · `jit:`).
 > 여러 줄 문자열(`|` `>`)과 두 단계 이상 중첩은 쓰지 않습니다.
@@ -94,11 +94,12 @@ metadata:
 
 | 도구 | 읽는 것 |
 |---|---|
-| `.claude/hooks/inject_memory.py` | 주입 목록의 regex · score · scores · path, config |
+| `.claude/hooks/inject_memory.py` | 주입 목록(개인 · 팀)의 regex · score · scores · path, config |
 | `tools/build_manifest.py` | atom 의 name · description · status · keywords · jit |
 | `tools/atom_autoscore.py` | 회고 본문 · atom 의 keywords · manual_weight · created |
 | `tools/lint_frontmatter.py` | 모든 필드(위 규칙) |
-| `tools/jit_check.py` | 주입 목록과 atom 파일 · MEMORY.md 색인의 어긋남 |
+| `tools/jit_check.py` | 주입 목록과 atom 파일 · MEMORY.md 색인의 어긋남, 팀 주입 목록(§8) |
+| `.claude/hooks/team_line.py` | `team_memory/users.md` 표 · `<이름>/context.md` · 팀 주입 목록 개수 (§8) |
 | `tools/lint_docs.py` · `tools/doc_index.py` | 문서의 name · title · layer · status · version · created · updated · parent · refs · superseded_by (§6) |
 | `tools/open_items.py` · `.claude/hooks/open_items_line.py` | 남은 일의 name · title · owner · status · priority · created · until · resolved_by (§7) |
 | `tools/handoff_close.py` | 인계 문서의 status 와 근거 필드 (§7) |
@@ -107,7 +108,8 @@ metadata:
 
 ```
 새 atom    python tools/new_atom.py <type> <name> "<한 줄>" --regex "<조건>"
-목록 갱신  python tools/build_manifest.py
+팀 atom    python tools/new_atom.py <type> <name> "<한 줄>" --regex "<조건>" --team   (회고 합의 뒤, §8)
+목록 갱신  python tools/build_manifest.py           (개인 · 팀 목록을 각각)
 검사       python tools/lint_frontmatter.py  →  python tools/jit_check.py
 점수       python tools/atom_autoscore.py           (리포트)  →  --apply (반영)
 새 문서    python tools/new_doc.py <layer> <name> "<제목>" --parent <위 문서>
@@ -179,3 +181,35 @@ resolved_by: "커밋 abc1234"             # status: done · dropped 일 때 필�
 | `registered` | `registered_in` — `open_items/<이름>`(대장에 실제로 있어야 한다) |
 | `closed` | `closed_reason` — 더 쓰지 않는 까닭 |
 | `superseded` | `superseded_by` — 대신하는 인계 |
+
+## 8. 팀 메모리 — `team_memory/` (선택 층)
+
+여러 사람이 같은 하네스를 쓸 때만 켭니다. 프로젝트 저장소에 `team_memory/` 를 두고 팀원 모두가 함께 받습니다. 개인 `memory/` 는 그대로 각자의 것입니다. 처음 만든 곳은 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 의 같은 이름 폴더이고, 이 키트는 도구 쪽(주입 · 검사 · 세션 시작 줄)을 붙였습니다.
+
+```
+team_memory/
+├── users.md            팀원 명부 — 이름(폴더) · 작업 폴더 단서 · 비고 (세션 시작 줄이 사람을 특정한다)
+├── _jit_manifest.json  팀 주입 목록 — build_manifest.py 가 만든다. path 는 이 폴더 기준이다
+├── atoms/              팀 atom — §1 과 같은 머리말. 하위 폴더 가능(_ 로 시작하는 폴더는 뺀다)
+├── shared/             공통 규칙(커밋 · 작업 흐름 · 용어) — 주입하지 않고 필요할 때 읽는다
+├── _template/          새 팀원 틀(context.md · notes.md)
+└── <이름>/             팀원별 공간 — context.md(협업 스타일) · notes.md(메모)
+```
+
+**팀 atom** — §1 과 같은 꼴입니다. 다른 점은 셋입니다.
+
+| | 개인 atom | 팀 atom |
+|---|---|---|
+| `scope` | `개인`(또는 공통) | `팀` |
+| 새로 만들 때 기본 점수 | 50 | 60 — 상시 규칙(100)보다는 낮게 둔다 |
+| `related` 가 가리켜도 되는 것 | 개인 · 팀 atom | **팀 atom 만**(팀원 PC 에 내 개인 atom 은 없다) |
+
+**폴더 찾기** — 도구 · 훅이 같은 순서로 찾습니다: ① `HARNESS_TEAM_DIR`(값이 `off` 면 끈다) ② 열린 폴더(`CLAUDE_PROJECT_DIR` · `GEMINI_PROJECT_DIR`)의 `team_memory/` ③ 키트 안의 `team_memory/`(예시) ④ 현재 폴더의 `team_memory/`. 팀 메모리는 프로젝트에 속하므로 열린 폴더가 키트보다 먼저입니다.
+
+**주입** — `inject_memory.py` 가 개인 주입 목록과 팀 주입 목록을 함께 읽고 점수 순으로 최대 3개를 넣습니다. 팀 것은 `[JIT Inject] [팀] <이름>` 으로 표시됩니다. 둘 중 하나만 있어도 돕니다.
+
+**사람 특정** — 세션 시작 훅 `team_line.py` 가 ① `HARNESS_TEAM_MEMBER` ② 열린 폴더 경로에 `users.md` 의 「작업 폴더 단서」가 든 줄이 딱 하나일 때 그 사람으로 정하고, `<이름>/context.md` 를 넣습니다. 맞는 줄이 없거나 둘 이상이면 「추측하지 말고 묻는다」 한 줄만 넣습니다.
+
+**두 원칙** — `shared/` · `atoms/` 는 회고에서 합의한 뒤에만 고칩니다. 다른 팀원의 폴더는 읽기만 합니다. 개인 규칙을 팀으로 올리는 길은 회고 스킬 승격 게이트 7번입니다.
+
+검사 — `lint_frontmatter.py` 가 팀 atom 도 §1 규칙으로 보고, 팀 안 이름 겹침(`[DUP]`) · 팀 → 개인 `related`(`[REL]`)를 오류로, 개인 · 팀 같은 이름(`[SCOPE]`)을 알림으로 냅니다. `jit_check.py` 7번은 팀 주입 목록의 깨진 경로 · 빠진 팀 atom · 깨진 정규식과, 개인 · 팀을 합쳐도 상시 규칙이 주입 자리 안에 드는지를 봅니다.

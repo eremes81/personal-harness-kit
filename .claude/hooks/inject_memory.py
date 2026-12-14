@@ -8,6 +8,7 @@
 - 항상 exit 0 (실패해도 사용자 흐름 방해 금지)
 - 매칭 안 되면 빈 응답 (정상)
 - score 내림차순으로 최대 3개 atom 주입
+- 팀 메모리(team_memory/_jit_manifest.json, SCHEMA.md §8)가 있으면 개인 목록과 함께 읽는다. 팀 것은 [팀] 표시
 - atom 본문 6000자 초과 시 truncate
 
 PC 분리 원칙: 본 스크립트는 개인 PC 전용. 업무 PC 경로 절대 참조 금지.
@@ -64,6 +65,21 @@ def _atom_path(rel):
     return mem / p
 
 
+def _team_dir():
+    """팀 메모리 폴더 찾기 — tools/frontmatter.py 의 team_dir() 와 같은 순서(SCHEMA.md §8).
+    ① HARNESS_TEAM_DIR(off 면 끔) ② 열린 폴더(CLAUDE_PROJECT_DIR · GEMINI_PROJECT_DIR)의 team_memory/
+    ③ 이 키트 안의 team_memory/ ④ 현재 폴더의 team_memory/. 팀 주입 목록이 있는 곳만 쓴다."""
+    env = os.environ.get("HARNESS_TEAM_DIR")
+    if env:
+        return None if env.strip().lower() == "off" else Path(env).expanduser()
+    cands = [Path(os.environ[v]) / "team_memory" for v in ("CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR") if os.environ.get(v)]
+    cands += [Path(__file__).resolve().parents[2] / "team_memory", Path.cwd() / "team_memory"]
+    for d in cands:
+        if (d / "_jit_manifest.json").exists():
+            return d
+    return None
+
+
 MANIFEST_PATH = _memory_dir() / "_jit_manifest.json"
 LOG_PATH = CLAUDE_ROOT / "hooks" / "_injection_log.txt"
 
@@ -112,17 +128,31 @@ def main() -> None:
         emit_empty()
         return
 
-    try:
-        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-        atoms = manifest.get("atoms", [])
-        cfg = manifest.get("config", {})
-        max_matches = cfg.get("max_matches", 3)
-        max_body = cfg.get("max_atom_body", 6000)
-        log_enabled = cfg.get("log_enabled", True)
-        default_role = cfg.get("default_role", "worker")
-    except Exception:
+    # 개인 주입 목록 + (있으면) 팀 주입 목록. 둘 중 하나만 있어도 돈다. config 는 개인 목록 것을 먼저 쓴다.
+    atoms, cfg, loaded = [], None, 0
+    team = _team_dir()
+    for scope, path, base in (("personal", MANIFEST_PATH, None),
+                              ("team", team / "_jit_manifest.json" if team else None, team)):
+        if path is None:
+            continue
+        try:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        loaded += 1
+        for a in manifest.get("atoms", []):
+            if isinstance(a, dict):
+                atoms.append({**a, "_scope": scope, "_base": base})
+        if cfg is None:
+            cfg = manifest.get("config", {})
+    if not loaded:
         emit_empty()
         return
+    cfg = cfg or {}
+    max_matches = cfg.get("max_matches", 3)
+    max_body = cfg.get("max_atom_body", 6000)
+    log_enabled = cfg.get("log_enabled", True)
+    default_role = cfg.get("default_role", "worker")
 
     # ── 역할 인식 (관리자/작업자 가중치 차등) ──
     # 이 hook은 Claude Code 세션에서 돈다 → 기본 역할 = worker(작업자).
@@ -162,7 +192,8 @@ def main() -> None:
     chunks = []
     hits = []
     for atom in matches:
-        atom_path = _atom_path(atom["path"])
+        team_atom = atom.get("_scope") == "team"
+        atom_path = (atom["_base"] / atom["path"]) if team_atom else _atom_path(atom["path"])
         try:
             body = atom_path.read_text(encoding="utf-8")
         except Exception:
@@ -171,11 +202,12 @@ def main() -> None:
             body = body[:max_body] + "\n\n[...truncated]\n"
         name = atom["name"]
         score = role_score(atom)
+        tag = "[팀] " if team_atom else ""
         chunks.append(
-            f"\n\n=== [JIT Inject] {name} (role {role}, score {score}) ===\n\n"
+            f"\n\n=== [JIT Inject] {tag}{name} (role {role}, score {score}) ===\n\n"
             f"{body}\n\n=== /end {name} ===\n"
         )
-        hits.append(name)
+        hits.append(f"team:{name}" if team_atom else name)
 
     if not chunks:
         emit_empty()

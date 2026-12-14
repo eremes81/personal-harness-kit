@@ -19,6 +19,8 @@ The public edition of the harness a game designer with 24 years in the industry 
 </div>
 
 > [!TIP]
+> 💛 **If this kit helped you, please support it by buying the books** — [『게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법』](https://www.yes24.com/product/goods/192113087) (YES24 eBook, Korean) · [『직장인을 위한 AI 업무 설계의 기술』](https://www.yes24.com/product/goods/196815993) (Hanbit Media, YES24, Korean)
+>
 > 📖 **The book this kit comes from** — [AI Workflow for Game Designers](https://github.com/eremes81/game-design-ai-practice-en) (full text free on GitHub · 7 language editions)
 > 🧰 **If you are new**, you can also start with [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md), the smallest skeleton.
 
@@ -37,6 +39,7 @@ The public edition of the harness a game designer with 24 years in the industry 
 | 🧭 | **One role line per session** | Even with several sessions open at once, it settles who writes the shared files so they don't overwrite each other |
 | 📚 | **Stack documents in a hierarchy** | Splits planning · design documents into layers from principles (L0) down to implementation details (L3), and the checker catches it when the hierarchy is inverted or a confirmed document rests on a draft |
 | 📋 | **Open-items ledger** | Keeps each unfinished item as one file, and shows the count per person in one line every time you open a session. Nothing closes without evidence |
+| 👥 | **Memory the team shares** | Injects team rules (`team_memory/`) together with personal ones, and at session start identifies whose session it is and loads that person's working style. If it can't tell, it has the AI ask |
 | 🛡️ | **Block only irreversible actions** | Before a revert that would erase uncommitted edits, shows the files that would be lost and asks for confirmation |
 | 🧪 | **A kit that checks itself** | Runs the hooks with the four tools' actual input formats, and checks that deliberately broken input is caught too |
 
@@ -58,7 +61,8 @@ flowchart LR
     A --> C[Overdue-retro reminder<br/>retro_check]
     A --> D[Memory repo sync<br/>hub_git_sync]
     A --> L[Open items in one line<br/>open_items_line]
-    B & C & D & L --> E{{💬 Every time you talk to it}}
+    A --> T[Team member · working style<br/>team_line]
+    B & C & D & L & T --> E{{💬 Every time you talk to it}}
     E --> F[Inject matching atoms<br/>inject_memory]
     F --> G[Work]
     G -->|revert| S[Revert confirmation<br/>revert_guard]
@@ -78,12 +82,13 @@ flowchart LR
 
 | Hook | When | What it does | Tools |
 |---|---|---|---|
-| `inject_memory.py` | Every prompt | Finds the atoms that fit the conversation and injects them first | All four tools |
+| `inject_memory.py` | Every prompt | Finds the atoms (personal · team) that fit the conversation and injects them first | All four tools |
 | `retro_check.py` | Session start | Alerts you if the last retro is more than 7 days overdue | All four tools |
 | `role_line.py` | Session start | One line stating this session's role | All four tools |
 | `hub_git_sync.py` | Session start · end | Commits · pushes the memory folder to a private repo | Start = all four tools · end = Claude Code |
 | `compact_handoff.py` | Before · after compaction, after responses · tool use | Records and hands off in preparation for compaction | Claude Code |
 | `open_items_line.py` | Session start | Counts the open items in the open-items ledger per person and announces them in one line | All four tools |
+| `team_line.py` | Session start | If team memory exists, identifies whose session it is and loads that person's working style (if not, has the AI ask) | All four tools |
 | `revert_guard.py` | Before running a command | If it is a revert that erases uncommitted edits (`git restore` · `reset --hard` · `clean -f` · `svn revert`, etc.), shows the files that would be erased and asks for confirmation | Claude Code |
 
 <details>
@@ -155,7 +160,7 @@ flowchart LR
 
 | Tool | What it does |
 |---|---|
-| `new_atom.py` | Creates a new atom from the frontmatter template and adds one line to the `MEMORY.md` index |
+| `new_atom.py` | Creates a new atom from the frontmatter template and adds one line to the `MEMORY.md` index · with `--team`, in team memory |
 | `build_manifest.py` | Rebuilds the injection list (`_jit_manifest.json`) from the `jit:` block in each atom's frontmatter · `--check` reports mismatches |
 | `lint_frontmatter.py` | Frontmatter lint — required fields · allowed values · name = file name · regexes · `related` links · retro file names |
 | `jit_check.py` | Injection list check — broken paths · unregistered atoms · regexes · missing index entries · body length · standing-rule slot |
@@ -241,6 +246,13 @@ refs: [L0_vision]        # rationale documents — notifies you if a confirmed d
 - When you open a session, the one line `[남은 일] 열린 3: AI 몫 1 · 내 판단 1 · 직접 확인 1 · 먼저 볼 것 = …` appears. Items marked as priority (`priority: high`) come before the oldest-first order.
 - A finished handoff document is closed by writing `status: resolved | registered | closed | superseded` and the evidence field, then running `tools/handoff_close.py <handoff> --apply`. If it is `registered`, it closes only if the ledger item it points to actually exists. Full spec = [`SCHEMA.md`](SCHEMA.md) §7.
 
+### 👥 Team memory (`team_memory/`, optional)
+
+- Turn it on only when several people use the same harness. Put `team_memory/` in the project repository so everyone pulls it. Personal `memory/` stays each person's own. It started as the folder of the same name in [harness-starter-kit](https://github.com/eremes81/harness-starter-kit); this kit adds the tooling side (injection · checks · session-start line).
+- **Team atoms (`atoms/`)** use the same frontmatter as personal atoms. The injection hook reads the personal and team injection lists together and injects team atoms marked `[팀]` (team). Create a new team atom with `python tools/new_atom.py … --team` (scope team · score 60); `build_manifest.py` builds the personal and team lists separately.
+- **The session-start line (`team_line`)** uses `users.md` to identify whose session it is and loads that person's `context.md`. If there is no clue or two or more clues match, it does not guess and has the AI ask. Setting `HARNESS_TEAM_MEMBER` on each machine is the most reliable.
+- **Shared rules (`shared/`)** are not injected; read them when needed. Change `shared/` · `atoms/` only after the retro agrees, and only read other members' folders. Promoting a personal rule to the team follows step 7 of the retro skill's promotion gate. Full details = [`SCHEMA.md`](SCHEMA.md) §8 · [`team_memory/README.md`](team_memory/README.md).
+
 ---
 
 ## 🔁 The loop where retros become rules
@@ -308,9 +320,13 @@ python tools/lint_docs.py && python tools/doc_index.py
 # open items: add → close
 python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
 python tools/open_items.py close backup-script --by "커밋 abc1234"
+
+# When used as a team: create a team atom (after the retro agrees) → refresh the lists
+python tools/new_atom.py feedback team_review_before_merge "합치기 전 한 명이 읽는다" --regex "합치|병합" --team
+python tools/build_manifest.py
 ```
 
-> The example documents (`docs/`) and example open items (`memory/open_items/`) are fictional too. If you delete them, the session-start line · table of contents empty out along with them (run `python tools/doc_index.py` once).
+> The example documents (`docs/`) and example open items (`memory/open_items/`) are fictional too. If you delete them, the session-start line · table of contents empty out along with them (run `python tools/doc_index.py` once). The example team memory (`member-a`, the two team atoms, and `shared/` in `team_memory/`) is fictional too. Delete or replace it before using it as a team, then run `python tools/build_manifest.py`.
 
 **To keep memory private**, run `git init` inside `memory/` and add a **private** remote. `hub_git_sync.py` pushes it at every session start and end.
 
@@ -336,6 +352,8 @@ python tools/open_items.py close backup-script --by "커밋 abc1234"
 | `CLAUDE_TRANSCRIPT_DIR` | Transcript folder the session digest reads | Auto-detected |
 | `HARNESS_DOCS_DIR` | Sets the documents folder directly | Opened folder → the kit's `docs/` |
 | `HARNESS_HANDOFF_DIR` | Folder where `handoff_close.py` looks up handoffs by name | `~/.claude/personal/handoffs/` |
+| `HARNESS_TEAM_DIR` | Point to the team memory folder directly (`off` turns it off) | Open folder → the kit's `team_memory/` |
+| `HARNESS_TEAM_MEMBER` | This machine's team member name (`team_memory/<name>/`) — the session-start line checks it first | Work-folder clue in `users.md` |
 | `HARNESS_GUARD_ASK_OFF` | Names of confirmation hooks to pass without asking (comma-separated, e.g. `revert_guard`) | — |
 | `HARNESS_UNATTENDED` | `1` means an unattended run — blocks where it would ask for confirmation | — |
 | `COMPACT_HANDOFF_TEAM_REPO` and others | Only when you use the team-repo handoff convention (`COMPACT_HANDOFF_CLOSE_SCRIPT` = handoff-closing tool, default = the kit's `tools/handoff_close.py`) | — |
@@ -354,6 +372,7 @@ One run of `python tools/kit_selfcheck.py` checks everything below. The hooks ru
 - **Memory system** — frontmatter lint (including whether it catches a deliberately broken atom), injection list = atom frontmatter, injection check (including that an atom awaiting promotion with a trailing comment is not flagged as missing, and that an unlisted atom is caught), score report, retro skill wiring, inbox → session digest
 - **Safety hooks · open items** — 18 revert scenarios in a temporary git repository (what must be caught and what must not be), the session-start line, ledger frontmatter lint
 - **Document layers** — document lint (including whether it catches a document whose hierarchy is inverted), new document → passes lint, table of contents = frontmatter
+- **Team memory** — team atom injection (only for matching requests · turning it off), identifying the person at session start (asks when there is no clue or two), `new_atom --team` → list → check, whether the checkers catch a missing team atom · a team → personal related
 - **Publishing gate** — emails · phone numbers · personal home paths · tokens (including a self-test that the checker really catches them)
 
 ---
@@ -367,7 +386,7 @@ personal-harness-kit/
 ├── .github/workflows/selfcheck.yml     # self-check on Windows · Linux for every push · PR
 ├── .claude/
 │   ├── settings.json                   # Claude Code · Grok Build hooks · status line
-│   ├── hooks/                          # 7 hooks + shared command parsing (_shell.py) + 2 self-tests
+│   ├── hooks/                          # 8 hooks + shared command parsing (_shell.py) + 2 self-tests
 │   ├── skills/                         # 9 skills
 │   ├── commands/                       # 6 commands
 │   └── statusline.py
@@ -376,6 +395,7 @@ personal-harness-kit/
 ├── global-settings.example.json        # example for a global install
 ├── docs/                               # layer document examples (fictional) + auto-generated table of contents INDEX.md
 ├── memory/                             # atom · retro · open-item examples (fictional)
+├── team_memory/                        # (optional) team memory — team atoms · shared rules · roster · per-member spaces (fictional example)
 └── tools/                              # memory · retro · document · open-items tools and the self-check
 ```
 
@@ -386,10 +406,11 @@ personal-harness-kit/
 | | [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md) | **personal-harness-kit** |
 |---|---|---|
 | What it is | The smallest skeleton, made as a book appendix | The public edition of the harness the author actually uses |
-| Hooks | 2 (memory injection · retro reminder) | 7 (+ session role · memory repo sync · compaction handoff · open items · revert confirmation) |
+| Hooks | 2 (memory injection · retro reminder) | 8 (+ session role · memory repo sync · compaction handoff · open items · revert confirmation · team session line) |
 | Skills · commands | None | 9 skills · 6 commands |
 | Memory tools | New memory · manifest generation | Atom creation · frontmatter lint · scoring · promotion gate · session digest · open-items ledger · handoff closing |
 | Documents | None | Layer documents (L0–L3) · lint · auto table of contents · hierarchy diagram |
+| Team memory | `team_memory/` (team atom injection · shared rules · per-member spaces; identifying the person is a CLAUDE.md instruction) | Same layer + separate team injection list · checks · a session-start hook identifies the person |
 | If you are new | Start with this one | Take only what you need once the skeleton runs |
 
 ---
