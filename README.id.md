@@ -2,7 +2,7 @@
 
 # 🧭 Kit Harness Pribadi · Personal Harness Kit
 
-**Lingkungan kerja tempat agen AI coding 「mengingat aturan Anda dan terus memperbaiki diri」**
+**Harness yang memuat aturan yang relevan untuk agen AI coding saat dibutuhkan**
 
 Ini edisi publik dari harness yang benar-benar dipakai seorang game designer berpengalaman 24 tahun; hanya data pribadi dan data perusahaannya yang dihapus.
 
