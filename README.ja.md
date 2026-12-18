@@ -28,6 +28,25 @@
 
 ---
 
+## 🚀 5 分で始める：最初のルールを確認
+
+Claude Code がインストール済みであることが前提です。初回はグローバル設定や個人メモリを使わず、新しいクローンで試します。
+
+```bash
+git clone https://github.com/eremes81/personal-harness-kit.git
+cd personal-harness-kit
+python tools/kit_selfcheck.py
+```
+
+同じフォルダで `claude` を起動し、それぞれ別の新規セッションで入力します。
+
+| Prompt | 期待結果 |
+|---|---|
+| `사이드 프로젝트 일정 공유 도구 어디까지 했지?` | `project_sample` あり |
+| `오늘은 테스트만 합니다.` | `project_sample` なし（`collab_rules` は表示されても正常） |
+
+モデルの返答ではなく、[フック結果](https://code.claude.com/docs/en/hooks#debug-hooks)の `additionalContext` を確認します。自己診断の合格は実際の注入を保証しません。
+
 ## ✨ ひと目でわかる
 
 | | 機能 | 一行説明 |
