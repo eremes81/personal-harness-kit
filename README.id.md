@@ -28,6 +28,25 @@ Ini edisi publik dari harness yang benar-benar dipakai seorang game designer ber
 
 ---
 
+## 🚀 Mulai dalam 5 menit: periksa aturan pertama
+
+Panduan ini mengasumsikan Claude Code sudah terpasang. Gunakan klon baru tanpa hook global kit atau memori pribadi.
+
+```bash
+git clone https://github.com/eremes81/personal-harness-kit.git
+cd personal-harness-kit
+python tools/kit_selfcheck.py
+```
+
+Jalankan `claude` di folder yang sama dan kirim setiap prompt dalam sesi baru yang terpisah.
+
+| Prompt | Hasil yang diharapkan |
+|---|---|
+| `사이드 프로젝트 일정 공유 도구 어디까지 했지?` | Memuat `project_sample` |
+| `오늘은 테스트만 합니다.` | Tidak ada `project_sample` (`collab_rules` masih boleh muncul) |
+
+Periksa `additionalContext` pada [hasil hook](https://code.claude.com/docs/en/hooks#debug-hooks), bukan jawaban model. Lulus pemeriksaan mandiri tidak membuktikan injeksi di klien.
+
 ## ✨ Sekilas
 
 | | Fitur | Penjelasan singkat |

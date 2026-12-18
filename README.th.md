@@ -28,6 +28,25 @@
 
 ---
 
+## 🚀 เริ่มใน 5 นาที: ตรวจสอบกฎแรก
+
+เส้นทางนี้ใช้ Claude Code ที่ติดตั้งแล้ว ให้ทดลองในโคลนใหม่โดยไม่ใช้ฮุกส่วนกลางหรือหน่วยความจำส่วนตัว
+
+```bash
+git clone https://github.com/eremes81/personal-harness-kit.git
+cd personal-harness-kit
+python tools/kit_selfcheck.py
+```
+
+รัน `claude` ในโฟลเดอร์เดิม แล้วส่งแต่ละข้อความในเซสชันใหม่แยกกัน
+
+| Prompt | ผลที่คาด |
+|---|---|
+| `사이드 프로젝트 일정 공유 도구 어디까지 했지?` | มี `project_sample` |
+| `오늘은 테스트만 합니다.` | ไม่มี `project_sample` (`collab_rules` ยังปรากฏได้) |
+
+ตรวจ `additionalContext` ใน[ผลของฮุก](https://code.claude.com/docs/en/hooks#debug-hooks) ไม่ใช่คำตอบของโมเดล การผ่านการตรวจตนเองไม่ได้ยืนยันว่าฮุกทำงานในไคลเอนต์จริง
+
 ## ✨ ภาพรวม
 
 | | ความสามารถ | คำอธิบายหนึ่งบรรทัด |

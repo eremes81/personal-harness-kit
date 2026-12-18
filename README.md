@@ -28,6 +28,25 @@
 
 ---
 
+## 🚀 5분 시작: 폴더에서 첫 규칙 확인
+
+아래는 Claude Code가 이미 설치된 경우예요. 첫 시험은 전역 설치나 개인 메모리 없이 새 복제본에서 진행하세요.
+
+```bash
+git clone https://github.com/eremes81/personal-harness-kit.git
+cd personal-harness-kit
+python tools/kit_selfcheck.py
+```
+
+같은 폴더에서 `claude`를 실행하고, 아래 두 문장을 각각 새 세션에서 보내세요.
+
+| Prompt | 기대 결과 |
+|---|---|
+| `사이드 프로젝트 일정 공유 도구 어디까지 했지?` | `project_sample` 포함 |
+| `오늘은 테스트만 합니다.` | `project_sample` 없음 (`collab_rules`는 나와도 정상) |
+
+판정은 모델 답변이 아니라 [훅 결과](https://code.claude.com/docs/en/hooks#debug-hooks)의 `additionalContext`로 확인하세요. 자체검사 통과는 실제 클라이언트 주입 확인을 대신하지 않습니다.
+
 ## ✨ 한눈에 보기
 
 | | 기능 | 한 줄 설명 |

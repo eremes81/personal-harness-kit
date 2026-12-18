@@ -28,6 +28,25 @@ The public edition of the harness a game designer with 24 years in the industry 
 
 ---
 
+## 🚀 5-minute quickstart: verify your first rule
+
+This path assumes Claude Code is already installed. Use a fresh clone without global kit hooks or personal memory.
+
+```bash
+git clone https://github.com/eremes81/personal-harness-kit.git
+cd personal-harness-kit
+python tools/kit_selfcheck.py
+```
+
+Run `claude` in the same folder and send each prompt in a fresh session.
+
+| Prompt | Expected |
+|---|---|
+| `사이드 프로젝트 일정 공유 도구 어디까지 했지?` | Includes `project_sample` |
+| `오늘은 테스트만 합니다.` | No `project_sample` (`collab_rules` may still appear) |
+
+Check `additionalContext` in the [hook result](https://code.claude.com/docs/en/hooks#debug-hooks), not the model’s reply. Passing the self-check is not proof of live injection.
+
 ## ✨ At a glance
 
 | | Feature | In one line |
