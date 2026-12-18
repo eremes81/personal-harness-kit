@@ -2,7 +2,7 @@
 
 # 🧭 Personal Harness Kit
 
-**A work environment where your AI coding agent "remembers your rules and improves itself"**
+**A harness that loads the right rules for your AI coding agent at the right time**
 
 The public edition of the harness a game designer with 24 years in the industry actually uses, with only personal and company data removed.
 
