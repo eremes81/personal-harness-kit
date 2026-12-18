@@ -28,6 +28,25 @@
 
 ---
 
+## 🚀 5 分鐘入門：驗證第一條規則
+
+此流程假設已安裝 Claude Code。請使用全新複製的目錄，不啟用全域掛鉤或個人記憶。
+
+```bash
+git clone https://github.com/eremes81/personal-harness-kit.git
+cd personal-harness-kit
+python tools/kit_selfcheck.py
+```
+
+在同一目錄執行 `claude`，分別在兩個新工作階段送出下列提示。
+
+| Prompt | 預期結果 |
+|---|---|
+| `사이드 프로젝트 일정 공유 도구 어디까지 했지?` | 包含 `project_sample` |
+| `오늘은 테스트만 합니다.` | 不包含 `project_sample`（可以出現 `collab_rules`） |
+
+請查看[掛鉤結果](https://code.claude.com/docs/en/hooks#debug-hooks)的 `additionalContext`，而不是模型的回覆。通過自我檢查不等於實際客戶端已成功注入。
+
 ## ✨ 一覽
 
 | | 功能 | 一句話說明 |
