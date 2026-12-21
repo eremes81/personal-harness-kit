@@ -190,6 +190,7 @@ flowchart LR
 | `new_doc.py` | Membuat dokumen layer dengan templat frontmatter dan bagian per layer (bagian pertama = 「의도」 (maksud)) |
 | `lint_docs.py` | Pemeriksaan dokumen — kolom wajib · nilai yang diizinkan · hierarki terbalik (parent bukan layer yang lebih atas) · rujukan ke dokumen yang tidak ada · pemberitahuan dasar berupa draf |
 | `doc_index.py` | Membangun ulang daftar isi per layer dan diagram hierarki (Mermaid) di `docs/INDEX.md` dari frontmatter · `--check` |
+| `doc_status.py` | Menaikkan dokumen (draf → final) · menurunkannya (→ digantikan · usang) — memeriksa gerbang (parent · refs sudah final · tidak ada bagian kosong · tidak ada pekerjaan tersisa yang terbuka · layer sama), lalu memindahkan parent · refs dokumen di bawahnya dan membangun ulang daftar isi · bawaan = pratinjau |
 | `open_items.py` | Daftar pekerjaan tersisa — tambah · menunggu · tutup dengan dasar · daftar · periksa · satu baris awal sesi |
 | `handoff_close.py` | Memindahkan dokumen serah-terima yang sudah selesai ke `_completed/` setelah memeriksa kolom dasar |
 | `kit_selfcheck.py` | Pemeriksaan mandiri seluruh kit |
@@ -256,7 +257,7 @@ refs: [L0_vision]        # dokumen dasar — memberi tahu bila dokumen final mem
 ---
 ```
 
-- `new_doc.py` membuat templat, `lint_docs.py` memeriksa, dan `doc_index.py` menulis ulang [`docs/INDEX.md`](docs/INDEX.md) (daftar isi per layer + diagram hierarki). Lengkapnya = [`SCHEMA.md`](SCHEMA.md) §6.
+- `new_doc.py` membuat templat, `lint_docs.py` memeriksa, dan `doc_index.py` menulis ulang [`docs/INDEX.md`](docs/INDEX.md) (daftar isi per layer + diagram hierarki). Status tidak diubah dengan tangan: `doc_status.py` menaikkan (draf → final: hanya bila parent · refs sudah final dan tidak ada bagian kosong · pekerjaan tersisa yang terbuka) dan menurunkan (→ digantikan · usang: memindahkan parent · refs dokumen di bawahnya ke dokumen pengganti). Lengkapnya = [`SCHEMA.md`](SCHEMA.md) §6.
 - Saat pembicaraan menyentuh dokumen, atom `doc_layer_rules` dimasukkan sehingga AI juga menulis dokumen dengan aturan yang sama.
 
 ### 📋 Daftar pekerjaan tersisa (`memory/open_items/`) · menutup serah-terima
@@ -332,9 +333,11 @@ python tools/sync_agent_docs.py
 # pekerjaan di luar percakapan → kotak masuk retro
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
-# dokumen: dokumen baru → periksa → daftar isi
+# dokumen: dokumen baru → periksa → daftar isi → (setelah bagian diisi) naikkan · turunkan
 python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
 python tools/lint_docs.py && python tools/doc_index.py
+python tools/doc_status.py promote L2_reminder --apply
+python tools/doc_status.py retire L2_calendar --by L2_calendar_v2 --apply
 
 # pekerjaan tersisa: tambah → tutup
 python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
@@ -391,7 +394,7 @@ Sekali menjalankan `python tools/kit_selfcheck.py` sudah memeriksa semua hal di 
 - **Hook awal sesi · serah-terima pemadatan** — output peran · pengingat retro · sinkron repo, uji mandiri serah-terima pemadatan
 - **Sistem memori** — pemeriksaan frontmatter (sampai memastikan atom yang sengaja dirusak tertangkap), daftar injeksi = frontmatter atom, pemeriksaan injeksi (sampai memastikan atom menunggu promosi yang diberi komentar di ujung baris tidak dianggap hilang, dan atom yang tidak terdaftar tertangkap), laporan skor, keterhubungan skill retro, kotak masuk → ringkasan sesi
 - **Hook keamanan · pekerjaan tersisa** — 18 skenario revert di repositori git sementara (yang harus tertangkap dan yang tidak boleh tertangkap), satu baris awal sesi, pemeriksaan frontmatter daftar
-- **Layer dokumen** — pemeriksaan dokumen (sampai memastikan dokumen yang hierarkinya terbalik tertangkap), dokumen baru → lolos pemeriksaan, daftar isi = frontmatter
+- **Layer dokumen** — pemeriksaan dokumen (sampai memastikan dokumen yang hierarkinya terbalik tertangkap), dokumen baru → lolos pemeriksaan, daftar isi = frontmatter, menaikkan (apakah bagian kosong · parent draf · pekerjaan tersisa yang terbuka diblokir) · menurunkan (apakah pengganti dari layer lain · usang padahal masih ada dokumen di bawahnya diblokir, dan apakah parent dokumen di bawahnya dipindahkan)
 - **Memori tim** — nonaktif bawaan (tidak ada aturan tim · baris anggota di proyek pribadi kosong), injeksi atom tim (hanya untuk permintaan yang cocok · mematikannya), mengenali orang saat sesi dimulai (bertanya bila tidak ada petunjuk atau ada dua), `new_atom --team` → daftar → pemeriksaan, apakah pemeriksa menangkap atom tim yang hilang · related dari tim ke pribadi
 - **Gerbang publikasi** — email · nomor telepon · path home pribadi · token (termasuk uji mandiri bahwa pemeriksa benar-benar menangkapnya)
 

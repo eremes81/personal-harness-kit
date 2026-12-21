@@ -6,7 +6,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: <세션 ID>
-  modified: 2026-12-14T00:00:00.000Z
+  modified: 2026-12-21T00:00:00.000Z
 jit:
   regex: "문서|기획서|사양|설계서|레이어|docs/"
   score: 50
@@ -23,5 +23,6 @@ manual_weight: 0
 
 **How to apply:**
 - 무엇을 적나: L0 = 바뀌지 않는 원칙 · 하지 않을 것, L1 = 기본 규칙 · 공식, L2 = 시스템 하나의 사양, L3 = 화면 · 기능 하나의 구현 상세. 문서 관리용은 meta.
-- 문서를 만들거나 parent · refs · status 를 바꾸면 `python tools/lint_docs.py` → `python tools/doc_index.py` 를 돌린다. 머리말 전체 = `SCHEMA.md` §6.
+- 문서를 만들거나 parent · refs 를 바꾸면 `python tools/lint_docs.py` → `python tools/doc_index.py` 를 돌린다. 머리말 전체 = `SCHEMA.md` §6.
+- status 는 손으로 고치지 않는다. 올리기(초안 → 확정) = `python tools/doc_status.py promote <문서>`, 내리기 = `retire <문서> --by <대신할 문서>` 또는 `--drop`. 올리고 내리는 것은 사용자가 정한다 — 미리보기(관문 결과)를 보여 주고, 사용자가 정하면 `--apply` 로 쓴다.
 - 아래 레이어 문서를 고치다 위 문서와 어긋나면, 아래 문서를 맞추거나 위 문서 변경을 사용자에게 먼저 묻는다. 아래 문서에서 위 원칙을 바꾸지 않는다.

@@ -190,6 +190,7 @@ flowchart LR
 | `new_doc.py` | Creates a layer document with the frontmatter template and per-layer sections (first section = 「의도」 (intent)) |
 | `lint_docs.py` | Document lint — required fields · allowed values · inverted hierarchy (parent is not a higher layer) · references to missing documents · draft-as-rationale notices |
 | `doc_index.py` | Rebuilds the per-layer table of contents and hierarchy diagram (Mermaid) in `docs/INDEX.md` from frontmatter · `--check` |
+| `doc_status.py` | Promote a document (draft → confirmed) · retire it (→ superseded · deprecated) — checks the gates (parent · refs confirmed · no empty sections · no open items · same layer), then moves child documents' parent · refs and rebuilds the table of contents · preview by default |
 | `open_items.py` | Open-items ledger — add · wait · close with evidence · list · check · session-start line |
 | `handoff_close.py` | Moves a finished handoff document to `_completed/` after checking its evidence fields |
 | `kit_selfcheck.py` | Self-check of the whole kit |
@@ -256,7 +257,7 @@ refs: [L0_vision]        # rationale documents — notifies you if a confirmed d
 ---
 ```
 
-- `new_doc.py` creates the template, `lint_docs.py` checks it, and `doc_index.py` rewrites [`docs/INDEX.md`](docs/INDEX.md) (per-layer table of contents + hierarchy diagram). Full spec = [`SCHEMA.md`](SCHEMA.md) §6.
+- `new_doc.py` creates the template, `lint_docs.py` checks it, and `doc_index.py` rewrites [`docs/INDEX.md`](docs/INDEX.md) (per-layer table of contents + hierarchy diagram). Status is not edited by hand: `doc_status.py` promotes (draft → confirmed: only when parent · refs are confirmed and there are no empty sections · open items) and retires (→ superseded · deprecated: moves child documents' parent · refs to the replacement). Full spec = [`SCHEMA.md`](SCHEMA.md) §6.
 - When documents come up, the atom `doc_layer_rules` is injected, so the AI writes documents by the same rules.
 
 ### 📋 Open-items ledger (`memory/open_items/`) · closing handoffs
@@ -332,9 +333,11 @@ python tools/sync_agent_docs.py
 # put work done outside the conversation into the retro inbox
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
-# documents: new document → check → table of contents
+# documents: new document → check → table of contents → (after filling the sections) promote · retire
 python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
 python tools/lint_docs.py && python tools/doc_index.py
+python tools/doc_status.py promote L2_reminder --apply
+python tools/doc_status.py retire L2_calendar --by L2_calendar_v2 --apply
 
 # open items: add → close
 python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
@@ -391,7 +394,7 @@ One run of `python tools/kit_selfcheck.py` checks everything below. The hooks ru
 - **Session-start hooks · compaction handoff** — role · retro reminder · repo sync output, and the compaction handoff self-test
 - **Memory system** — frontmatter lint (including whether it catches a deliberately broken atom), injection list = atom frontmatter, injection check (including that an atom awaiting promotion with a trailing comment is not flagged as missing, and that an unlisted atom is caught), score report, retro skill wiring, inbox → session digest
 - **Safety hooks · open items** — 18 revert scenarios in a temporary git repository (what must be caught and what must not be), the session-start line, ledger frontmatter lint
-- **Document layers** — document lint (including whether it catches a document whose hierarchy is inverted), new document → passes lint, table of contents = frontmatter
+- **Document layers** — document lint (including whether it catches a document whose hierarchy is inverted), new document → passes lint, table of contents = frontmatter, promote (whether it blocks empty sections · a draft parent · open items) · retire (whether it blocks a replacement from another layer · deprecating a document that still has children, and whether retiring moves the children's parent)
 - **Team memory** — off by default (no team rules or member line in an empty personal project), team atom injection (only for matching requests · turning it off), identifying the person at session start (asks when there is no clue or two), `new_atom --team` → list → check, whether the checkers catch a missing team atom · a team → personal related
 - **Publishing gate** — emails · phone numbers · personal home paths · tokens (including a self-test that the checker really catches them)
 

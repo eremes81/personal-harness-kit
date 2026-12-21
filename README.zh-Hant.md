@@ -190,6 +190,7 @@ flowchart LR
 | `new_doc.py` | 以前置中繼資料範本與依層劃分的節（第一節 = 「의도」（意圖））新建分層文件 |
 | `lint_docs.py` | 文件檢查 — 必填欄位 · 允許值 · 層級倒置（parent 不是更上層）· 參照不存在的文件 · 以草稿為依據的提醒 |
 | `doc_index.py` | 依前置中繼資料重建 `docs/INDEX.md` 的分層目錄與層級圖（Mermaid）· `--check` |
+| `doc_status.py` | 文件升級（草稿 → 已確認）· 降級（→ 已被取代 · 已廢棄）— 先檢查關卡（上層文件 · 依據已確認 · 無空節 · 無未結待辦 · 同一層），再遷移下層文件的 parent · refs 並重建目錄 · 預設只預覽 |
 | `open_items.py` | 待辦台帳 — 新增 · 等待 · 附依據關閉 · 清單 · 檢查 · 會話開始的一行 |
 | `handoff_close.py` | 確認依據欄位後，把用完的交接文件移到 `_completed/` |
 | `kit_selfcheck.py` | 整個套件的自我檢查 |
@@ -256,7 +257,7 @@ refs: [L0_vision]        # 依據文件 — 已確認的文件以草稿為依據
 ---
 ```
 
-- `new_doc.py` 產生範本，`lint_docs.py` 檢查，`doc_index.py` 重寫 [`docs/INDEX.md`](docs/INDEX.md)（分層目錄 + 層級圖）。完整說明 = [`SCHEMA.md`](SCHEMA.md) §6。
+- `new_doc.py` 產生範本，`lint_docs.py` 檢查，`doc_index.py` 重寫 [`docs/INDEX.md`](docs/INDEX.md)（分層目錄 + 層級圖）。狀態不手改，用 `doc_status.py` 升級（草稿 → 已確認：僅當上層文件 · 依據已確認且沒有空節 · 未結待辦時）與降級（→ 已被取代 · 已廢棄：把下層文件的 parent · refs 遷到替代文件）。完整說明 = [`SCHEMA.md`](SCHEMA.md) §6。
 - 一談到文件，就會注入 atom `doc_layer_rules`，讓 AI 也依同樣的規則撰寫文件。
 
 ### 📋 待辦台帳（`memory/open_items/`）· 關閉交接
@@ -332,9 +333,11 @@ python tools/sync_agent_docs.py
 # 把對話之外做的事放進復盤收件匣
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
-# 文件：新建文件 → 檢查 → 目錄
+# 文件：新建文件 → 檢查 → 目錄 →（填好各節後）升級 · 降級
 python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
 python tools/lint_docs.py && python tools/doc_index.py
+python tools/doc_status.py promote L2_reminder --apply
+python tools/doc_status.py retire L2_calendar --by L2_calendar_v2 --apply
 
 # 待辦：新增 → 關閉
 python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
@@ -391,7 +394,7 @@ python tools/build_manifest.py
 - **會話開始鉤子 · 壓縮交接** — 角色 · 復盤提醒 · 倉庫同步的輸出，壓縮交接的自我測試
 - **記憶系統** — 前置中繼資料檢查（包括能否抓到故意弄壞的 atom）、注入清單 = atom 前置中繼資料、注入檢查（包括不把行尾帶註解的待晉升 atom 誤報為遺漏，並能抓到不在清單中的 atom）、分數報告、復盤技能連結、收件匣 → 會話摘要
 - **安全鉤子 · 待辦** — 在臨時 git 倉庫中跑還原的 18 種情境（應被擋下的與不應被擋下的）、會話開始的一行、台帳前置中繼資料檢查
-- **文件分層** — 文件檢查（包括能否抓到層級倒置的文件）、新建文件 → 通過檢查、目錄 = 前置中繼資料
+- **文件分層** — 文件檢查（包括能否抓到層級倒置的文件）、新建文件 → 通過檢查、目錄 = 前置中繼資料、升級（能否擋下空節 · 草稿上層文件 · 未結待辦）· 降級（能否擋下跨層替代 · 仍有下層文件時的廢棄，替代後下層文件的 parent 是否遷移）
 - **團隊記憶** — 預設關閉（空的個人專案中不出現團隊規則 · 成員提示）、團隊 atom 注入（只對相符的請求注入 · 關閉）、會話開始時辨識人員（沒有線索或有兩個符合時是否詢問）、`new_atom --team` → 清單 → 檢查、檢查工具能否抓到遺漏的團隊 atom · 團隊 → 個人的 related
 - **公開關卡** — 電子郵件 · 電話號碼 · 個人家目錄路徑 · token（包括確認檢查器真的能抓到的自我測試）
 
