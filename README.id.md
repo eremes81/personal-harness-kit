@@ -14,7 +14,7 @@ Ini edisi publik dari harness yang benar-benar dipakai seorang game designer ber
 ![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-ready-4285F4)
 ![Grok Build](https://img.shields.io/badge/Grok_Build-ready-000000)
 
-**🌐 Bahasa:** [한국어 — Asli](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [ไทย](README.th.md) · **Bahasa Indonesia** · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+**🌐 Bahasa:** [한국어 — Asli](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [ไทย](README.th.md) · **Bahasa Indonesia** · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 </div>
 
