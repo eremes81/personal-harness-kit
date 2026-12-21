@@ -100,7 +100,7 @@ metadata:
 | `tools/lint_frontmatter.py` | 모든 필드(위 규칙) |
 | `tools/jit_check.py` | 주입 목록과 atom 파일 · MEMORY.md 색인의 어긋남, 팀 주입 목록(§8) |
 | `.claude/hooks/team_line.py` | `team_memory/users.md` 표 · `<이름>/context.md` · 팀 주입 목록 개수 (§8) |
-| `tools/lint_docs.py` · `tools/doc_index.py` | 문서의 name · title · layer · status · version · created · updated · parent · refs · superseded_by (§6) |
+| `tools/lint_docs.py` · `tools/doc_index.py` · `tools/doc_status.py` | 문서의 name · title · layer · status · version · created · updated · parent · refs · superseded_by (§6), 올리기는 남은 일의 status 도 (§7) |
 | `tools/open_items.py` · `.claude/hooks/open_items_line.py` | 남은 일의 name · title · owner · status · priority · created · until · resolved_by (§7) |
 | `tools/handoff_close.py` | 인계 문서의 status 와 근거 필드 (§7) |
 
@@ -114,6 +114,8 @@ metadata:
 점수       python tools/atom_autoscore.py           (리포트)  →  --apply (반영)
 새 문서    python tools/new_doc.py <layer> <name> "<제목>" --parent <위 문서>
 문서 검사  python tools/lint_docs.py  →  python tools/doc_index.py   (목차 · 위계도 다시 만들기)
+올리기     python tools/doc_status.py promote <문서>  →  --apply      (초안 → 확정)
+내리기     python tools/doc_status.py retire <문서> --by <대신할 문서> | --drop  →  --apply
 남은 일    python tools/open_items.py add | wait | close | list | check
 인계 닫기  python tools/handoff_close.py <인계> --apply
 ```
@@ -152,8 +154,20 @@ superseded_by: L2_calendar_v2         # status: superseded 일 때 필수 · 대
 | `superseded` | 다른 문서가 대신한다(`superseded_by` 필수) |
 | `deprecated` | 더 쓰지 않는다(대신할 문서가 없을 수도 있다) |
 
-검사(`lint_docs.py`) — 오류: 머리말 없음 · 필수 필드 · 이름 ≠ 파일 이름 · 허용 값 밖 · 파일 이름 접두 ≠ layer · 날짜 · 버전 꼴 · 없는 문서를 가리킴 · **parent 가 더 위 레이어가 아님(위계가 거꾸로)** · superseded 인데 대신할 문서 없음 · 하위 폴더에 같은 이름의 문서. 알림: 확정 문서가 초안을 근거로 삼음 · L1 ~ L3 인데 parent 없음 · 본문 `[[이름]]` 이 아직 없는 문서.
-목차(`doc_index.py`) — `docs/INDEX.md` 에 레이어별 표와 위계도(머메이드)를 머리말로 다시 씁니다. 손으로 고치지 않습니다. `--check` 는 낡았는지만 봅니다.
+검사(`lint_docs.py`) — 오류: 머리말 없음 · 필수 필드 · 이름 ≠ 파일 이름 · 허용 값 밖 · 파일 이름 접두 ≠ layer · 날짜 · 버전 꼴 · 없는 문서를 가리킴 · **parent 가 더 위 레이어가 아님(위계가 거꾸로)** · superseded 인데 대신할 문서 없음 · 하위 폴더에 같은 이름의 문서. 알림: 확정 문서가 초안을 근거로 삼음 · L1 ~ L3 인데 parent 없음 · 본문 `[[이름]]` 이 아직 없는 문서 · 살아 있는 문서가 내린 문서(대체됨 · 폐기)를 근거로 삼음(대신하는 문서가 옛 판을 refs 로 두는 계보는 뺀다).
+목차(`doc_index.py`) — `docs/INDEX.md` 에 레이어별 표와 위계도(머메이드)를 머리말로 다시 씁니다. 손으로 고치지 않습니다. `--check` 는 낡았는지만 봅니다. 대체된 문서는 표에 「대체됨 → 대신하는 문서」로, 위계도에 「대체」 점선으로 보입니다.
+
+**올리기 · 내리기(`doc_status.py`)** — status 는 손으로 바꾸지 않고 이 도구로 바꿉니다. 손으로 바꾸면 관문을 건너뛰고, 내린 문서 아래에 문서가 매달린 채 남습니다. 기본은 미리보기이고 `--apply` 를 붙여야 씁니다. 쓴 뒤 목차를 다시 만들고 검사합니다.
+
+| 명령 | 관문(하나라도 걸리면 쓰지 않음) | 하는 일 |
+|---|---|---|
+| `promote <문서>` (올리기) | 초안인지 · 이 문서의 검사 오류 0 · parent · refs 가 모두 확정 · 「의도」 절이 있고 빈 절이 없음(「열린 질문」만 비워도 됨, 적을 것이 없으면 「없음」) · 남은 일 대장(§7)의 열린 항목이 이 문서 이름을 적고 있지 않음(막는 일이 아니면 `--ack-open`) | `status: confirmed` · `updated` = 오늘 · `version` 0.x → 1.0(`--version` 으로 다른 값) |
+| `retire <문서> --by <대신할 문서>` (내리기) | 아직 내리지 않았는지 · 대신할 문서가 같은 레이어 · 내린 문서가 아님 · 확정 문서를 내릴 때는 대신할 문서도 확정 | `status: superseded` · `superseded_by` · `updated`. 살아 있는 문서의 parent · refs 에서 옛 문서를 대신할 문서로 바꾸고 「읽어 볼 문서」로 알린다 |
+| `retire <문서> --drop` (폐기) | 살아 있는 문서가 이 문서를 parent · refs 로 삼지 않음 | `status: deprecated` · `updated` |
+
+- 파일은 옮기지 않습니다. 내린 문서도 목차에 회색으로 남아 무엇이 무엇을 대신했는지 보입니다.
+- 본문 `[[옛 문서]]` 링크는 지난 기록일 수 있어 고치지 않고 목록만 보입니다. 대신하는 문서가 옛 판을 refs 로 두는 것(계보)도 그대로 둡니다.
+- 안 보는 것: 본문 내용이 위 문서와 맞는지, parent 가 바뀐 아래 문서의 내용. 사람이 읽습니다.
 
 ## 7. 남은 일 대장 — `memory/open_items/<name>.md` · 인계 닫기
 

@@ -7,7 +7,7 @@
 #  5 압축 인계 훅(다른 도구 입력에 조용히 끝나는지) · 6 지침 사본 · 7 공개 게이트(+자기 시험)
 #  8 머리말 검사(+자기 시험) · 9 주입 목록 = atom 머리말 · 10 주입 점검(+자기 시험) · 11 점수 리포트 · 12 회고 스킬
 #  13 상태 표시줄 · 14 압축 인계 자체 시험 · 15 회고 수신함 → 세션 요약 · 16 명령 · 17 규칙 수명주기
-#  18 안전 훅 · 남은 일 훅 자체 시험 · 19 문서 레이어(검사 + 자기 시험 · 목차 · 새 문서) · 20 남은 일 대장
+#  18 안전 훅 · 남은 일 훅 자체 시험 · 19 문서 레이어(검사 + 자기 시험 · 목차 · 새 문서 · 올리기 · 내리기) · 20 남은 일 대장
 #  21 팀 메모리(기본 꺼짐 · 켠 뒤 주입 · 세션 시작 줄 · new_atom --team · 점검기 자기 시험 · 예시 폴더 점검)
 #  훅은 임시 홈 폴더에서 돌린다 — 이 PC 의 ~/.claude 를 건드리지 않는다.
 #  의존성: 파이썬 표준 라이브러리만.
@@ -322,6 +322,60 @@ def check_docs():
         made = (d / "L2_reminder.md").is_file()
         mark("OK" if rc3 == 0 and made and rc4 == 0 else "FAIL", "19 새 문서(new_doc) → 검사 통과",
              "L2_reminder.md 생성 · 검사 통과" if made and rc4 == 0 else f"rc={rc3}/{rc4} {(out3 + out4)[-160:]!r}")
+        # 올리기 · 내리기(doc_status) — 막혀야 하는 입력과 통과해야 하는 입력을 함께 넣는다
+        oi = Path(t) / "memory" / "open_items"                    # 임시 남은 일 대장: 열린 항목 하나 · 닫힌 항목 하나
+        oi.mkdir(parents=True)
+        (oi / "slot-size.md").write_text("---\nname: slot-size\ntitle: \"주간 보기 시간 칸\"\nowner: me\nstatus: open\n"
+                                         "created: 2026-01-05\n---\ndocs/L3_weekly_view.md 의 시간 칸을 정한다.\n", encoding="utf-8")
+        (oi / "reminder-done.md").write_text("---\nname: reminder-done\ntitle: \"알림 문구\"\nowner: me\nstatus: done\n"
+                                             "created: 2026-01-05\nresolved_by: \"시험\"\n---\nL2_reminder 에 적었다.\n", encoding="utf-8")
+        env["HARNESS_MEMORY_DIR"] = str(Path(t) / "memory")
+
+        def st(*a):
+            return run_tool("doc_status.py", *a, extra_env=env)
+
+        def fill(p: Path):
+            p.write_text(re.sub(r"^(## .+)$", r"\1\n\n- 시험 내용", p.read_text(encoding="utf-8"), flags=re.M),
+                         encoding="utf-8", newline="\n")
+
+        def text_of(name: str) -> str:
+            return (d / f"{name}.md").read_text(encoding="utf-8")
+
+        miss = []
+        rc, o = st("promote", "L2_reminder", "--apply")                       # 빈 절이 남은 새 초안
+        if not (rc == 1 and "[EMPTY]" in o and "status: draft" in text_of("L2_reminder")):
+            miss.append("빈 절")
+        run_tool("new_doc.py", "L3", "reminder_push", "알림 보내기", "--parent", "L2_reminder", extra_env=env)
+        fill(d / "L3_reminder_push.md")
+        rc, o = st("promote", "L3_reminder_push", "--apply")                  # 위 문서가 아직 초안
+        if not (rc == 1 and "[UP]" in o):
+            miss.append("위 문서 초안")
+        rc, o = st("promote", "L3_weekly_view")                                # 열린 남은 일이 이름을 적은 초안
+        if not (rc == 1 and "slot-size" in o and st("promote", "L3_weekly_view", "--ack-open")[0] == 0):
+            miss.append("열린 남은 일 · --ack-open")
+        fill(d / "L2_reminder.md")                                             # 닫힌 남은 일은 막지 않는다
+        if not (st("promote", "L2_reminder", "--apply")[0] == 0 and st("promote", "L3_reminder_push", "--apply")[0] == 0
+                and "status: confirmed" in text_of("L3_reminder_push") and "version: 1.0" in text_of("L3_reminder_push")):
+            miss.append("채운 뒤 위 → 아래 순서로 올리기")
+        mark("FAIL" if miss else "OK", "19 문서 올리기(doc_status promote)",
+             f"놓침: {miss}" if miss else "빈 절 · 위 문서 초안 · 열린 남은 일을 막고, 채운 뒤 위 → 아래 순서로 확정 · 1.0")
+        miss = []
+        if st("retire", "L2_calendar", "--by", "L1_rules")[0] != 1:           # 다른 레이어로는 대신 못 한다
+            miss.append("다른 레이어")
+        rc, o = st("retire", "L2_calendar", "--drop")                         # 아래 문서가 있는데 폐기
+        if not (rc == 1 and "L3_weekly_view" in o):
+            miss.append("아래 문서가 있는데 폐기")
+        rc, o = st("retire", "L2_calendar", "--by", "L2_reminder", "--apply")
+        moved = "parent: L2_reminder" in text_of("L3_weekly_view") and "superseded_by: L2_reminder" in text_of("L2_calendar")
+        rc_l = run_tool("lint_docs.py", extra_env=env)[0]
+        rc_i = run_tool("doc_index.py", "--check", extra_env=env)[0]
+        if not (rc == 0 and moved and rc_l == 0 and rc_i == 0):
+            miss.append(f"대신 내리기(rc={rc} · 옮김={moved} · 검사={rc_l} · 목차={rc_i})")
+        run_tool("new_doc.py", "L3", "month_view", "월간 보기", "--parent", "L2_calendar", extra_env=env)
+        if "[RETIRED]" not in run_tool("lint_docs.py", extra_env=env)[1]:      # 내린 문서를 근거로 삼는 새 문서
+            miss.append("내린 문서 근거 알림")
+        mark("FAIL" if miss else "OK", "19 문서 내리기(doc_status retire)",
+             f"놓침: {miss}" if miss else "다른 레이어 · 아래 문서 있는 폐기를 막고, 대신 내리면 아래 parent 가 옮겨져 검사 · 목차 통과 · 내린 문서 근거는 알림")
     rc, out = run_tool("doc_index.py", "--check")
     mark("OK" if rc == 0 else "FAIL", "19 문서 목차 = 머리말(doc_index --check)", out.strip()[:90])
 

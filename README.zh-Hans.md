@@ -190,6 +190,7 @@ flowchart LR
 | `new_doc.py` | 用前置元数据模板和按层划分的节（第一节 = 「의도」（意图））新建分层文档 |
 | `lint_docs.py` | 文档检查 — 必填字段 · 允许值 · 层级倒置（parent 不是更上层）· 引用不存在的文档 · 以草稿为依据的提醒 |
 | `doc_index.py` | 根据前置元数据重建 `docs/INDEX.md` 的分层目录和层级图（Mermaid）· `--check` |
+| `doc_status.py` | 文档升级（草稿 → 已确认）· 降级（→ 已被取代 · 已废弃）— 先检查关卡（上层文档 · 依据已确认 · 无空节 · 无未结待办 · 同一层），再迁移下层文档的 parent · refs 并重建目录 · 默认只预览 |
 | `open_items.py` | 待办台账 — 添加 · 等待 · 附依据关闭 · 列表 · 检查 · 会话开始的一行 |
 | `handoff_close.py` | 确认依据字段后，把用完的交接文档移到 `_completed/` |
 | `kit_selfcheck.py` | 整个套件的自检 |
@@ -256,7 +257,7 @@ refs: [L0_vision]        # 依据文档 — 已确认的文档以草稿为依据
 ---
 ```
 
-- `new_doc.py` 生成模板，`lint_docs.py` 检查，`doc_index.py` 重写 [`docs/INDEX.md`](docs/INDEX.md)（分层目录 + 层级图）。完整说明 = [`SCHEMA.md`](SCHEMA.md) §6。
+- `new_doc.py` 生成模板，`lint_docs.py` 检查，`doc_index.py` 重写 [`docs/INDEX.md`](docs/INDEX.md)（分层目录 + 层级图）。状态不手改，用 `doc_status.py` 升级（草稿 → 已确认：仅当上层文档 · 依据已确认且没有空节 · 未结待办时）和降级（→ 已被取代 · 已废弃：把下层文档的 parent · refs 迁到替代文档）。完整说明 = [`SCHEMA.md`](SCHEMA.md) §6。
 - 一谈到文档，就会注入 atom `doc_layer_rules`，让 AI 也按同样的规则写文档。
 
 ### 📋 待办台账（`memory/open_items/`）· 关闭交接
@@ -332,9 +333,11 @@ python tools/sync_agent_docs.py
 # 把对话之外做的事放进复盘收件箱
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
-# 文档：新建文档 → 检查 → 目录
+# 文档：新建文档 → 检查 → 目录 →（填好各节后）升级 · 降级
 python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
 python tools/lint_docs.py && python tools/doc_index.py
+python tools/doc_status.py promote L2_reminder --apply
+python tools/doc_status.py retire L2_calendar --by L2_calendar_v2 --apply
 
 # 待办：添加 → 关闭
 python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
@@ -391,7 +394,7 @@ python tools/build_manifest.py
 - **会话开始钩子 · 压缩交接** — 角色 · 复盘提醒 · 仓库同步的输出，压缩交接自测
 - **记忆系统** — 前置元数据检查（包括能否捕获故意弄坏的 atom）、注入清单 = atom 前置元数据、注入检查（包括不把行尾带注释的待晋升 atom 误报为遗漏，并能捕获不在清单中的 atom）、分数报告、复盘技能衔接、收件箱 → 会话摘要
 - **安全钩子 · 待办** — 在临时 git 仓库中跑还原的 18 种场景（应被拦下的和不应被拦下的）、会话开始的一行、台账前置元数据检查
-- **文档分层** — 文档检查（包括能否捕获层级倒置的文档）、新建文档 → 通过检查、目录 = 前置元数据
+- **文档分层** — 文档检查（包括能否捕获层级倒置的文档）、新建文档 → 通过检查、目录 = 前置元数据、升级（能否拦下空节 · 草稿上层文档 · 未结待办）· 降级（能否拦下跨层替代 · 仍有下层文档时的废弃，替代后下层文档的 parent 是否迁移）
 - **团队记忆** — 默认关闭（空的个人项目中不出现团队规则 · 成员提示）、团队 atom 注入（只对相符的请求注入 · 关闭）、会话开始时识别人员（没有线索或有两个匹配时是否询问）、`new_atom --team` → 清单 → 检查、检查工具能否捕获遗漏的团队 atom · 团队 → 个人的 related
 - **公开闸门** — 邮箱 · 电话号码 · 个人主目录路径 · 令牌（包括检查器是否真的能捕获的自测）
 

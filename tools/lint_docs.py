@@ -16,14 +16,16 @@
 #    [DRAFT]  확정 문서가 초안을 parent · refs 로 삼음 — 근거가 아직 흔들린다
 #    [ORPHAN] L1 ~ L3 문서에 parent 가 없음 — 어느 원칙에서 왔는지 모른다
 #    [LINK]   본문 [[이름]] 이 아직 없는 문서를 가리킴
+#    [RETIRED] 살아 있는 문서(초안 · 확정)가 내린 문서(대체됨 · 폐기)를 parent · refs 로 삼음
+#             — 대신하는 문서로 바꾼다. 내린 문서의 superseded_by 문서가 옛 판을 refs 로 두는 것(계보)은 뺀다
 #  안 보는 것: 본문 내용의 옳고 그름, refs 에 적지 않은 본문 속 언급, meta 문서의 위계.
+#  올리기(초안 → 확정) · 내리기(→ 대체됨 · 폐기)는 doc_status.py 가 관문을 본 뒤 한다.
 #
 #  실행:  python tools/lint_docs.py          (문서 폴더 = HARNESS_DOCS_DIR 또는 docs/)
 #  의존성: 표준 라이브러리만.
 # ============================================================================
 from __future__ import annotations
 
-import io
 import re
 import sys
 from pathlib import Path
@@ -33,12 +35,13 @@ import frontmatter as fm  # noqa: E402
 
 if sys.platform == "win32":
     try:
-        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")   # 다시 감싸지 않는다 — 다른 도구가 불러와도 출력이 닫히지 않게
     except Exception:
         pass
 
 LAYERS = {"L0": 0, "L1": 1, "L2": 2, "L3": 3, "meta": None}
 STATUSES = {"draft", "confirmed", "superseded", "deprecated"}
+RETIRED = {"superseded", "deprecated"}
 REQUIRED = ("name", "title", "layer", "status", "updated")
 DATE_RX = re.compile(r"\d{4}-\d{2}-\d{2}")
 VER_RX = re.compile(r"\d+\.\d+(\.\d+)?")
@@ -115,6 +118,15 @@ def lint(docs: Path) -> tuple[list[str], list[str], int]:
             for n in parents + refs:
                 if str((metas.get(n) or {}).get("status", "")).strip() == "draft":
                     warns.append(f"[DRAFT]  {rel}: 확정 문서가 초안({n})을 근거로 삼음")
+        if status not in RETIRED:
+            for key, names in (("parent", parents), ("refs", refs)):
+                for n in names:
+                    nm = metas.get(n) or {}
+                    ns = str(nm.get("status", "")).strip()
+                    if ns in RETIRED and stem not in as_list(nm.get("superseded_by")):
+                        by = as_list(nm.get("superseded_by"))
+                        hint = f"{by[0]} 로 바꾼다" if by else "다른 문서로 바꾼다"
+                        warns.append(f"[RETIRED] {rel}: {key} → {n}: 내린 문서({ns}) — {hint}")
         if mine and mine >= 1 and not parents:
             warns.append(f"[ORPHAN] {rel}: {layer} 인데 parent 없음")
         _, body = fm.split_doc(text)

@@ -190,6 +190,7 @@ flowchart LR
 | `new_doc.py` | 레이어 문서를 머리말 틀과 레이어별 절(첫 절 = 「의도」)로 만들기 |
 | `lint_docs.py` | 문서 검사 — 필수 필드 · 허용 값 · 위계 역전(parent 가 더 위 레이어가 아님) · 없는 문서 참조 · 초안 근거 알림 |
 | `doc_index.py` | `docs/INDEX.md` 레이어별 목차와 위계도(머메이드)를 머리말로 다시 만들기 · `--check` |
+| `doc_status.py` | 문서 올리기(초안 → 확정) · 내리기(→ 대체됨 · 폐기) — 관문(위 문서 · 근거 확정 · 빈 절 없음 · 열린 남은 일 없음 · 같은 레이어) 확인 뒤 아래 문서 parent · refs 옮기기와 목차 다시 만들기 · 기본은 미리보기 |
 | `open_items.py` | 남은 일 대장 — 넣기 · 기다림 · 근거 붙여 닫기 · 목록 · 검사 · 세션 시작 한 줄 |
 | `handoff_close.py` | 다 쓴 인계 문서를 근거 필드 확인 뒤 `_completed/` 로 옮기기 |
 | `kit_selfcheck.py` | 키트 전체 자체검사 |
@@ -256,7 +257,7 @@ refs: [L0_vision]        # 근거 문서 — 확정 문서가 초안을 근거�
 ---
 ```
 
-- `new_doc.py` 가 틀을 만들고, `lint_docs.py` 가 검사하고, `doc_index.py` 가 [`docs/INDEX.md`](docs/INDEX.md)(레이어별 목차 + 위계도)를 다시 씁니다. 전체 = [`SCHEMA.md`](SCHEMA.md) §6.
+- `new_doc.py` 가 틀을 만들고, `lint_docs.py` 가 검사하고, `doc_index.py` 가 [`docs/INDEX.md`](docs/INDEX.md)(레이어별 목차 + 위계도)를 다시 씁니다. 상태는 손으로 바꾸지 않고 `doc_status.py` 로 올리고(초안 → 확정: 위 문서 · 근거가 확정이고 빈 절 · 열린 남은 일이 없을 때만) 내립니다(→ 대체됨 · 폐기: 아래 문서의 parent · refs 를 대신할 문서로 옮김). 전체 = [`SCHEMA.md`](SCHEMA.md) §6.
 - 문서 이야기가 나오면 atom `doc_layer_rules` 가 주입되어, AI 도 같은 규칙으로 문서를 씁니다.
 
 ### 📋 남은 일 대장 (`memory/open_items/`) · 인계 닫기
@@ -332,9 +333,11 @@ python tools/sync_agent_docs.py
 # 대화 밖에서 한 일을 회고 수신함에
 python tools/retro_inbox.py "회의에서 출시일을 3월로 확정"
 
-# 문서: 새 문서 → 검사 → 목차
+# 문서: 새 문서 → 검사 → 목차 → (절을 채운 뒤) 올리기 · 내리기
 python tools/new_doc.py L2 reminder "알림 사양" --parent L1_rules
 python tools/lint_docs.py && python tools/doc_index.py
+python tools/doc_status.py promote L2_reminder --apply
+python tools/doc_status.py retire L2_calendar --by L2_calendar_v2 --apply
 
 # 남은 일: 넣기 → 닫기
 python tools/open_items.py add backup-script "주 1회 백업 스크립트를 만든다" --owner ai
@@ -391,7 +394,7 @@ python tools/build_manifest.py
 - **세션 시작 훅 · 압축 인계** — 역할 · 회고 알림 · 저장소 동기화 출력, 압축 인계 자체 시험
 - **메모리 시스템** — 머리말 검사(일부러 망가뜨린 atom 을 잡는지까지), 주입 목록 = atom 머리말, 주입 점검(줄 끝에 주석이 붙은 승격 대기 atom 을 누락으로 오탐하지 않는지, 목록에 없는 atom 은 잡는지까지), 점수 리포트, 회고 스킬 연결, 수신함 → 세션 요약
 - **안전 훅 · 남은 일** — 임시 git 저장소에서 되돌리기 시나리오 18가지(걸려야 하는 것과 걸리면 안 되는 것), 세션 시작 한 줄, 대장 머리말 검사
-- **문서 레이어** — 문서 검사(위계가 거꾸로 선 문서를 잡는지까지), 새 문서 → 검사 통과, 목차 = 머리말
+- **문서 레이어** — 문서 검사(위계가 거꾸로 선 문서를 잡는지까지), 새 문서 → 검사 통과, 목차 = 머리말, 올리기(빈 절 · 위 문서 초안 · 열린 남은 일을 막는지) · 내리기(다른 레이어로 대신 · 아래 문서가 남은 폐기를 막는지, 대신 내리면 아래 문서 parent 가 옮겨지는지)
 - **팀 메모리** — 기본 꺼짐(빈 개인 프로젝트에서 팀 규칙 · 팀원 문구가 안 뜨는지), 팀 atom 주입(맞는 요청에만 들어가는지 · 끄기), 세션 시작 사람 특정(단서가 없거나 둘이면 묻는지), `new_atom --team` → 목록 → 점검, 점검기가 빠진 팀 atom · 팀 → 개인 related 를 잡는지
 - **공개 게이트** — 이메일 · 전화번호 · 개인 홈 경로 · 토큰(검사기가 실제로 잡는지 자기 시험 포함)
 
