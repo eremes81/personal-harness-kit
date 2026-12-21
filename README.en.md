@@ -14,7 +14,7 @@ The public edition of the harness a game designer with 24 years in the industry 
 ![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-ready-4285F4)
 ![Grok Build](https://img.shields.io/badge/Grok_Build-ready-000000)
 
-**🌐 Languages:** [한국어 — Original](README.md) · **English** · [日本語](README.ja.md) · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+**🌐 Languages:** [한국어 — Original](README.md) · **English** · [日本語](README.ja.md) · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 </div>
 

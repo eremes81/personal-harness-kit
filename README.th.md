@@ -14,7 +14,7 @@
 ![Gemini CLI](https://img.shields.io/badge/Gemini_CLI-ready-4285F4)
 ![Grok Build](https://img.shields.io/badge/Grok_Build-ready-000000)
 
-**🌐 ภาษา:** [한국어 — ต้นฉบับ](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **ไทย** · [Bahasa Indonesia](README.id.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+**🌐 ภาษา:** [한국어 — ต้นฉบับ](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **ไทย** · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 </div>
 
