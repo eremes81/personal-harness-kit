@@ -1,6 +1,6 @@
 # 「オンにした」と「動いている」は違う
 
-[한국어](case-enable.md) · [English](case-enable.en.md) · **日本語** · [Bahasa Indonesia](case-enable.id.md) · [ไทย](case-enable.th.md) · [简体中文](case-enable.zh-Hans.md) · [繁體中文](case-enable.zh-Hant.md)
+[한국어](case-enable.md) · [English](case-enable.en.md) · **日本語** · [Bahasa Indonesia](case-enable.id.md) · [Tiếng Việt](case-enable.vi.md) · [ไทย](case-enable.th.md) · [简体中文](case-enable.zh-Hans.md) · [繁體中文](case-enable.zh-Hant.md)
 
 [← ルールはいつ廃止する？](README.ja.md) · [← リポジトリの README](../../README.ja.md)
 

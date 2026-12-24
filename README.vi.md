@@ -24,7 +24,7 @@ Phiên bản công khai của bộ harness mà một nhà thiết kế game vớ
 > 📖 **Cuốn sách sinh ra bộ kit này** — [AI Workflow for Game Designers](https://github.com/eremes81/game-design-ai-practice-en) (toàn văn miễn phí trên GitHub · 7 phiên bản ngôn ngữ, chưa có tiếng Việt)
 > 🧰 **Nếu bạn mới bắt đầu**, bạn cũng có thể bắt đầu từ khung nhỏ nhất, [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.en.md) (tiếng Anh).
 
-**Khi nào nên cho một quy tắc nghỉ hưu?** [Chạy lại một ví dụ thực tế](examples/rule-lifecycle/README.en.md) (tiếng Anh) với hook thật: một quy tắc kiểm tra dữ liệu xuất cũng bật lên khi dịch bảng thuật ngữ, rồi không còn xuất hiện ở yêu cầu đó sau khi được thay thế.
+**Khi nào nên cho một quy tắc nghỉ hưu?** [Chạy lại một ví dụ thực tế](examples/rule-lifecycle/README.vi.md) với hook thật: một quy tắc kiểm tra dữ liệu xuất cũng bật lên khi dịch bảng thuật ngữ, rồi không còn xuất hiện ở yêu cầu đó sau khi được thay thế.
 
 ---
 

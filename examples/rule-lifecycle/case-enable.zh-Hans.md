@@ -1,6 +1,6 @@
 # “打开了”不等于“在运行”
 
-[한국어](case-enable.md) · [English](case-enable.en.md) · [日本語](case-enable.ja.md) · [Bahasa Indonesia](case-enable.id.md) · [ไทย](case-enable.th.md) · **简体中文** · [繁體中文](case-enable.zh-Hant.md)
+[한국어](case-enable.md) · [English](case-enable.en.md) · [日本語](case-enable.ja.md) · [Bahasa Indonesia](case-enable.id.md) · [Tiếng Việt](case-enable.vi.md) · [ไทย](case-enable.th.md) · **简体中文** · [繁體中文](case-enable.zh-Hant.md)
 
 [← 什么时候该停用一条规则？](README.zh-Hans.md) · [← 仓库 README](../../README.zh-Hans.md)
 

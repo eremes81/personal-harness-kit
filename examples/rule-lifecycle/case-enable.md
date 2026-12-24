@@ -1,6 +1,6 @@
 # 「켰다」와 「돌아간다」는 다르다
 
-**한국어** · [English](case-enable.en.md) · [日本語](case-enable.ja.md) · [Bahasa Indonesia](case-enable.id.md) · [ไทย](case-enable.th.md) · [简体中文](case-enable.zh-Hans.md) · [繁體中文](case-enable.zh-Hant.md)
+**한국어** · [English](case-enable.en.md) · [日本語](case-enable.ja.md) · [Bahasa Indonesia](case-enable.id.md) · [Tiếng Việt](case-enable.vi.md) · [ไทย](case-enable.th.md) · [简体中文](case-enable.zh-Hans.md) · [繁體中文](case-enable.zh-Hant.md)
 
 [← 규칙은 언제 버리나?](README.md) · [← 저장소 README](../../README.md)
 

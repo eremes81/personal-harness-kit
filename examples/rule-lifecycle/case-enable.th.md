@@ -1,6 +1,6 @@
 # "เปิดแล้ว" ไม่เท่ากับ "ทำงานอยู่"
 
-[한국어](case-enable.md) · [English](case-enable.en.md) · [日本語](case-enable.ja.md) · [Bahasa Indonesia](case-enable.id.md) · **ไทย** · [简体中文](case-enable.zh-Hans.md) · [繁體中文](case-enable.zh-Hant.md)
+[한국어](case-enable.md) · [English](case-enable.en.md) · [日本語](case-enable.ja.md) · [Bahasa Indonesia](case-enable.id.md) · [Tiếng Việt](case-enable.vi.md) · **ไทย** · [简体中文](case-enable.zh-Hans.md) · [繁體中文](case-enable.zh-Hant.md)
 
 [← เมื่อไรควรเลิกใช้กฎ?](README.th.md) · [← README ของรีโพซิทอรี](../../README.th.md)
 
