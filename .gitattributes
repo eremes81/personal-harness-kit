@@ -5,3 +5,6 @@ benchmarks/rule_retrieval_v2/*.json text eol=lf
 benchmarks/rule_retrieval_v3/*.psv text eol=lf
 benchmarks/rule_retrieval_v3/*.json text eol=lf
 benchmarks/rule_retrieval_v3/*.md text eol=lf
+benchmarks/rule_retrieval_v3/exploratory_selector/*.psv text eol=lf
+benchmarks/rule_retrieval_v3/exploratory_selector/*.txt text eol=lf
+benchmarks/rule_retrieval_v3/exploratory_selector/*.json text eol=lf

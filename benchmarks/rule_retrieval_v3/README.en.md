@@ -2,6 +2,8 @@
 
 [한국어](README.md) · [Previous controlled comparison](../rule_retrieval_v2/README.en.md)
 
+[Exploratory descriptor-only ranked ID result](exploratory_selector/README.en.md). This evaluates offline selection, not the actual hook.
+
 The v2 scoped matcher looked excellent on AI-authored prompts whose wording was familiar to the matcher author. This phase separates the authors: a different AI agent received only the six new [rule specifications](specs.md), not the regex, candidate config or previous prompts. The config author committed its six bodies, baseline and candidate settings at `98823e8ca8a2497d0fb61dba2d45b4625bdd6f16`, then the runner at `a4449c6ea41203813458acadae81deaf395a35d7`, before receiving the other author's cases. The 72 case rows were then preserved verbatim (header whitespace normalized, caveat not a row), committed at `b5ba2d2442ce4e667e66e20ea37867495bb13dea` and scored once on the frozen setup. No rules, patterns or cases were retuned. This is author-separated and prompt-hidden until the configuration freeze, but still synthetic **AI-authored labels without independent human adjudication**.
 
 ## Observed result
