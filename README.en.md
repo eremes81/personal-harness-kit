@@ -26,6 +26,8 @@ The public edition of the harness a game designer with 24 years in the industry 
 
 **When should a rule be retired?** [Replay a worked example](examples/rule-lifecycle/README.en.md) with the actual hook: an export QA rule also fires on a glossary translation, then stays out of that request after replacement.
 
+**How well does it retrieve rules?** [Compare the actual hook on 100 fixed prompts](benchmarks/rule_retrieval_v1/README.en.md), with no-context and load-all baselines, precision, recall and failure cases.
+
 ---
 
 ## 🚀 5-minute quickstart: verify your first rule
