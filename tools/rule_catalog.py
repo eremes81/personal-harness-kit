@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import math
+import ntpath
 import re
 import stat
 import sys
@@ -67,6 +68,13 @@ def scoped(base, path, *, directory=False):
         fail("missing_or_unreadable_file")
 
 
+def reserved_windows_path(part):
+    # Python 3.13 introduces ntpath.isreserved and deprecates PurePath.is_reserved.
+    # Keep Windows device-name checks on every host, including Python 3.8.
+    checker = getattr(ntpath, "isreserved", None)
+    return checker(part) if checker is not None else PureWindowsPath(part).is_reserved()
+
+
 def atom_path(mem, rel, name):
     # PHK's project manifest uses POSIX relative paths. Reject Windows drive/UNC,
     # traversal, devices, alternate data streams and ambiguous path spellings on every OS.
@@ -76,7 +84,7 @@ def atom_path(mem, rel, name):
     win = PureWindowsPath(rel)
     if (posix.is_absolute() or win.drive or win.root or posix.as_posix() != rel
             or any(p in (".", "..") or p.endswith((".", " ")) or not p.isprintable()
-                   or any(ch in p for ch in '<>"|?*') or PureWindowsPath(p).is_reserved()
+                   or any(ch in p for ch in '<>"|?*') or reserved_windows_path(p)
                    for p in posix.parts)
             or posix.name != name + ".md" or name.upper() in ("MEMORY", "README", "INDEX")):
         fail("unsafe_path")
