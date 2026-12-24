@@ -213,7 +213,8 @@ def main() -> None:
         emit_empty()
         return
 
-    if log_enabled:
+    # 자체검사가 부른 주입은 기록하지 않는다 — tools/rule_report.py 의 횟수에 시험이 섞이지 않게.
+    if log_enabled and os.environ.get("HARNESS_INJECTION_LOG", "").strip().lower() != "off":
         safe_log(hits, prompt)
 
     output = {

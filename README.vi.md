@@ -184,6 +184,7 @@ flowchart LR
 | `lint_frontmatter.py` | Kiểm tra frontmatter — trường bắt buộc · giá trị cho phép · name = tên tệp · regex · liên kết `related` · tên tệp buổi nhìn lại |
 | `jit_check.py` | Kiểm tra danh sách chèn — đường dẫn hỏng · atom chưa đăng ký · regex · thiếu mục chỉ mục · độ dài nội dung · chỗ cho quy tắc thường trực |
 | `atom_autoscore.py` | Chấm lại điểm atom theo tần suất xuất hiện lại trong buổi nhìn lại · độ mới · trọng số thủ công · bảo vệ atom mới · suy giảm theo thời gian |
+| `rule_report.py` | Báo cáo số lần chèn của từng quy tắc · lượng văn bản đã chèn · quy tắc chưa từng được chèn · quy tắc đã đến ngày xem lại (`review_after`) · các cặp có thể mâu thuẫn (chỉ đọc) |
 | `extract_session_digest.py` | Tóm tắt bản ghi hội thoại trong ngày và hộp thư buổi nhìn lại trên một trang (tư liệu cho buổi nhìn lại hằng ngày) |
 | `retro_inbox.py` | Thêm một dòng vào hộp thư buổi nhìn lại cho công việc · quyết định diễn ra ngoài cuộc trò chuyện |
 | `sync_agent_docs.py` | Đồng bộ `CLAUDE.md` → bản sao `AGENTS.md` · `GEMINI.md` (+ danh sách skill) |
@@ -393,6 +394,7 @@ Một lần chạy `python tools/kit_selfcheck.py` kiểm tra mọi thứ bên d
 - **Chạy thật dưới bốn công cụ** — chạy hook chèn với định dạng đầu vào của Claude Code · Codex · Gemini CLI · Grok Build (với Gemini, đến cả việc tên sự kiện `BeforeAgent` có được trả về nguyên vẹn không), và kiểm tra rằng đầu vào rỗng · JSON hỏng thoát lặng lẽ
 - **Hook bắt đầu phiên · bàn giao khi nén** — đầu ra của vai trò · nhắc buổi nhìn lại · đồng bộ kho, và tự kiểm tra bàn giao khi nén
 - **Hệ thống bộ nhớ** — kiểm tra frontmatter (kể cả việc có bắt được atom cố tình làm hỏng không), danh sách chèn = frontmatter của atom, kiểm tra chèn (kể cả việc atom chờ nâng cấp có chú thích ở cuối dòng không bị báo thiếu, và atom chưa có trong danh sách bị phát hiện), báo cáo điểm, kết nối skill nhìn lại, hộp thư → bản tóm tắt phiên
+- **Báo cáo quy tắc** — đếm trực tiếp từ nhật ký do hook thật ghi, bỏ qua quy tắc chưa đến hạn và các cặp đã liên kết bằng `related`, bước kiểm tra frontmatter chặn ngày không hợp lệ, và nội dung yêu cầu trong nhật ký không lọt vào báo cáo
 - **Hook an toàn · việc còn tồn** — 18 tình huống revert trong một kho git tạm (cái phải bắt và cái không được bắt), dòng khi bắt đầu phiên, kiểm tra frontmatter của sổ
 - **Tầng tài liệu** — kiểm tra tài liệu (kể cả việc có bắt được tài liệu bị đảo tầng không), tài liệu mới → qua kiểm tra, mục lục = frontmatter, nâng cấp (có chặn mục trống · cha là bản nháp · việc còn tồn không) · cho nghỉ hưu (có chặn tài liệu thay thế ở tầng khác · bỏ tài liệu vẫn còn con không, và việc nghỉ hưu có chuyển parent của tài liệu con không)
 - **Bộ nhớ nhóm** — mặc định tắt (không có quy tắc nhóm hay dòng thành viên trong một dự án cá nhân trống), chèn atom nhóm (chỉ với yêu cầu khớp · khi tắt), xác định người dùng khi bắt đầu phiên (hỏi khi không có hoặc có hai manh mối), `new_atom --team` → danh sách → kiểm tra, bộ kiểm tra có bắt được atom nhóm bị thiếu · related từ nhóm → cá nhân không

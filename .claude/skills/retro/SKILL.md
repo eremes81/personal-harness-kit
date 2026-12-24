@@ -59,6 +59,7 @@ for f in sorted(glob.glob(os.path.expanduser(f"~/.claude/projects/{key}/*.jsonl"
 2. 공통 패턴 · 반복 이슈 · 진행 추이를 뽑는다. 같은 발견이 **3회 이상** 나오면 pending 후보로 검토한다. 횟수만으로 정식 규칙으로 승격하지 않는다.
 3. 스킬 후보가 두 번 넘게 나오면 스킬을 만들자고 제안한다.
 4. `python tools/atom_autoscore.py` 리포트(Hot · Warm · Cold)를 붙인다. 회고에 다시 나오는 atom 이 위로 오는지 본다.
+5. `python tools/rule_report.py --days 7` 로 다시 볼 날짜가 된 규칙과 충돌 후보를 본다. 한 번도 안 들어간 규칙은 한 주로 판단하지 말고 월간에 `--days 90` 으로 본다. 고치거나 빼는 것은 사람이 정한다.
 
 ## 3. 월간
 

@@ -9,6 +9,7 @@
 #  13 상태 표시줄 · 14 압축 인계 자체 시험 · 15 회고 수신함 → 세션 요약 · 16 명령 · 17 규칙 수명주기
 #  18 안전 훅 · 남은 일 훅 자체 시험 · 19 문서 레이어(검사 + 자기 시험 · 목차 · 새 문서 · 올리기 · 내리기) · 20 남은 일 대장
 #  21 팀 메모리(기본 꺼짐 · 켠 뒤 주입 · 세션 시작 줄 · new_atom --team · 점검기 자기 시험 · 예시 폴더 점검)
+#  22 규칙 보고(실제 훅 기록 → 횟수 · 0회 · 다시 볼 때 · 충돌 후보, 빼야 하는 것 · 머리말 날짜 검사)
 #  훅은 임시 홈 폴더에서 돌린다 — 이 PC 의 ~/.claude 를 건드리지 않는다.
 #  의존성: 파이썬 표준 라이브러리만.
 # ============================================================================
@@ -64,6 +65,7 @@ def env_for(home: Path) -> dict:
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("HARNESS_", "HUB_", "CLAUDE_", "GEMINI_", "MEMORY_INJECT", "PYTHONUTF8", "PYTHONIOENCODING"))}
     env["USERPROFILE"] = env["HOME"] = str(home)       # Path.home() 이 임시 폴더를 보게
+    env["HARNESS_INJECTION_LOG"] = "off"               # 시험 주입이 사용자의 주입 기록에 섞이지 않게
     return env
 
 
@@ -123,16 +125,6 @@ def check_configs():
 
 
 def check_inject(home: Path):
-    log = HOOKS / "_injection_log.txt"
-    had_log = log.exists()
-    try:
-        _check_inject(home)
-    finally:
-        if not had_log and log.exists():   # 검사로 생긴 주입 로그는 지운다
-            log.unlink()
-
-
-def _check_inject(home: Path):
     for agent, payload in CONTRACTS.items():
         rc, out, err = run("inject_memory", payload, home)
         data, why = parse(out)
@@ -484,6 +476,74 @@ def check_team():
          "머리말 검사 · 팀 목록 = 머리말 · 주입 점검 모두 통과" if ok else f"lint rc={r1} · 목록 rc={r2} · 점검 rc={r3}")
 
 
+def check_rule_report():
+    """실제 훅을 임시 폴더에서 돌려 기록을 만들고, 보고에 나와야 하는 것과 나오면 안 되는 것을 함께 본다."""
+    import shutil
+    from datetime import date, datetime, timedelta
+    with tempfile.TemporaryDirectory() as t:
+        mem, hooks = Path(t, "memory"), Path(t, ".claude", "hooks")
+        mem.mkdir()
+        hooks.mkdir(parents=True)
+        shutil.copy(HOOKS / "inject_memory.py", hooks)
+        today = date.today()
+
+        def atom(name, regex, extra=""):
+            (mem / f"{name}.md").write_text(
+                f"---\nname: {name}\ndescription: 시험\nmetadata:\n  type: feedback\njit:\n  regex: \"{regex}\"\n{extra}---\n본문\n",
+                encoding="utf-8")
+        atom("r_always", ".")
+        atom("r_pay", "결제 검토|환불", f"review_after: {today}\n")                             # 오늘 = 다시 볼 때
+        atom("r_pay_all", "결제", f"review_after: {today + timedelta(days=1)}\n")              # 내일 = 아직
+        atom("r_linked", "결제", "related: [r_pay, r_pay_all]\n")                              # 서로 적은 짝 = 후보 아님
+        atom("r_never", "안쓰는말", f"created: {today}\n")
+        atom("r_ship_a", "배송[0-9]")                                                         # 낱말 겹침은 못 보지만 기록으로 잡힌다
+        atom("r_ship_b", "배송.번")
+        env = {"HARNESS_MEMORY_DIR": str(mem), "HARNESS_TEAM_DIR": "off"}
+        rc, out = run_tool("build_manifest.py", extra_env=env)
+        man = mem / "_jit_manifest.json"
+        data = json.loads(man.read_text(encoding="utf-8"))
+        data["config"]["max_matches"] = 9
+        man.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        henv = env_for(Path(t))
+        henv.update(env)
+        henv.pop("HARNESS_INJECTION_LOG")               # 여기서는 기록 자체가 시험 대상이다(임시 폴더에 쌓인다)
+        for text in ["결제 검토 비밀문장"] * 2 + ["배송1번"] * 3:
+            subprocess.run([sys.executable, str(hooks / "inject_memory.py")], capture_output=True, env=henv, timeout=60,
+                           input=json.dumps({"prompt": text, "hook_event_name": "UserPromptSubmit"}).encode("utf-8"))
+        log = hooks / "_injection_log.txt"
+        old = (datetime.now().astimezone() - timedelta(days=60)).isoformat(timespec="seconds")
+        with log.open("a", encoding="utf-8", newline="\n") as f:
+            f.write(f"{old} | hits: r_never | prompt_head: 오래된 기록\n깨진 줄\n")
+        before = {p: p.read_bytes() for p in Path(t).rglob("*") if p.is_file()}
+        rc, out = run_tool("rule_report.py", "--log", str(log), extra_env=env)
+        same = before == {p: p.read_bytes() for p in Path(t).rglob("*") if p.is_file()}
+        part = re.split(r"(?m)^(?=[1-4]\. )", out)
+        s1, s2, s3, s4 = part[1:5] if len(part) == 5 else ("",) * 4
+        want = {
+            "횟수": rc == 0 and "요청 5건" in s1 and re.search(r"5회  r_always ", s1) and re.search(r"2회  r_pay ", s1),
+            "깨진 줄": "읽지 못한 기록 1줄" in s1,
+            "기간 밖 기록 · 0회": "1건 / 목록 7건" in s2 and "r_never" in s2 and "새로 만든" in s2,
+            "다시 볼 때": "3. 다시 볼 때  1건" in s3 and "r_pay  " in s3 and "r_pay_all" not in s3,
+            "충돌 후보": "2짝" in s4 and "r_pay ↔ r_pay_all  함께 2회 · 겹치는 조건: 결제 검토" in s4
+                        and "r_ship_a ↔ r_ship_b  함께 3회" in s4 and "r_linked" not in s4 and "r_always" not in s4,
+            "요청 글 숨김": "비밀문장" not in out,
+            "읽기 전용": same,
+        }
+        bad = [k for k, v in want.items() if not v]
+        mark("FAIL" if bad else "OK", "22 규칙 보고(rule_report)",
+             f"어긋남: {bad} {out[-400:]!r}" if bad else "훅 기록 → 횟수 · 0회 · 다시 볼 때 · 충돌 후보, 빼야 할 것은 빠짐 · 요청 글 숨김 · 쓴 것 없음")
+        # 기록이 없으면 0회 규칙을 단정하지 않는다
+        rc, out = run_tool("rule_report.py", "--log", str(Path(t, "none.txt")), extra_env=env)
+        ok_none = rc == 0 and "0건 / 목록 7건  (기간 안 기록이 없어" in out and "기록 파일이 없다" in out
+        # 머리말 검사: 날짜가 된 규칙은 알림(통과), 틀린 날짜는 오류
+        rc1, out1 = run_tool("lint_frontmatter.py", extra_env=env)
+        atom("r_never", "안쓰는말", "review_after: 2026-02-30\n")
+        rc2, out2 = run_tool("lint_frontmatter.py", extra_env=env)
+        ok = ok_none and rc1 == 0 and out1.count("[REVIEW]") == 1 and rc2 == 1 and out2.count("[DATE]") == 1
+        mark("OK" if ok else "FAIL", "22 기록 없음 · 다시 볼 날짜 검사",
+             "기록이 없으면 판단 안 함 · 날짜가 된 규칙은 알림 · 없는 날짜(02-30)는 오류" if ok else f"rc={rc},{rc1},{rc2} {out[-200:]!r} {out2[-200:]!r}")
+
+
 def check_mirrors():
     sys.path.insert(0, str(ROOT / "tools"))
     import sync_agent_docs  # noqa: E402
@@ -520,6 +580,8 @@ def check_gate():
 
 
 def main() -> int:
+    log = HOOKS / "_injection_log.txt"
+    log_before = log.read_bytes() if log.exists() else None
     check_compile()
     check_configs()
     with tempfile.TemporaryDirectory() as t:
@@ -534,6 +596,10 @@ def main() -> int:
     check_docs()
     check_open_items()
     check_team()
+    check_rule_report()
+    log_after = log.read_bytes() if log.exists() else None
+    mark("OK" if log_after == log_before else "FAIL", "22 자체검사가 주입 기록을 건드리지 않음",
+         "검사 전후 같음" if log_after == log_before else "검사 중 기록이 늘었다(다른 세션이 이 폴더에서 돌고 있으면 닫고 다시)")
     check_mirrors()
     check_gate()
     for state, item, note in results:

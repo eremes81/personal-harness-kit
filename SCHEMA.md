@@ -29,6 +29,7 @@ jit:                                  # 선택 · 있으면 build_manifest.py �
   score: 70                           #   새로 올릴 때의 점수(이미 있으면 기존 점수 유지)
   scores: {orchestrator: 50, worker: 75}   # 역할별 점수(MEMORY_INJECT_ROLE)
 related: [collab_rules]               # 선택 · 반드시 있는 atom 이름이어야 한다(검사기가 막음)
+review_after: 2026-07-05              # 선택 · 다시 볼 날짜. 지나도 주입은 계속되고 알림만 뜬다
 created: 2026-01-05                   # 선택 · 점수의 신규 보호 · 노후 감쇠에 쓴다
 manual_weight: 0                      # 선택 · 점수에 더하는 수동 가중치
 ---
@@ -98,6 +99,7 @@ metadata:
 | `tools/build_manifest.py` | atom 의 name · description · status · keywords · jit |
 | `tools/atom_autoscore.py` | 회고 본문 · atom 의 keywords · manual_weight · created |
 | `tools/lint_frontmatter.py` | 모든 필드(위 규칙) |
+| `tools/rule_report.py` | 주입 기록 · 주입 목록(개인 · 팀)의 regex · atom 의 review_after · related · created |
 | `tools/jit_check.py` | 주입 목록과 atom 파일 · MEMORY.md 색인의 어긋남, 팀 주입 목록(§8) |
 | `.claude/hooks/team_line.py` | `team_memory/users.md` 표 · `<이름>/context.md` · 팀 주입 목록 개수 (§8) |
 | `tools/lint_docs.py` · `tools/doc_index.py` · `tools/doc_status.py` | 문서의 name · title · layer · status · version · created · updated · parent · refs · superseded_by (§6), 올리기는 남은 일의 status 도 (§7) |
@@ -112,6 +114,7 @@ metadata:
 목록 갱신  python tools/build_manifest.py           (개인 · 팀 목록을 각각)
 검사       python tools/lint_frontmatter.py  →  python tools/jit_check.py
 점수       python tools/atom_autoscore.py           (리포트)  →  --apply (반영)
+보고       python tools/rule_report.py               (주입 횟수 · 0회 규칙 · 다시 볼 규칙 · 충돌 후보, 읽기 전용)
 새 문서    python tools/new_doc.py <layer> <name> "<제목>" --parent <위 문서>
 문서 검사  python tools/lint_docs.py  →  python tools/doc_index.py   (목차 · 위계도 다시 만들기)
 올리기     python tools/doc_status.py promote <문서>  →  --apply      (초안 → 확정)

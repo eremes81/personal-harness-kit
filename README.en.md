@@ -184,6 +184,7 @@ flowchart LR
 | `lint_frontmatter.py` | Frontmatter lint — required fields · allowed values · name = file name · regexes · `related` links · retro file names |
 | `jit_check.py` | Injection list check — broken paths · unregistered atoms · regexes · missing index entries · body length · standing-rule slot |
 | `atom_autoscore.py` | Re-scores atoms by how often they reappear in retros · recency · manual weight · new-atom protection · aging decay |
+| `rule_report.py` | Reports how often each rule was injected · how much text it added · rules never injected · rules past their review date (`review_after`) · conflict candidates (read-only) |
 | `extract_session_digest.py` | Summarizes the day's transcript and the retro inbox on one page (material for the daily retro) |
 | `retro_inbox.py` | Adds one line to the retro inbox for work · decisions done outside the conversation |
 | `sync_agent_docs.py` | Syncs `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` copies (+ skill list) |
@@ -393,6 +394,7 @@ One run of `python tools/kit_selfcheck.py` checks everything below. The hooks ru
 - **Live runs under four tools** — runs the injection hook with the input formats of Claude Code · Codex · Gemini CLI · Grok Build (for Gemini, down to whether the event name `BeforeAgent` comes back unchanged), and checks that empty input · broken JSON exit quietly
 - **Session-start hooks · compaction handoff** — role · retro reminder · repo sync output, and the compaction handoff self-test
 - **Memory system** — frontmatter lint (including whether it catches a deliberately broken atom), injection list = atom frontmatter, injection check (including that an atom awaiting promotion with a trailing comment is not flagged as missing, and that an unlisted atom is caught), score report, retro skill wiring, inbox → session digest
+- **Rule report** — counts straight from the log the real hook writes, leaves out rules not yet due and pairs linked by `related`, the frontmatter lint blocks an invalid date, and no prompt text from the log leaks into the report
 - **Safety hooks · open items** — 18 revert scenarios in a temporary git repository (what must be caught and what must not be), the session-start line, ledger frontmatter lint
 - **Document layers** — document lint (including whether it catches a document whose hierarchy is inverted), new document → passes lint, table of contents = frontmatter, promote (whether it blocks empty sections · a draft parent · open items) · retire (whether it blocks a replacement from another layer · deprecating a document that still has children, and whether retiring moves the children's parent)
 - **Team memory** — off by default (no team rules or member line in an empty personal project), team atom injection (only for matching requests · turning it off), identifying the person at session start (asks when there is no clue or two), `new_atom --team` → list → check, whether the checkers catch a missing team atom · a team → personal related

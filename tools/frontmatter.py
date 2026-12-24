@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 import re
+from datetime import date
 from pathlib import Path
 
 SKIP_FILES = {"MEMORY.md"}                   # 색인은 atom 이 아니다
@@ -127,6 +128,21 @@ def parse(text: str) -> dict | None:
 
 def read(path: Path) -> dict | None:
     return parse(path.read_text(encoding="utf-8"))
+
+
+def iso_date(v) -> date | None:
+    """YYYY-MM-DD 꼴이고 달력에 있는 날짜면 date, 아니면 None."""
+    s = str(v).strip()
+    try:
+        return date.fromisoformat(s) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", s) else None
+    except ValueError:
+        return None
+
+
+def review_due(meta: dict, today: date) -> date | None:
+    """다시 볼 날짜(review_after)가 오늘이거나 지났으면 그 날짜, 아니면 None."""
+    d = iso_date(meta.get("review_after", ""))
+    return d if d and d <= today else None
 
 
 def atom_files(mem: Path) -> list[Path]:
