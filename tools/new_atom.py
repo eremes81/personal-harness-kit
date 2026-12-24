@@ -102,7 +102,8 @@ def main(argv: list[str] | None = None) -> int:
             if value is not None:
                 lines.append(f"  {key}: {q(value)}")
     lines += [f"created: {date.today().isoformat()}", "manual_weight: 0", "---", ""]
-    path.write_text("\n".join(lines) + BODY[a.type].format(title=a.description), encoding="utf-8", newline="\n")
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + BODY[a.type].format(title=a.description))
     print(f"만듦: {path}")
 
     index = mem / "MEMORY.md"
@@ -116,7 +117,8 @@ def main(argv: list[str] | None = None) -> int:
             text = text[:m.start()] + block + text[m.end():].lstrip("\n")
         else:
             text = text.rstrip("\n") + "\n\n" + line + "\n"
-        index.write_text(text, encoding="utf-8", newline="\n")
+        with index.open("w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
         print("MEMORY.md 색인에 한 줄 추가")
     print("다음: python tools/build_manifest.py  →  python tools/lint_frontmatter.py")
     return 0

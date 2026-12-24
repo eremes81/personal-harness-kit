@@ -93,7 +93,8 @@ def _one(label: str, mem: Path, argv: list[str], **kw) -> int:
         same = json.loads(current or "{}").get("atoms") == new["atoms"] if current else False
         print(f"{label}주입 목록 {'= atom 머리말과 일치' if same else '≠ atom 머리말 — python tools/build_manifest.py 실행'} ({len(new['atoms'])}건, {mem})")
         return 0 if same else 1
-    path.write_text(text, encoding="utf-8", newline="\n")
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
     print(f"{label}주입 목록 {len(new['atoms'])}건 → {path}")
     for n in notes:
         print(f"  · {n}")

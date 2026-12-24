@@ -327,8 +327,9 @@ def check_docs():
             return run_tool("doc_status.py", *a, extra_env=env)
 
         def fill(p: Path):
-            p.write_text(re.sub(r"^(## .+)$", r"\1\n\n- 시험 내용", p.read_text(encoding="utf-8"), flags=re.M),
-                         encoding="utf-8", newline="\n")
+            contents = re.sub(r"^(## .+)$", r"\1\n\n- 시험 내용", p.read_text(encoding="utf-8"), flags=re.M)
+            with p.open("w", encoding="utf-8", newline="\n") as f:
+                f.write(contents)
 
         def text_of(name: str) -> str:
             return (d / f"{name}.md").read_text(encoding="utf-8")

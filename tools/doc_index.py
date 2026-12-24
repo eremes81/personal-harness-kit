@@ -105,7 +105,8 @@ def refresh(docs: Path) -> bool:
     current = target.read_text(encoding="utf-8").replace("\r\n", "\n") if target.exists() else ""
     if current == text:
         return False
-    target.write_text(text, encoding="utf-8", newline="\n")
+    with target.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
     return True
 
 
