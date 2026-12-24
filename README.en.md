@@ -330,6 +330,8 @@ Ask the agent 「사이드 프로젝트 일정 공유 도구 어디까지 했지
 > [!NOTE]
 > All four tools follow the same contract: "receive JSON on stdin, and add `hookSpecificOutput.additionalContext` from the stdout JSON to the context." So there is one set of hook files; only the config file and instruction file names differ per tool. Claude Code discovers skills by itself; the other tools look at the skill list at the end of `AGENTS.md` · `GEMINI.md`, then read and follow the `SKILL.md`.
 
+<a id="experimental-rule-catalog"></a>
+
 <details>
 <summary><b>Experimental: select rules by meaning, then fetch exact IDs (opt-in)</b></summary>
 
@@ -353,6 +355,8 @@ Pass the returned `manifest_sha256` using `--manifest-sha256` to reject a change
 - Both catalog descriptions and fetched rule bodies can contain private information. Use this only in a local, authorized project and ensure the model/session receiving the output is allowed to see it. No automatic upload or prompt logging is performed.
 
 </details>
+
+Minimum-version compatibility: Linux Python 3.8.20 passed all 48 kit checks, 40 diagnostics/backup/catalog tests and 8 retrieval regressions; Python 3.12.16 passed the same set. Remote CI outcomes on each OS must be verified separately.
 
 ### 2) Make it yours
 

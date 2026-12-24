@@ -354,6 +354,8 @@ python -B tools/rule_catalog.py fetch --memory-dir memory --role worker --ids pr
 
 </details>
 
+최소 버전 호환성: Linux Python 3.8.20에서 48개 자체검사, 진단·백업·규칙 선택 도구 40개 및 검색 채점기 회귀시험 8개를 실제 통과했습니다. Python 3.12.16도 동일하게 검사했으며, 운영체제별 원격 자동검사 결과는 별도로 확인해야 합니다.
+
 ### 2) 내 것으로 만들기
 
 ```bash

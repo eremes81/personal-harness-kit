@@ -320,6 +320,8 @@ python tools/kit_selfcheck.py      # すべての項目が ✅ なら準備完�
 > [!NOTE]
 > 4 つのツールとも「stdin で JSON を受け取り、stdout JSON の `hookSpecificOutput.additionalContext` をコンテキストに付ける」という同じ規約を使います。だからフックファイルは 1 組で、ツールごとに設定ファイルと指示ファイルの名前だけが違います。Claude Code はスキルを自分で見つけ、ほかのツールは `AGENTS.md` · `GEMINI.md` の末尾のスキル一覧を見て `SKILL.md` を読み、従います。
 
+**実験機能（任意）：** [規則の説明から ID を選択し、指定した本文だけを取得する](README.en.md#experimental-rule-catalog) 方法を英語版に記載しています。既定では有効になりません。
+
 ### 2) 自分のものにする
 
 ```bash

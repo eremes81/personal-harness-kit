@@ -320,6 +320,8 @@ Hãy hỏi tác tử 「사이드 프로젝트 일정 공유 도구 어디까지
 > [!NOTE]
 > Cả bốn công cụ theo cùng một quy ước: "nhận JSON qua stdin, và thêm `hookSpecificOutput.additionalContext` từ JSON trên stdout vào ngữ cảnh." Vì vậy chỉ có một bộ tệp hook; chỉ tên tệp cấu hình và tệp chỉ dẫn là khác nhau theo công cụ. Claude Code tự tìm skill; các công cụ khác xem danh sách skill ở cuối `AGENTS.md` · `GEMINI.md`, rồi đọc và làm theo `SKILL.md`.
 
+**Tính năng thử nghiệm (tùy chọn):** [chọn ID quy tắc từ mô tả rồi lấy nội dung đã chọn](README.en.md#experimental-rule-catalog) (hướng dẫn tiếng Anh). Tính năng này không bật mặc định.
+
 ### 2) Biến nó thành của bạn
 
 ```bash

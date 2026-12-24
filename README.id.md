@@ -320,6 +320,8 @@ Tanyakan ke agen 「사이드 프로젝트 일정 공유 도구 어디까지 했
 > [!NOTE]
 > Keempat alat memakai kontrak yang sama: 「menerima JSON lewat stdin, lalu menempelkan `hookSpecificOutput.additionalContext` dari JSON stdout ke konteks」. Karena itu berkas hook hanya satu set; yang berbeda per alat hanya nama berkas konfigurasi dan berkas instruksi. Claude Code menemukan skill sendiri, sedangkan alat lain melihat daftar skill di akhir `AGENTS.md` · `GEMINI.md` lalu membaca dan mengikuti `SKILL.md`.
 
+**Eksperimental (opsional):** [pilih ID aturan berdasarkan deskripsi, lalu ambil isi aturan secara eksplisit](README.en.md#experimental-rule-catalog) (panduan dalam bahasa Inggris). Fitur ini tidak aktif secara bawaan.
+
 ### 2) Jadikan milik Anda
 
 ```bash

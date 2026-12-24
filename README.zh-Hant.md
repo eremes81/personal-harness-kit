@@ -320,6 +320,8 @@ python tools/kit_selfcheck.py      # 所有項目都是 ✅ 就準備好了
 > [!NOTE]
 > 四個工具都使用同一約定：「從 stdin 接收 JSON，並把 stdout JSON 中的 `hookSpecificOutput.additionalContext` 附加到上下文」。因此鉤子檔案只有一套，各工具只是設定檔與指令檔的名稱不同。Claude Code 會自己找到技能，其他工具則查看 `AGENTS.md` · `GEMINI.md` 末尾的技能清單，讀取 `SKILL.md` 並依其執行。
 
+**實驗功能（選用）：** [根據規則描述選擇 ID，再依所選 ID 取得正文](README.en.md#experimental-rule-catalog)（英文說明）。預設不啟用。
+
 ### 2) 變成你自己的
 
 ```bash
