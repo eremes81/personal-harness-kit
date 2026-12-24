@@ -1,6 +1,6 @@
 # "Sudah dinyalakan" tidak sama dengan "berjalan"
 
-[한국어](case-enable.md) · [English](case-enable.en.md) · [日本語](case-enable.ja.md) · **Bahasa Indonesia** · [ไทย](case-enable.th.md) · [简体中文](case-enable.zh-Hans.md) · [繁體中文](case-enable.zh-Hant.md)
+[한국어](case-enable.md) · [English](case-enable.en.md) · [日本語](case-enable.ja.md) · **Bahasa Indonesia** · [Tiếng Việt](case-enable.vi.md) · [ไทย](case-enable.th.md) · [简体中文](case-enable.zh-Hans.md) · [繁體中文](case-enable.zh-Hant.md)
 
 [← Kapan aturan perlu dipensiunkan?](README.id.md) · [← README repositori](../../README.id.md)
 

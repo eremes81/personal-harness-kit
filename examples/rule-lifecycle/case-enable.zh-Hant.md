@@ -1,6 +1,6 @@
 # 「打開了」不等於「在運作」
 
-[한국어](case-enable.md) · [English](case-enable.en.md) · [日本語](case-enable.ja.md) · [Bahasa Indonesia](case-enable.id.md) · [ไทย](case-enable.th.md) · [简体中文](case-enable.zh-Hans.md) · **繁體中文**
+[한국어](case-enable.md) · [English](case-enable.en.md) · [日本語](case-enable.ja.md) · [Bahasa Indonesia](case-enable.id.md) · [Tiếng Việt](case-enable.vi.md) · [ไทย](case-enable.th.md) · [简体中文](case-enable.zh-Hans.md) · **繁體中文**
 
 [← 什麼時候該停用一條規則？](README.zh-Hant.md) · [← 儲存庫 README](../../README.zh-Hant.md)
 

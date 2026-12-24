@@ -1,6 +1,6 @@
 # 什麼時候該停用一條規則？
 
-[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · [简体中文](README.zh-Hans.md) · **繁體中文**
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [简体中文](README.zh-Hans.md) · **繁體中文**
 
 [← 儲存庫 README](../../README.zh-Hant.md)
 

@@ -1,6 +1,6 @@
 # 什么时候该停用一条规则？
 
-[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · **简体中文** · [繁體中文](README.zh-Hant.md)
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · **简体中文** · [繁體中文](README.zh-Hant.md)
 
 [← 仓库 README](../../README.zh-Hans.md)
 

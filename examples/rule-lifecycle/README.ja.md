@@ -1,6 +1,6 @@
 # ルールはいつ廃止する？
 
-[한국어](README.md) · [English](README.en.md) · **日本語** · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[한국어](README.md) · [English](README.en.md) · **日本語** · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 [← リポジトリの README](../../README.ja.md)
 

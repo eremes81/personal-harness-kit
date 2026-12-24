@@ -1,6 +1,6 @@
 # "Turned on" is not "working"
 
-[한국어](case-enable.md) · **English** · [日本語](case-enable.ja.md) · [Bahasa Indonesia](case-enable.id.md) · [ไทย](case-enable.th.md) · [简体中文](case-enable.zh-Hans.md) · [繁體中文](case-enable.zh-Hant.md)
+[한국어](case-enable.md) · **English** · [日本語](case-enable.ja.md) · [Bahasa Indonesia](case-enable.id.md) · [Tiếng Việt](case-enable.vi.md) · [ไทย](case-enable.th.md) · [简体中文](case-enable.zh-Hans.md) · [繁體中文](case-enable.zh-Hant.md)
 
 [← When should a rule be retired?](README.en.md) · [← Repository README](../../README.en.md)
 

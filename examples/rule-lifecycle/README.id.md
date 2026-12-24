@@ -1,6 +1,6 @@
 # Kapan aturan perlu dipensiunkan?
 
-[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **Bahasa Indonesia** · [ไทย](README.th.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · **Bahasa Indonesia** · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 [← README repositori](../../README.id.md)
 

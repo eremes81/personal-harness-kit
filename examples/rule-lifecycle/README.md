@@ -1,6 +1,6 @@
 # 규칙은 언제 버리나?
 
-**한국어** · [English](README.en.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · [ไทย](README.th.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+**한국어** · [English](README.en.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 [← 저장소 README](../../README.md)
 

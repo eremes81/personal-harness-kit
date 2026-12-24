@@ -1,6 +1,6 @@
 # เมื่อไรควรเลิกใช้กฎ?
 
-[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · **ไทย** · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · **ไทย** · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
 
 [← README ของรีโพซิทอรี](../../README.th.md)
 
