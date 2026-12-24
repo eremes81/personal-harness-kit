@@ -30,3 +30,7 @@ jobs:
           python-version: "3.12"
       - name: kit selfcheck
         run: python tools/kit_selfcheck.py
+      - name: retrieval scorer and scoped matching regression
+        run: |
+          python -m unittest discover -s benchmarks/rule_retrieval_v1 -p test_metrics.py
+          python -m unittest discover -s benchmarks/rule_retrieval_v2 -p test_scoped.py

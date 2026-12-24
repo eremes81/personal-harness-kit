@@ -64,6 +64,9 @@ def build(mem: Path, reset: bool = False, files: list[Path] | None = None,
         entry = {"name": name, "path": p.relative_to(mem).as_posix(), "regex": str(regex),
                  "score": float(jit.get("score", default_score)),
                  "description": str(meta.get("description", ""))}
+        for key in ("intent_regex", "exclude_regex"):
+            if key in jit:
+                entry[key] = jit[key]
         if isinstance(jit.get("scores"), dict):
             entry["scores"] = jit["scores"]
         prev = old_by_name.get(name)

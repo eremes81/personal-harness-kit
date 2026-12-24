@@ -98,6 +98,31 @@ def safe_log(hits: list, prompt: str) -> None:
         pass
 
 
+def atom_matches(atom: dict, prompt: str) -> bool:
+    """Legacy regex on full prompt, or opt-in subject + intent - exclusion in one scope."""
+    rx = atom["regex"]
+    fields = ("intent_regex", "exclude_regex")
+    if not any(k in atom for k in fields):
+        return bool(re.search(rx, prompt, re.IGNORECASE))
+
+    # Split explicit punctuation only; this is not natural-language scope resolution.
+    # Invalid optional configuration disables this atom, not unrelated atoms.
+    patterns = {}
+    for k in fields:
+        if k in atom:
+            value = atom[k]
+            if not isinstance(value, str) or not value.strip():
+                return False
+            patterns[k] = re.compile(value, re.IGNORECASE)
+    subject = re.compile(rx, re.IGNORECASE)
+    intent, exclude = patterns.get("intent_regex"), patterns.get("exclude_regex")
+    for scope in re.split(r"[.!?。！？;；\r\n]+", prompt):
+        if subject.search(scope) and (intent is None or intent.search(scope)):
+            if exclude is None or not exclude.search(scope):
+                return True
+    return False
+
+
 def main() -> None:
     try:
         # Windows stdin UTF-8 강제 (한글 prompt 처리)
@@ -180,9 +205,9 @@ def main() -> None:
         if role_score(atom) <= 0:
             continue
         try:
-            if re.search(atom["regex"], prompt, re.IGNORECASE):
+            if atom_matches(atom, prompt):
                 matches.append(atom)
-        except re.error:
+        except (re.error, TypeError, KeyError):
             continue
 
     if not matches:

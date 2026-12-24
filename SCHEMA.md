@@ -26,6 +26,8 @@ status: pending                       # 선택 · pending = 승격 대기(주입
 keywords: [사이드 프로젝트, 일정 공유]   # 선택 · jit.regex 가 없을 때 정규식을 만든다 · 점수 매칭에 더한다
 jit:                                  # 선택 · 있으면 build_manifest.py 가 주입 목록에 올린다
   regex: "사이드 프로젝트|일정 공유"     #   주입 조건(정규식). 상시 주입은 "."
+  # intent_regex: "확인|검사"          #   선택 · 같은 구간에서 추가로 맞아야 하는 정규식
+  # exclude_regex: "하지 마|하지 말"   #   선택 · 같은 구간에서 맞으면 제외
   score: 70                           #   새로 올릴 때의 점수(이미 있으면 기존 점수 유지)
   scores: {orchestrator: 50, worker: 75}   # 역할별 점수(MEMORY_INJECT_ROLE)
 related: [collab_rules]               # 선택 · 반드시 있는 atom 이름이어야 한다(검사기가 막음)
@@ -91,11 +93,24 @@ metadata:
 }
 ```
 
+### 선택형 구간별 조건 (호환성 유지)
+
+`jit.intent_regex`와 `jit.exclude_regex`는 선택 항목이며, 머리말에서 주입 목록의 같은 이름으로 복사합니다. 하나라도 있으면 입력을 마침표, 물음표, 느낌표, 세미콜론(한·중·일 전각 포함) 및 줄바꿈에서 나눕니다. 한 구간 안에서 기본 `regex`가 맞고, 지정한 `intent_regex`도 맞으며, 지정한 `exclude_regex`는 맞지 않아야 합니다. 어느 구간 하나가 조건을 채우면 해당 atom이 후보가 됩니다. 둘 다 없으면 기존의 전체 입력에 대한 regex 검색 그대로입니다. 우선순위와 max_matches, max_atom_body는 바뀌지 않습니다.
+
+```console
+python tools/new_atom.py feedback data_check "데이터 검사" --regex "데이터|data" --intent-regex "검사|validate" --exclude-regex "하지 마|do not"
+python tools/build_manifest.py
+python tools/lint_frontmatter.py
+python tools/jit_check.py
+```
+
+두 새 조건은 비어 있지 않은 정규식 문자열이어야 하며 기본 regex 또는 keywords와 함께 사용합니다. 새 플래그에서 큰따옴표·줄바꿈을 거부합니다(간단한 머리말 파서 한계). 깨진 조건은 검사에서 오류가 되고 훅에서는 그 atom만 제외합니다. 이는 문법 분석이나 의미 검색이 아닙니다. 한 구간 안에서 무관한 의도가 섞이거나 부정이 겹치면 오탐·누락이 가능합니다. rule_report와 atom_autoscore의 문자열 기반 중복·회고 지표는 여전히 기본 regex/keywords 중심의 참고 자료입니다. 정확한 전달 여부는 훅 출력으로 확인하세요. [벤치마크 비교](benchmarks/rule_retrieval_v2/README.md).
+
 ## 4. 도구가 읽는 필드
 
 | 도구 | 읽는 것 |
 |---|---|
-| `.claude/hooks/inject_memory.py` | 주입 목록(개인 · 팀)의 regex · score · scores · path, config |
+| `.claude/hooks/inject_memory.py` | 주입 목록(개인 · 팀)의 regex · intent_regex · exclude_regex · score · scores · path, config |
 | `tools/build_manifest.py` | atom 의 name · description · status · keywords · jit |
 | `tools/atom_autoscore.py` | 회고 본문 · atom 의 keywords · manual_weight · created |
 | `tools/lint_frontmatter.py` | 모든 필드(위 규칙) |

@@ -28,6 +28,8 @@ The public edition of the harness a game designer with 24 years in the industry 
 
 **How well does it retrieve rules?** [Compare the actual hook on 100 fixed prompts](benchmarks/rule_retrieval_v1/README.en.md), with no-context and load-all baselines, precision, recall and failure cases.
 
+[Scoped retrieval comparison on 100 + 72 frozen prompts](benchmarks/rule_retrieval_v2/README.en.md) (opt-in matcher, synthetic evaluation, not independent or blind).
+
 ---
 
 ## 🚀 5-minute quickstart: verify your first rule

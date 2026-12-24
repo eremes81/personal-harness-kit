@@ -72,6 +72,23 @@ def wscore(a):
     return sc.get("worker", a.get("score", 0))
 
 
+def bad_patterns(atoms):
+    result = []
+    for atom in atoms:
+        for key in ("regex", "intent_regex", "exclude_regex"):
+            if key != "regex" and key not in atom:
+                continue
+            value = atom.get(key, "")
+            if key != "regex" and (not isinstance(value, str) or not value.strip()):
+                result.append((atom.get("name"), f"{key}: 비어 있지 않은 정규식 필요"))
+                continue
+            try:
+                re.compile(value, re.IGNORECASE)
+            except (re.error, TypeError) as e:
+                result.append((atom.get("name"), f"{key}: {e}"))
+    return result
+
+
 def _check_team(team: Path, personal_atoms: list, mx: int) -> int:
     """7. 팀 주입 목록(SCHEMA.md §8) — 경로 실존 · 빠진 팀 atom · 정규식 · 개인과 합친 크라우딩."""
     files = {p.resolve() for p in fm.team_atom_files(team) if _injectable(p)}
@@ -85,12 +102,7 @@ def _check_team(team: Path, personal_atoms: list, mx: int) -> int:
     broken = [(a.get("name"), a.get("path")) for a in tatoms if not (team / a.get("path", "")).exists()]
     covered = {(team / a.get("path", "")).resolve() for a in tatoms}
     missing = sorted(f.stem for f in files - covered)
-    bad_rx = []
-    for a in tatoms:
-        try:
-            re.compile(a.get("regex", ""))
-        except re.error as e:
-            bad_rx.append((a.get("name"), str(e)))
+    bad_rx = bad_patterns(tatoms)
     print(f"7. 팀 주입 목록    목록 {len(tatoms)}건 · 깨진 경로 {len(broken)}건 · 빠진 팀 atom {len(missing)}건 · "
           f"깨진 정규식 {len(bad_rx)}건  ({team})")
     problems = len(broken) + len(missing) + len(bad_rx)
@@ -134,12 +146,7 @@ def main() -> int:
         print(f"   ❌ {name}  ← 이 atom 은 절대 주입되지 않는다")
 
     # 3. regex 가 컴파일되는가 (깨지면 그 atom 만 조용히 죽는다)
-    bad_rx = []
-    for a in atoms:
-        try:
-            re.compile(a.get("regex", ""))
-        except re.error as e:
-            bad_rx.append((a.get("name"), str(e)))
+    bad_rx = bad_patterns(atoms)
     print(f"3. regex 문법      깨진 정규식 {len(bad_rx)}건")
     for n, e in bad_rx:
         problems += 1

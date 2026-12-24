@@ -49,6 +49,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("name", help="파일 이름 겸 atom 이름(영문 · 숫자 · _ · - · 한글)")
     ap.add_argument("description", help="한 줄 요약")
     ap.add_argument("--regex", default="", help="주입 조건 정규식")
+    ap.add_argument("--intent-regex", default=None, help="같은 문장 구간의 작업 의도 조건")
+    ap.add_argument("--exclude-regex", default=None, help="같은 문장 구간을 제외하는 조건")
     ap.add_argument("--keywords", default="", help="쉼표로 나눈 키워드(정규식 대신)")
     ap.add_argument("--score", type=float, default=None, help="주입 점수(기본 개인 50 · 팀 60)")
     ap.add_argument("--scope", default=None, help="범위 표기(기본 개인 · --team 이면 팀)")
@@ -76,6 +78,17 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[!] 이미 있습니다: {path}")
         return 2
     kws = [k.strip() for k in a.keywords.split(",") if k.strip()]
+    for key, value in (("intent_regex", a.intent_regex), ("exclude_regex", a.exclude_regex)):
+        if value is None:
+            continue
+        if not (a.regex or kws) or not value.strip() or any(c in value for c in ('"', "\n", "\r")):
+            print(f"[!] {key}: 비어 있거나 머리말에 쓸 수 없는 조건, 또는 기본 조건 없음")
+            return 2
+        try:
+            re.compile(value, re.IGNORECASE)
+        except re.error as e:
+            print(f"[!] {key}: {e}")
+            return 2
     lines = ["---", f"name: {a.name}", f"description: {q(a.description)}", f"scope: {a.scope}",
              "metadata:", "  node_type: memory", f"  type: {a.type}", "  originSessionId: <세션 ID>",
              f"  modified: {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')}"]
@@ -85,6 +98,9 @@ def main(argv: list[str] | None = None) -> int:
         lines.append("keywords: [" + ", ".join(kws) + "]")
     if a.regex or kws:
         lines += ["jit:"] + ([f"  regex: {q(a.regex)}"] if a.regex else []) + [f"  score: {a.score:g}"]
+        for key, value in (("intent_regex", a.intent_regex), ("exclude_regex", a.exclude_regex)):
+            if value is not None:
+                lines.append(f"  {key}: {q(value)}")
     lines += [f"created: {date.today().isoformat()}", "manual_weight: 0", "---", ""]
     path.write_text("\n".join(lines) + BODY[a.type].format(title=a.description), encoding="utf-8", newline="\n")
     print(f"만듦: {path}")
