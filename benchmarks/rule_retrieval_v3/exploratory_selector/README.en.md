@@ -21,7 +21,7 @@ python benchmarks/rule_retrieval_v3/exploratory_selector/score.py --json selecto
 
 See [ranked output](predictions.psv), [score](results.json), and PROTOCOL.sha256. The script verifies exact alignment of prompt-only material with the frozen cases, known six IDs, ordering, completeness and no duplicate predictions. It separately calculates uncapped and first-three metrics and deliberately checks an incorrect-output control.
 
-## Proposed next-stage architecture (not implemented)
+## Original proposed next-stage architecture (see CLI replay below)
 
 1. Present only compact rule descriptors and opaque stable IDs; avoid injecting every body into the initial prompt.
 2. Ask the authorized model to submit a structured ranked list of candidate IDs. Validate schema, known IDs, uniqueness, role scope and a hard budget before any retrieval. Treat candidates as untrusted suggestions, not permission to act.
@@ -29,3 +29,13 @@ See [ranked output](predictions.psv), [score](results.json), and PROTOCOL.sha256
 4. Test on separately curated, human-checked unseen tasks **one request at a time without category hints**, measure actual end-to-end body delivery, latency, cost and compliance versus deterministic baseline at equal budget. Confirm app integration, fail-closed access boundary, and no unnecessary paid calls.
 
 None of these proposed runtime features is included in the scored output.
+
+## Optional catalog/fetch replay (implemented; separate from the selector score)
+
+The optional CLI now implements the read-only catalog and ID fetch, but not model selection or hook integration. Run from the repository root:
+
+```console
+python -B benchmarks/rule_retrieval_v3/exploratory_selector/replay_catalog.py
+```
+
+On Windows/Python 3.13.15, replaying the frozen predictions through the actual CLI retrieved 75 exact synthetic rule bodies across 51 nonempty requests; 66/72 exact sets, 75/81 recall, no false positives. All six four-ID requests were rejected atomically before an explicit first-three retry. The catalog JSON was 1,191 characters and the 51 successful fetch JSON responses totaled 25,948 characters (including envelopes, excluding the final newline). These are replayed CLI responses, not agent context, token counts, or measured live selector cost. Empty selections make no fetch.
