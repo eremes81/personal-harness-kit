@@ -452,3 +452,5 @@ personal-harness-kit/
 ## 📜 授權
 
 MIT — [`LICENSE`](LICENSE)。可自由使用、修改和分享。
+
+實際用戶端規則傳遞驗證（選用）：[步驟與實測結果（英文）](benchmarks/live_client/README.en.md)

@@ -49,3 +49,5 @@ jobs:
           python -m unittest discover -s benchmarks/rule_retrieval_v2 -p test_scoped.py
       - name: Replay frozen semantic IDs through bounded catalog fetch (no model calls)
         run: python -B benchmarks/rule_retrieval_v3/exploratory_selector/replay_catalog.py
+      - name: Offline synthetic client delivery controls
+        run: python -B tools/live_client_probe.py

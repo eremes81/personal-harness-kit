@@ -488,3 +488,5 @@ personal-harness-kit/
 ## 📜 License
 
 MIT — [`LICENSE`](LICENSE). Use it, modify it and share it freely.
+
+Optional real-client delivery probe: [Procedure and observed results](benchmarks/live_client/README.en.md)

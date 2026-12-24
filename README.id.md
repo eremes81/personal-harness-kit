@@ -452,3 +452,5 @@ personal-harness-kit/
 ## 📜 Lisensi
 
 MIT — [`LICENSE`](LICENSE). Bebas dipakai, diubah, dan dibagikan.
+
+Uji pengiriman aturan pada klien nyata (opsional): [prosedur dan hasil (Inggris)](benchmarks/live_client/README.en.md)

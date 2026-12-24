@@ -452,3 +452,5 @@ personal-harness-kit/
 ## 📜 ライセンス
 
 MIT — [`LICENSE`](LICENSE)。自由に使い、直し、共有してください。
+
+実際のクライアントでのルール配信検証（任意）: [手順と実測結果（英語）](benchmarks/live_client/README.en.md)

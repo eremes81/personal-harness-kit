@@ -486,3 +486,5 @@ personal-harness-kit/
 ## 📜 라이선스
 
 MIT — [`LICENSE`](LICENSE). 자유롭게 쓰고, 고치고, 나눠 쓰세요.
+
+실제 모델 전달 검증(선택 실행): [CLI 검증 절차와 실측 결과](benchmarks/live_client/README.md)

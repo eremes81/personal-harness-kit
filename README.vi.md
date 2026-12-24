@@ -452,3 +452,5 @@ personal-harness-kit/
 ## 📜 Giấy phép
 
 MIT — [`LICENSE`](LICENSE). Tự do sử dụng, sửa đổi và chia sẻ.
+
+Kiểm tra truyền quy tắc trên ứng dụng thực tế (tùy chọn): [quy trình và kết quả (tiếng Anh)](benchmarks/live_client/README.en.md)
