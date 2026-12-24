@@ -9,6 +9,7 @@ import math
 import re
 import stat
 import sys
+import unicodedata
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 sys.dont_write_bytecode = True
@@ -16,7 +17,7 @@ import frontmatter  # noqa: E402
 
 MANIFEST = "_jit_manifest.json"
 ROLES = ("worker", "orchestrator")
-ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
+ID = re.compile(r"[\w-]{1,128}")
 MAX_MANIFEST_BYTES = 2 * 1024 * 1024
 MAX_DESCRIPTOR_CHARS = 512
 MAX_RULE_CHARS = 6000
@@ -139,11 +140,11 @@ def load_catalog(mem, role):
         if not isinstance(entry, dict):
             fail("invalid_manifest")
         name, description = entry.get("name"), entry.get("description")
-        if (not isinstance(name, str) or not ID.fullmatch(name) or name.casefold() in seen
+        if (not isinstance(name, str) or not ID.fullmatch(name) or unicodedata.normalize("NFC", name.casefold()) in seen
                 or not isinstance(description, str) or not description.strip()
                 or len(description) > MAX_DESCRIPTOR_CHARS or not description.isprintable()):
             fail("invalid_manifest")
-        seen.add(name.casefold())
+        seen.add(unicodedata.normalize("NFC", name.casefold()))
         # Validate path *syntax* in the entire index, without reading rule files.
         # Physical containment and file metadata are checked only for selected IDs.
         path = atom_path(mem, entry.get("path"), name)
@@ -238,7 +239,7 @@ def main():
         p.add_argument("--role", choices=ROLES, help="override manifest's default role")
         p.add_argument("--budget-chars", type=bounded, default=default, help="complete JSON character budget")
         if command == "fetch":
-            p.add_argument("--ids", nargs="+", required=True, help="exact indexed rule IDs")
+            p.add_argument("--ids", nargs="+", action="append", required=True, help="exact indexed rule IDs (repeatable)")
             p.add_argument("--manifest-sha256", help="reject if manifest changed since listing")
     args = parser.parse_args()
     try:
@@ -247,7 +248,8 @@ def main():
         if args.command == "list":
             result = list_rules(eligible, role, count, chars, digest, args.budget_chars)
         else:
-            result = fetch_rules(mem, eligible, role, count, chars, digest, args.ids, args.budget_chars,
+            ids = [name for group in args.ids for name in group]
+            result = fetch_rules(mem, eligible, role, count, chars, digest, ids, args.budget_chars,
                                  args.manifest_sha256)
         out = encode(result)
         if len(out) > args.budget_chars:

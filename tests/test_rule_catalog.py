@@ -33,7 +33,7 @@ class CatalogTests(unittest.TestCase):
 
     def add(self, name, score=30, body=None, desc=None, **scores):
         body = body or self.rule(name)
-        (self.mem / (name + ".md")).write_text(body, encoding="utf-8")
+        (self.mem / (name + ".md")).write_bytes(body.encode("utf-8"))
         atom = {"name": name, "description": desc or f"descriptor for {name}", "path": name + ".md",
                 "score": score, "regex": "."}
         if scores:
@@ -129,12 +129,25 @@ class CatalogTests(unittest.TestCase):
 
     def test_duplicate_selection_and_manifest_names(self):
         self.rejected("duplicate_id", "fetch", "--ids", "alpha", "alpha")
+        self.rejected("duplicate_id", "fetch", "--ids", "alpha", "--ids", "alpha")
         self.data["atoms"].append(dict(self.data["atoms"][0]))
         self.write()
         self.rejected("invalid_manifest", "list")
 
     def test_case_aliases_in_manifest(self):
         self.data["atoms"].append(dict(self.data["atoms"][0], name="BETA", path="BETA.md"))
+        self.write()
+        self.rejected("invalid_manifest", "list")
+
+    def test_unicode_names_and_normalization_aliases(self):
+        self.add("한글_규칙")
+        self.add("-rule")
+        self.write()
+        result = self.ok("fetch", "--ids=-rule", "--ids", "한글_규칙")
+        self.assertEqual([r["id"] for r in result["rules"]], ["-rule", "한글_규칙"])
+        import unicodedata
+        nfd = unicodedata.normalize("NFD", "한글_규칙")
+        self.data["atoms"].append(dict(self.data["atoms"][-2], name=nfd, path=nfd + ".md"))
         self.write()
         self.rejected("invalid_manifest", "list")
 
