@@ -1,0 +1,32 @@
+{
+  "invoice_check": {
+    "regex": "\\b(?:invoic\\w*|bill(?:ing)? statements?|supplier bills?|vendor bills?|tax receipts?)\\b|청구\\s*(?:서|내역|금액)|세금\\s*계산서|거래\\s*명세서|請求(?:書|明細)|インボイス",
+    "intent_regex": "\\b(?:check\\w*|verif\\w*|reconcil\\w*|audit\\w*|calculat\\w*|recalculat\\w*|sum\\w*|total\\w*|validat\\w*|cross[- ]?check\\w*)\\b|검사|검증|확인|대조|정산|합산|합계|계산|재계산|점검|照合|検算|検証|監査|確認|計算|集計|合計",
+    "exclude_regex": "\\b(?:do not|don['’]t|not asking|out of scope|no need to|not required|leave alone|rather than|instead of|without (?:changing|modifying|translating|upgrading|checking|reviewing|auditing|cleaning|reporting))\\b|하지\\s*마|하지\\s*말|할\\s*필요\\s*없|하지\\s*않|제외|건드리지\\s*말|しない(?:で)?|不要|対象外|除外|せず"
+  },
+  "access_review": {
+    "regex": "\\b(?:access (?:rights?|permissions?|control|review)|permissions?|privileges?|entitlements?|role assignments?|authorization|ACLs?|RBAC)\\b|접근\\s*권한|권한|접근\\s*제어|접근\\s*승인|최소\\s*권한|アクセス権|権限|アクセス制御|認可|最小権限",
+    "intent_regex": "\\b(?:audit\\w*|review\\w*|approv\\w*|revok\\w*|grant\\w*|restrict\\w*|remov\\w*|validat\\w*|verif\\w*|assess\\w*)\\b|감사|검토|승인|철회|회수|취소|부여|제한|검증|점검|監査|審査|承認|取消|取り消|剥奪|付与|制限|見直|検証",
+    "exclude_regex": "\\b(?:do not|don['’]t|not asking|out of scope|no need to|not required|leave alone|rather than|instead of|without (?:changing|modifying|translating|upgrading|checking|reviewing|auditing|cleaning|reporting))\\b|하지\\s*마|하지\\s*말|할\\s*필요\\s*없|하지\\s*않|제외|건드리지\\s*말|しない(?:で)?|不要|対象外|除外|せず"
+  },
+  "dependency_upgrade": {
+    "regex": "\\b(?:dependenc\\w*|packages?|librar(?:y|ies)|modules?|frameworks?|lockfiles?|SDKs?|npm|pip|Maven|NuGet)\\b|의존성|종속성|패키지|라이브러리|모듈|프레임워크|依存(?:関係|パッケージ)|パッケージ|ライブラリ|モジュール|フレームワーク",
+    "intent_regex": "\\b(?:upgrad\\w*|updat\\w*|bump\\w*|migrat\\w*|version[- ]?up|new version|version change|changelog|release notes?|lockfile change)\\b|업그레이드|업데이트|갱신|버전\\s*(?:변경|상향|올리|업|교체)|마이그레이션|更新|アップグレード|アップデート|バージョン\\s*(?:変更|アップ|引き上げ)|移行",
+    "exclude_regex": "\\b(?:do not|don['’]t|not asking|out of scope|no need to|not required|leave alone|rather than|instead of|without (?:changing|modifying|translating|upgrading|checking|reviewing|auditing|cleaning|reporting))\\b|하지\\s*마|하지\\s*말|할\\s*필요\\s*없|하지\\s*않|제외|건드리지\\s*말|しない(?:で)?|不要|対象外|除外|せず"
+  },
+  "localization_export": {
+    "regex": "\\b(?:locali[sz]\\w*|locales?|UI strings?|UI text|interface text|interface labels?|display strings?|string tables?|language packs?|translation files?|resource strings?)\\b|현지화|로컬라이[징즈]|UI\\s*(?:텍스트|문자열|문구|번역)|화면\\s*(?:문구|문자열)|문자열\\s*테이블|번역\\s*파일|ローカライズ|ローカリゼーション|UI\\s*(?:文字列|文言|テキスト|翻訳)|画面\\s*(?:文言|文字列)|言語ファイル|翻訳ファイル",
+    "intent_regex": "\\b(?:translat\\w*|locali[sz](?:e|es|ed|ing)|export\\w*|extract\\w*)\\b|번역|현지화|로컬라이징|내보내|추출|옮겨|翻訳|ローカライズ(?:する|して)|訳(?:す|して|し)|書き出|エクスポート|抽出",
+    "exclude_regex": "\\b(?:do not|don['’]t|not asking|out of scope|no need to|not required|leave alone|rather than|instead of|without (?:changing|modifying|translating|upgrading|checking|reviewing|auditing|cleaning|reporting))\\b|하지\\s*마|하지\\s*말|할\\s*필요\\s*없|하지\\s*않|제외|건드리지\\s*말|しない(?:で)?|不要|対象外|除外|せず"
+  },
+  "incident_summary": {
+    "regex": "\\b(?:incidents?|outages?|disruptions?|service interruptions?|production failures?|service failures?|postmortems?|incident handoffs?)\\b|장애|인시던트|사고\\s*(?:보고|상태|경위)|서비스\\s*(?:중단|장애)|운영\\s*사고|インシデント|障害|サービス停止|事故報告|運用事故",
+    "intent_regex": "\\b(?:summari[sz]\\w*|report\\w*|document\\w*|draft\\w*|prepar\\w*|compil\\w*|handoff|hand[- ]?over|timeline|status update|write|reconstruct\\w*)\\b|요약|보고서\\s*작성|보고|상황\\s*정리|경과\\s*정리|정리|인계|타임라인|일지\\s*작성|時系列|要約|報告|まとめ|引き継|作成|経緯",
+    "exclude_regex": "\\b(?:do not|don['’]t|not asking|out of scope|no need to|not required|leave alone|rather than|instead of|without (?:changing|modifying|translating|upgrading|checking|reviewing|auditing|cleaning|reporting))\\b|하지\\s*마|하지\\s*말|할\\s*필요\\s*없|하지\\s*않|제외|건드리지\\s*말|しない(?:で)?|不要|対象外|除外|せず"
+  },
+  "dataset_nulls": {
+    "regex": "\\b(?:nulls?|missing (?:values?|data|entries?|fields?)|blank (?:values?|cells?|entries?|fields?)|empty (?:cells?|fields?|values?)|NaNs?|NA values?|missingness|incomplete records?)\\b|결측(?:치|값)|누락(?:\\s*(?:값|치|데이터|필드))?|빈\\s*(?:값|셀|칸|필드)|널\\s*값|欠損値|欠測|空欄|空セル|欠落(?:値|データ)|NULL",
+    "intent_regex": "\\b(?:inspect\\w*|check\\w*|clean\\w*|audit\\w*|validat\\w*|verif\\w*|detect\\w*|identif\\w*|flag\\w*|fill\\w*|imput\\w*|normaliz\\w*|normalis\\w*|distinguish\\w*|handl\\w*)\\b|검사|점검|검증|확인|정리|정제|처리|찾|구분|채워|대체|補完|検査|検証|点検|確認|検出|処理|整形|区別|洗い出|クリーニング",
+    "exclude_regex": "\\b(?:do not|don['’]t|not asking|out of scope|no need to|not required|leave alone|rather than|instead of|without (?:changing|modifying|translating|upgrading|checking|reviewing|auditing|cleaning|reporting))\\b|하지\\s*마|하지\\s*말|할\\s*필요\\s*없|하지\\s*않|제외|건드리지\\s*말|しない(?:で)?|不要|対象外|除外|せず"
+  }
+}
