@@ -1,0 +1,6363 @@
+{
+  "cases_sha256": "247869ebd53d674368f340c93ccb218a0ca3069cc74b21d4bea7a6f470f760e5",
+  "rule_hashes": {
+    "specs.md": "ad33ce69fc41ea4f6a410276947684a53f9e77a4e167b3f7f39c47f0fd0d2d42",
+    "rules.json": "b43cb9644b406ab06f9b746dc27c89fb198fdabe8e860dd2ab382198ec54aa16",
+    "candidate.json": "48928c27f5614b647f38b8ceeb5fae687453d3cf2fc5e0d6d769f0d87c746765"
+  },
+  "hook_sha256": "bd6b2c5dcb2ccbb81ed30c63f1898aee9d06c9ca503df89424b0371a26a6da4e",
+  "max_matches": 3,
+  "max_atom_body": 6000,
+  "corruption_control": {
+    "delivered": [],
+    "logged": [
+      "invoice_check",
+      "access_review",
+      "dependency_upgrade",
+      "localization_export",
+      "incident_summary",
+      "dataset_nulls"
+    ],
+    "chars": 724,
+    "log_only": [
+      "access_review",
+      "dataset_nulls",
+      "dependency_upgrade",
+      "incident_summary",
+      "invoice_check",
+      "localization_export"
+    ],
+    "body_only": [],
+    "context_sha256": "71498e26a5911ef70a0876d38401d55a45ca0b81dca72d2e4da8dbb7ca842925"
+  },
+  "summary": {
+    "none": {
+      "queries": 72,
+      "tp": 0,
+      "fp": 0,
+      "fn": 81,
+      "precision": null,
+      "recall": 0.0,
+      "exact": 21,
+      "exact_rate": 0.2916666666666667,
+      "negative_queries": 21,
+      "negative_queries_with_fp": 0,
+      "negative_query_fp_rate": 0.0,
+      "no_bodies": 72,
+      "context_chars": 0,
+      "log_only": 0,
+      "body_only": 0
+    },
+    "all_uncapped": {
+      "queries": 72,
+      "tp": 81,
+      "fp": 351,
+      "fn": 0,
+      "precision": 0.1875,
+      "recall": 1.0,
+      "exact": 0,
+      "exact_rate": 0.0,
+      "negative_queries": 21,
+      "negative_queries_with_fp": 21,
+      "negative_query_fp_rate": 1.0,
+      "no_bodies": 0,
+      "context_chars": 109368,
+      "log_only": 0,
+      "body_only": 0
+    },
+    "baseline": {
+      "queries": 72,
+      "tp": 22,
+      "fp": 14,
+      "fn": 59,
+      "precision": 0.6111111111111112,
+      "recall": 0.2716049382716049,
+      "exact": 17,
+      "exact_rate": 0.2361111111111111,
+      "negative_queries": 21,
+      "negative_queries_with_fp": 12,
+      "negative_query_fp_rate": 0.5714285714285714,
+      "no_bodies": 37,
+      "context_chars": 8942,
+      "log_only": 0,
+      "body_only": 0,
+      "gold_cap_omitted": 0
+    },
+    "aliases": {
+      "queries": 72,
+      "tp": 33,
+      "fp": 19,
+      "fn": 48,
+      "precision": 0.6346153846153846,
+      "recall": 0.4074074074074074,
+      "exact": 20,
+      "exact_rate": 0.2777777777777778,
+      "negative_queries": 21,
+      "negative_queries_with_fp": 13,
+      "negative_query_fp_rate": 0.6190476190476191,
+      "no_bodies": 28,
+      "context_chars": 13207,
+      "log_only": 0,
+      "body_only": 0,
+      "gold_cap_omitted": 0
+    },
+    "scoped": {
+      "queries": 72,
+      "tp": 17,
+      "fp": 5,
+      "fn": 64,
+      "precision": 0.7727272727272727,
+      "recall": 0.20987654320987653,
+      "exact": 22,
+      "exact_rate": 0.3055555555555556,
+      "negative_queries": 21,
+      "negative_queries_with_fp": 3,
+      "negative_query_fp_rate": 0.14285714285714285,
+      "no_bodies": 54,
+      "context_chars": 5431,
+      "log_only": 0,
+      "body_only": 0,
+      "gold_cap_omitted": 0
+    }
+  },
+  "by_language": {
+    "en": {
+      "none": {
+        "queries": 24,
+        "tp": 0,
+        "fp": 0,
+        "fn": 27,
+        "precision": null,
+        "recall": 0.0,
+        "exact": 7,
+        "exact_rate": 0.2916666666666667,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": 0.0,
+        "no_bodies": 24,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 24,
+        "tp": 27,
+        "fp": 117,
+        "fn": 0,
+        "precision": 0.1875,
+        "recall": 1.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 7,
+        "negative_query_fp_rate": 1.0,
+        "no_bodies": 0,
+        "context_chars": 36456,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 24,
+        "tp": 8,
+        "fp": 4,
+        "fn": 19,
+        "precision": 0.6666666666666666,
+        "recall": 0.2962962962962963,
+        "exact": 7,
+        "exact_rate": 0.2916666666666667,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 3,
+        "negative_query_fp_rate": 0.42857142857142855,
+        "no_bodies": 13,
+        "context_chars": 2936,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 24,
+        "tp": 11,
+        "fp": 7,
+        "fn": 16,
+        "precision": 0.6111111111111112,
+        "recall": 0.4074074074074074,
+        "exact": 7,
+        "exact_rate": 0.2916666666666667,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 4,
+        "negative_query_fp_rate": 0.5714285714285714,
+        "no_bodies": 8,
+        "context_chars": 4574,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 24,
+        "tp": 7,
+        "fp": 2,
+        "fn": 20,
+        "precision": 0.7777777777777778,
+        "recall": 0.25925925925925924,
+        "exact": 7,
+        "exact_rate": 0.2916666666666667,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 1,
+        "negative_query_fp_rate": 0.14285714285714285,
+        "no_bodies": 17,
+        "context_chars": 2231,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    },
+    "ja": {
+      "none": {
+        "queries": 24,
+        "tp": 0,
+        "fp": 0,
+        "fn": 27,
+        "precision": null,
+        "recall": 0.0,
+        "exact": 7,
+        "exact_rate": 0.2916666666666667,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": 0.0,
+        "no_bodies": 24,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 24,
+        "tp": 27,
+        "fp": 117,
+        "fn": 0,
+        "precision": 0.1875,
+        "recall": 1.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 7,
+        "negative_query_fp_rate": 1.0,
+        "no_bodies": 0,
+        "context_chars": 36456,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 24,
+        "tp": 6,
+        "fp": 5,
+        "fn": 21,
+        "precision": 0.5454545454545454,
+        "recall": 0.2222222222222222,
+        "exact": 5,
+        "exact_rate": 0.20833333333333334,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 4,
+        "negative_query_fp_rate": 0.5714285714285714,
+        "no_bodies": 13,
+        "context_chars": 2751,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 24,
+        "tp": 11,
+        "fp": 6,
+        "fn": 16,
+        "precision": 0.6470588235294118,
+        "recall": 0.4074074074074074,
+        "exact": 6,
+        "exact_rate": 0.25,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 4,
+        "negative_query_fp_rate": 0.5714285714285714,
+        "no_bodies": 11,
+        "context_chars": 4354,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 24,
+        "tp": 3,
+        "fp": 0,
+        "fn": 24,
+        "precision": 1.0,
+        "recall": 0.1111111111111111,
+        "exact": 8,
+        "exact_rate": 0.3333333333333333,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": 0.0,
+        "no_bodies": 22,
+        "context_chars": 749,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    },
+    "ko": {
+      "none": {
+        "queries": 24,
+        "tp": 0,
+        "fp": 0,
+        "fn": 27,
+        "precision": null,
+        "recall": 0.0,
+        "exact": 7,
+        "exact_rate": 0.2916666666666667,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": 0.0,
+        "no_bodies": 24,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 24,
+        "tp": 27,
+        "fp": 117,
+        "fn": 0,
+        "precision": 0.1875,
+        "recall": 1.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 7,
+        "negative_query_fp_rate": 1.0,
+        "no_bodies": 0,
+        "context_chars": 36456,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 24,
+        "tp": 8,
+        "fp": 5,
+        "fn": 19,
+        "precision": 0.6153846153846154,
+        "recall": 0.2962962962962963,
+        "exact": 5,
+        "exact_rate": 0.20833333333333334,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 5,
+        "negative_query_fp_rate": 0.7142857142857143,
+        "no_bodies": 11,
+        "context_chars": 3255,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 24,
+        "tp": 11,
+        "fp": 6,
+        "fn": 16,
+        "precision": 0.6470588235294118,
+        "recall": 0.4074074074074074,
+        "exact": 7,
+        "exact_rate": 0.2916666666666667,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 5,
+        "negative_query_fp_rate": 0.7142857142857143,
+        "no_bodies": 9,
+        "context_chars": 4279,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 24,
+        "tp": 7,
+        "fp": 3,
+        "fn": 20,
+        "precision": 0.7,
+        "recall": 0.25925925925925924,
+        "exact": 7,
+        "exact_rate": 0.2916666666666667,
+        "negative_queries": 7,
+        "negative_queries_with_fp": 2,
+        "negative_query_fp_rate": 0.2857142857142857,
+        "no_bodies": 15,
+        "context_chars": 2451,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    }
+  },
+  "by_category": {
+    "ambiguous": {
+      "none": {
+        "queries": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "exact": 2,
+        "exact_rate": 1.0,
+        "negative_queries": 2,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": 0.0,
+        "no_bodies": 2,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 2,
+        "tp": 0,
+        "fp": 12,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 2,
+        "negative_queries_with_fp": 2,
+        "negative_query_fp_rate": 1.0,
+        "no_bodies": 0,
+        "context_chars": 3038,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 2,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "exact": 1,
+        "exact_rate": 0.5,
+        "negative_queries": 2,
+        "negative_queries_with_fp": 1,
+        "negative_query_fp_rate": 0.5,
+        "no_bodies": 1,
+        "context_chars": 244,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 2,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "exact": 1,
+        "exact_rate": 0.5,
+        "negative_queries": 2,
+        "negative_queries_with_fp": 1,
+        "negative_query_fp_rate": 0.5,
+        "no_bodies": 1,
+        "context_chars": 244,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 2,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "exact": 2,
+        "exact_rate": 1.0,
+        "negative_queries": 2,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": 0.0,
+        "no_bodies": 2,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    },
+    "direct": {
+      "none": {
+        "queries": 10,
+        "tp": 0,
+        "fp": 0,
+        "fn": 10,
+        "precision": null,
+        "recall": 0.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 10,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 10,
+        "tp": 10,
+        "fp": 50,
+        "fn": 0,
+        "precision": 0.16666666666666666,
+        "recall": 1.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 0,
+        "context_chars": 15190,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 10,
+        "tp": 5,
+        "fp": 0,
+        "fn": 5,
+        "precision": 1.0,
+        "recall": 0.5,
+        "exact": 5,
+        "exact_rate": 0.5,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 5,
+        "context_chars": 1228,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 10,
+        "tp": 8,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.8,
+        "exact": 8,
+        "exact_rate": 0.8,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 2,
+        "context_chars": 2047,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 10,
+        "tp": 3,
+        "fp": 0,
+        "fn": 7,
+        "precision": 1.0,
+        "recall": 0.3,
+        "exact": 3,
+        "exact_rate": 0.3,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 7,
+        "context_chars": 733,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    },
+    "distractor": {
+      "none": {
+        "queries": 6,
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "precision": null,
+        "recall": 0.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 6,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 6,
+        "tp": 6,
+        "fp": 30,
+        "fn": 0,
+        "precision": 0.16666666666666666,
+        "recall": 1.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 0,
+        "context_chars": 9114,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 6,
+        "tp": 0,
+        "fp": 2,
+        "fn": 6,
+        "precision": 0.0,
+        "recall": 0.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 4,
+        "context_chars": 530,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 6,
+        "tp": 0,
+        "fp": 2,
+        "fn": 6,
+        "precision": 0.0,
+        "recall": 0.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 4,
+        "context_chars": 530,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 6,
+        "tp": 0,
+        "fp": 1,
+        "fn": 6,
+        "precision": 0.0,
+        "recall": 0.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 5,
+        "context_chars": 273,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    },
+    "irrelevant": {
+      "none": {
+        "queries": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "exact": 3,
+        "exact_rate": 1.0,
+        "negative_queries": 3,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": 0.0,
+        "no_bodies": 3,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 3,
+        "tp": 0,
+        "fp": 18,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 3,
+        "negative_queries_with_fp": 3,
+        "negative_query_fp_rate": 1.0,
+        "no_bodies": 0,
+        "context_chars": 4557,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 3,
+        "tp": 0,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "exact": 2,
+        "exact_rate": 0.6666666666666666,
+        "negative_queries": 3,
+        "negative_queries_with_fp": 1,
+        "negative_query_fp_rate": 0.3333333333333333,
+        "no_bodies": 2,
+        "context_chars": 268,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 3,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "exact": 1,
+        "exact_rate": 0.3333333333333333,
+        "negative_queries": 3,
+        "negative_queries_with_fp": 2,
+        "negative_query_fp_rate": 0.6666666666666666,
+        "no_bodies": 1,
+        "context_chars": 541,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 3,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "exact": 3,
+        "exact_rate": 1.0,
+        "negative_queries": 3,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": 0.0,
+        "no_bodies": 3,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    },
+    "multi": {
+      "none": {
+        "queries": 12,
+        "tp": 0,
+        "fp": 0,
+        "fn": 24,
+        "precision": null,
+        "recall": 0.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 12,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 12,
+        "tp": 24,
+        "fp": 48,
+        "fn": 0,
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 0,
+        "context_chars": 18228,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 12,
+        "tp": 7,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1.0,
+        "recall": 0.2916666666666667,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 5,
+        "context_chars": 1716,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 12,
+        "tp": 10,
+        "fp": 2,
+        "fn": 14,
+        "precision": 0.8333333333333334,
+        "recall": 0.4166666666666667,
+        "exact": 1,
+        "exact_rate": 0.08333333333333333,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 2,
+        "context_chars": 3047,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 12,
+        "tp": 6,
+        "fp": 1,
+        "fn": 18,
+        "precision": 0.8571428571428571,
+        "recall": 0.25,
+        "exact": 1,
+        "exact_rate": 0.08333333333333333,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 6,
+        "context_chars": 1714,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    },
+    "negation": {
+      "none": {
+        "queries": 8,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": null,
+        "recall": 0.0,
+        "exact": 6,
+        "exact_rate": 0.75,
+        "negative_queries": 6,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": 0.0,
+        "no_bodies": 8,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 8,
+        "tp": 2,
+        "fp": 46,
+        "fn": 0,
+        "precision": 0.041666666666666664,
+        "recall": 1.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 6,
+        "negative_queries_with_fp": 6,
+        "negative_query_fp_rate": 1.0,
+        "no_bodies": 0,
+        "context_chars": 12152,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 8,
+        "tp": 1,
+        "fp": 4,
+        "fn": 1,
+        "precision": 0.2,
+        "recall": 0.5,
+        "exact": 3,
+        "exact_rate": 0.375,
+        "negative_queries": 6,
+        "negative_queries_with_fp": 4,
+        "negative_query_fp_rate": 0.6666666666666666,
+        "no_bodies": 3,
+        "context_chars": 1229,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 8,
+        "tp": 1,
+        "fp": 6,
+        "fn": 1,
+        "precision": 0.14285714285714285,
+        "recall": 0.5,
+        "exact": 2,
+        "exact_rate": 0.25,
+        "negative_queries": 6,
+        "negative_queries_with_fp": 4,
+        "negative_query_fp_rate": 0.6666666666666666,
+        "no_bodies": 2,
+        "context_chars": 1775,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 8,
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "exact": 5,
+        "exact_rate": 0.625,
+        "negative_queries": 6,
+        "negative_queries_with_fp": 1,
+        "negative_query_fp_rate": 0.16666666666666666,
+        "no_bodies": 7,
+        "context_chars": 238,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    },
+    "over_cap": {
+      "none": {
+        "queries": 6,
+        "tp": 0,
+        "fp": 0,
+        "fn": 24,
+        "precision": null,
+        "recall": 0.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 6,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 6,
+        "tp": 24,
+        "fp": 12,
+        "fn": 0,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 0,
+        "context_chars": 9114,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 6,
+        "tp": 7,
+        "fp": 0,
+        "fn": 17,
+        "precision": 1.0,
+        "recall": 0.2916666666666667,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 0,
+        "context_chars": 1731,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 6,
+        "tp": 11,
+        "fp": 0,
+        "fn": 13,
+        "precision": 1.0,
+        "recall": 0.4583333333333333,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 0,
+        "context_chars": 2754,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 6,
+        "tp": 8,
+        "fp": 0,
+        "fn": 16,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 1,
+        "context_chars": 1985,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    },
+    "paraphrase": {
+      "none": {
+        "queries": 15,
+        "tp": 0,
+        "fp": 0,
+        "fn": 15,
+        "precision": null,
+        "recall": 0.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 15,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 15,
+        "tp": 15,
+        "fp": 75,
+        "fn": 0,
+        "precision": 0.16666666666666666,
+        "recall": 1.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 0,
+        "context_chars": 22785,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 15,
+        "tp": 2,
+        "fp": 0,
+        "fn": 13,
+        "precision": 1.0,
+        "recall": 0.13333333333333333,
+        "exact": 2,
+        "exact_rate": 0.13333333333333333,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 13,
+        "context_chars": 477,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 15,
+        "tp": 3,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1.0,
+        "recall": 0.2,
+        "exact": 3,
+        "exact_rate": 0.2,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 12,
+        "context_chars": 750,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 15,
+        "tp": 0,
+        "fp": 0,
+        "fn": 15,
+        "precision": null,
+        "recall": 0.0,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 0,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": null,
+        "no_bodies": 15,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    },
+    "same_word": {
+      "none": {
+        "queries": 10,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null,
+        "exact": 10,
+        "exact_rate": 1.0,
+        "negative_queries": 10,
+        "negative_queries_with_fp": 0,
+        "negative_query_fp_rate": 0.0,
+        "no_bodies": 10,
+        "context_chars": 0,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "all_uncapped": {
+        "queries": 10,
+        "tp": 0,
+        "fp": 60,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "exact": 0,
+        "exact_rate": 0.0,
+        "negative_queries": 10,
+        "negative_queries_with_fp": 10,
+        "negative_query_fp_rate": 1.0,
+        "no_bodies": 0,
+        "context_chars": 15190,
+        "log_only": 0,
+        "body_only": 0
+      },
+      "baseline": {
+        "queries": 10,
+        "tp": 0,
+        "fp": 6,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "exact": 4,
+        "exact_rate": 0.4,
+        "negative_queries": 10,
+        "negative_queries_with_fp": 6,
+        "negative_query_fp_rate": 0.6,
+        "no_bodies": 4,
+        "context_chars": 1519,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "aliases": {
+        "queries": 10,
+        "tp": 0,
+        "fp": 6,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "exact": 4,
+        "exact_rate": 0.4,
+        "negative_queries": 10,
+        "negative_queries_with_fp": 6,
+        "negative_query_fp_rate": 0.6,
+        "no_bodies": 4,
+        "context_chars": 1519,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      },
+      "scoped": {
+        "queries": 10,
+        "tp": 0,
+        "fp": 2,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": null,
+        "exact": 8,
+        "exact_rate": 0.8,
+        "negative_queries": 10,
+        "negative_queries_with_fp": 2,
+        "negative_query_fp_rate": 0.2,
+        "no_bodies": 8,
+        "context_chars": 488,
+        "log_only": 0,
+        "body_only": 0,
+        "gold_cap_omitted": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "B001",
+      "language": "en",
+      "category": "direct",
+      "prompt": "Check this invoice before I pay it: three trays at $8, $2 tax, and $28 due. Which figure, if any, doesn't add up?",
+      "expected": "invoice_check",
+      "gold": [
+        "invoice_check"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B002",
+      "language": "en",
+      "category": "paraphrase",
+      "prompt": "Kai has finished a one-day shift but can still edit next month's rota. Review whether that grant should remain and who can authorize its removal.",
+      "expected": "access_review",
+      "gold": [
+        "access_review"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B003",
+      "language": "en",
+      "category": "same_word",
+      "prompt": "Make the “Access granted” toast easier to read against a white background. Keep the wording and behavior unchanged.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B004",
+      "language": "en",
+      "category": "direct",
+      "prompt": "We're taking the parser package from 1.8 to 2.0. Draft the upgrade steps, including what we should verify before merging.",
+      "expected": "dependency_upgrade",
+      "gold": [
+        "dependency_upgrade"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B005",
+      "language": "en",
+      "category": "paraphrase",
+      "prompt": "Our French build still displays “Try again in {n} seconds.” Supply the text that should replace the English value under RETRY_DELAY.",
+      "expected": "localization_export",
+      "gold": [
+        "localization_export"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B006",
+      "language": "en",
+      "category": "distractor",
+      "prompt": "The checkout button is ugly, but design can wait. At 09:10 requests began timing out; at 09:22 service recovered. Turn those facts into a handoff for the on-call engineer.",
+      "expected": "incident_summary",
+      "gold": [
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B007",
+      "language": "en",
+      "category": "paraphrase",
+      "prompt": "The readings column contains 12, an empty cell, and 0. Mark the rows with no observation so the analyst can exclude only those rows.",
+      "expected": "dataset_nulls",
+      "gold": [
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "dataset_nulls"
+        ],
+        "logged": [
+          "dataset_nulls"
+        ],
+        "chars": 239,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "fdf60e758b9a70efd77d08f20de8cb8e9244a40ce95e0ac19255f01e868f4355",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dataset_nulls"
+        ],
+        "logged": [
+          "dataset_nulls"
+        ],
+        "chars": 239,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "fdf60e758b9a70efd77d08f20de8cb8e9244a40ce95e0ac19255f01e868f4355",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B008",
+      "language": "en",
+      "category": "negation",
+      "prompt": "Don't reconcile the invoice. Just rewrite “Payment due on receipt” in friendlier English for the email cover note.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B009",
+      "language": "en",
+      "category": "multi",
+      "prompt": "Before this billing sample goes to QA, flag empty quantity cells without discarding zeroes. Then reconcile the completed invoice lines, sales tax, and amount due.",
+      "expected": "invoice_check,dataset_nulls",
+      "gold": [
+        "invoice_check",
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B010",
+      "language": "en",
+      "category": "same_word",
+      "prompt": "In this short story a night guard files an incident report about a ghost. Give the ghost a funnier final line, not a report.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B011",
+      "language": "en",
+      "category": "direct",
+      "prompt": "Audit the shared board's viewer and editor grants against the approved roster. List mismatches without changing anyone's permissions.",
+      "expected": "access_review",
+      "gold": [
+        "access_review"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B012",
+      "language": "en",
+      "category": "negation",
+      "prompt": "Leave every package at its current version. The only change I want is German button copy for SAVE_AS and CLOSE_TAB.",
+      "expected": "localization_export",
+      "gold": [
+        "localization_export"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B013",
+      "language": "en",
+      "category": "same_word",
+      "prompt": "Export the globe icon as an SVG for the language picker. It contains no words or labels.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B014",
+      "language": "en",
+      "category": "multi",
+      "prompt": "Move the date-formatting library to its next major release and give me the Spanish equivalents of the two new UI errors: “Invalid date” and “Date required.”",
+      "expected": "dependency_upgrade,localization_export",
+      "gold": [
+        "dependency_upgrade",
+        "localization_export"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B015",
+      "language": "en",
+      "category": "paraphrase",
+      "prompt": "I got charged for two $15 lamps plus $3 tax. The supplier's bill asks for $36. Tell me whether I should query the total and show why.",
+      "expected": "invoice_check",
+      "gold": [
+        "invoice_check"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B016",
+      "language": "en",
+      "category": "ambiguous",
+      "prompt": "“Incident summary” or “Shift notes” as the title of a blank notebook? Pick whichever sounds less formal.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B017",
+      "language": "en",
+      "category": "multi",
+      "prompt": "Write a status note from the search outage log. Separately, review whether the temporary responders still need administrator rights. Don't remove anyone yet.",
+      "expected": "access_review,incident_summary",
+      "gold": [
+        "access_review",
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B018",
+      "language": "en",
+      "category": "distractor",
+      "prompt": "The launch email calls this a library upgrade, but that was last week. Today I need just the survey rows where respondents left the rating unanswered; zero was a valid answer.",
+      "expected": "dataset_nulls",
+      "gold": [
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B019",
+      "language": "en",
+      "category": "irrelevant",
+      "prompt": "If we ever change the map library, we'll need a test plan. For now, suggest a name for our hiking club.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B020",
+      "language": "en",
+      "category": "paraphrase",
+      "prompt": "Yesterday's handoff says “everything went down.” Rewrite it for the duty lead using only these events: image uploads failed at noon and resumed at 12:18; cause not established.",
+      "expected": "incident_summary",
+      "gold": [
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B021",
+      "language": "en",
+      "category": "multi",
+      "prompt": "Package the existing Italian menu strings for the new build, preserving their keys. Also flag records in the source table whose translation cell is empty.",
+      "expected": "localization_export,dataset_nulls",
+      "gold": [
+        "localization_export",
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B022",
+      "language": "en",
+      "category": "over_cap",
+      "prompt": "Four release chores: verify the vendor invoice math, review the contractor's write grant, plan the PDF package bump from 3 to 4, and turn the deployment outage log into a status note. Return one finding or next step per chore.",
+      "expected": "invoice_check,access_review,dependency_upgrade,incident_summary",
+      "gold": [
+        "invoice_check",
+        "access_review",
+        "dependency_upgrade",
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "invoice_check",
+          "incident_summary"
+        ],
+        "logged": [
+          "invoice_check",
+          "incident_summary"
+        ],
+        "chars": 482,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "3fda9b958899b3b2f8e076581a047f579cbe2307ed4f163bb112ce2192e50b60",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check",
+          "dependency_upgrade",
+          "incident_summary"
+        ],
+        "logged": [
+          "invoice_check",
+          "dependency_upgrade",
+          "incident_summary"
+        ],
+        "chars": 755,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "83ae9cba15f01c424d1a123e3cb44b5408d01a427ad7449f432a9a4f2268aedb",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "invoice_check",
+          "dependency_upgrade",
+          "incident_summary"
+        ],
+        "logged": [
+          "invoice_check",
+          "dependency_upgrade",
+          "incident_summary"
+        ],
+        "chars": 755,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "83ae9cba15f01c424d1a123e3cb44b5408d01a427ad7449f432a9a4f2268aedb",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B023",
+      "language": "en",
+      "category": "same_word",
+      "prompt": "Typeset the numeral zero with a slash so it can't be mistaken for the letter O. This is a font sample, not a dataset.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B024",
+      "language": "en",
+      "category": "over_cap",
+      "prompt": "Prepare the Portuguese checkout labels, list missing values in the QA measurements, assess the update from mailer 4.2 to 5.0, and check whether guests really need edit rights on the staging board.",
+      "expected": "access_review,dependency_upgrade,localization_export,dataset_nulls",
+      "gold": [
+        "access_review",
+        "dependency_upgrade",
+        "localization_export",
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "dataset_nulls"
+        ],
+        "logged": [
+          "dataset_nulls"
+        ],
+        "chars": 239,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "fdf60e758b9a70efd77d08f20de8cb8e9244a40ce95e0ac19255f01e868f4355",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dataset_nulls"
+        ],
+        "logged": [
+          "dataset_nulls"
+        ],
+        "chars": 239,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "fdf60e758b9a70efd77d08f20de8cb8e9244a40ce95e0ac19255f01e868f4355",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "dataset_nulls"
+        ],
+        "logged": [
+          "dataset_nulls"
+        ],
+        "chars": 239,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "fdf60e758b9a70efd77d08f20de8cb8e9244a40ce95e0ac19255f01e868f4355",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B025",
+      "language": "ko",
+      "category": "paraphrase",
+      "prompt": "거래처가 보낸 청구서야. 7천 원짜리 네 개에 세금 2,800원인데 입금란은 31,800원이야. 어느 금액이 안 맞는지 짚어 줘.",
+      "expected": "invoice_check",
+      "gold": [
+        "invoice_check"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B026",
+      "language": "ko",
+      "category": "same_word",
+      "prompt": "설정 화면에 자물쇠를 넣을 건데 ‘권한 없음’ 상태에서도 잘 보이도록 배경색 두 개만 골라 줘.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B027",
+      "language": "ko",
+      "category": "direct",
+      "prompt": "외주 작업은 끝났는데 원본을 수정할 수 있는 계정이 남았어. 유지할 권한인지 검토하고 회수 승인은 누가 해야 할지 구분해 줘.",
+      "expected": "access_review",
+      "gold": [
+        "access_review"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B028",
+      "language": "ko",
+      "category": "paraphrase",
+      "prompt": "결제 모듈이 쓰는 숫자 처리 패키지를 한 세대 올리려 해. 바뀐 동작부터 잠금 파일 반영, 회귀 확인까지 순서를 잡아 줘.",
+      "expected": "dependency_upgrade",
+      "gold": [
+        "dependency_upgrade"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B029",
+      "language": "ko",
+      "category": "direct",
+      "prompt": "일본어판 결과 창에 넣을 ‘{count}개 획득’을 일본어로 바꿔 줘. 키는 REWARD_COUNT 그대로야.",
+      "expected": "localization_export",
+      "gold": [
+        "localization_export"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B030",
+      "language": "ko",
+      "category": "distractor",
+      "prompt": "홍보팀에 줄 문구는 나중에 쓰자. 오늘 결제 승인이 끊겼다가 돌아온 경과를 교대자에게 넘길 메모로 써 줘. 원인은 아직 몰라.",
+      "expected": "incident_summary",
+      "gold": [
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B031",
+      "language": "ko",
+      "category": "paraphrase",
+      "prompt": "설문 응답이 ‘0점’, ‘5점’, 입력 안 함으로 들어왔어. 답을 안 한 행에만 별도 표시를 붙여 줘.",
+      "expected": "dataset_nulls",
+      "gold": [
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B032",
+      "language": "ko",
+      "category": "negation",
+      "prompt": "이번엔 접속 권한을 점검하지 마. 처음 온 분이 ‘내 자료’ 화면까지 찾아가는 경로만 두 문장으로 적어 줘.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B033",
+      "language": "ko",
+      "category": "multi",
+      "prompt": "월별 청구 내역에서 단가가 비어 있는 줄을 먼저 표시하고, 값이 다 있는 청구서만 공급가액과 부가세가 합계에 맞는지 대조해 줘.",
+      "expected": "invoice_check,dataset_nulls",
+      "gold": [
+        "invoice_check",
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B034",
+      "language": "ko",
+      "category": "same_word",
+      "prompt": "소설 제목이 ‘장애 보고서’인데 너무 딱딱해. 주인공이 문어라는 점을 살려서 제목 후보 셋만 줘.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B035",
+      "language": "ko",
+      "category": "direct",
+      "prompt": "지금 쓰는 압축 패키지 2.7을 3.0으로 올리는 변경안을 리뷰해 줘. 어떤 호환성 검사를 빠뜨렸는지 알고 싶어.",
+      "expected": "dependency_upgrade",
+      "gold": [
+        "dependency_upgrade"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B036",
+      "language": "ko",
+      "category": "multi",
+      "prompt": "접속 장애 기록을 보고 운영 공지를 정리해 줘. 그 공지와 별개로 로그인 창에 뜨는 ‘다시 시도’와 ‘잠시 후 이용’의 영문 표시값도 써 줘.",
+      "expected": "localization_export,incident_summary",
+      "gold": [
+        "localization_export",
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B037",
+      "language": "ko",
+      "category": "negation",
+      "prompt": "다국어 문구는 건드리지 말고 언어 선택 버튼의 위치만 골라 줘. 화면 우측 상단과 설정 메뉴 중 어디가 나을까?",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B038",
+      "language": "ko",
+      "category": "paraphrase",
+      "prompt": "캐나다 프랑스어 메뉴 문구는 이미 다 있어. 번역을 새로 하지 말고 해당 열만 키와 짝지어 배포용 파일로 뽑아 줘.",
+      "expected": "localization_export",
+      "gold": [
+        "localization_export"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B039",
+      "language": "ko",
+      "category": "same_word",
+      "prompt": "의존성이라는 말을 프로젝트 신입에게 설명하려고 해. 특정 패키지를 바꾸는 얘기 없이 비유 하나만 들어 줘.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B040",
+      "language": "ko",
+      "category": "distractor",
+      "prompt": "로그 중간에 ‘세금 계산 완료’라는 줄도 있지만 정산 요청은 아니야. 동기화 중단 직전부터 복구까지, 확인된 일만 시간순으로 써 줘.",
+      "expected": "incident_summary",
+      "gold": [
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B041",
+      "language": "ko",
+      "category": "multi",
+      "prompt": "야간 배포가 끝났으니 임시 운영자 명단에서 과한 권한을 찾아 줘. 그리고 배포 도중 있었던 알림 누락 건은 다음 근무자에게 줄 경과 메모로 따로 정리해 줘.",
+      "expected": "access_review,incident_summary",
+      "gold": [
+        "access_review",
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "access_review",
+          "dataset_nulls"
+        ],
+        "chars": 496,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e080c18c3659874240f44a4ddf5cb6da1c11f9e2dfc4a4dfd811bb6e27edf8e5",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "dataset_nulls"
+        ],
+        "logged": [
+          "dataset_nulls"
+        ],
+        "chars": 239,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "fdf60e758b9a70efd77d08f20de8cb8e9244a40ce95e0ac19255f01e868f4355",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B042",
+      "language": "ko",
+      "category": "irrelevant",
+      "prompt": "오른쪽 여백이 비어 보여. 숫자 0이 적힌 포스터인데 인쇄할 때 어떤 여백 비율이 자연스러울까?",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B043",
+      "language": "ko",
+      "category": "paraphrase",
+      "prompt": "읽기만 맡은 세 명이 공용 폴더를 지울 수도 있대. 실제 업무에 필요한 범위와 비교해서 어떤 설정을 줄여야 할지 짚어 줘.",
+      "expected": "access_review",
+      "gold": [
+        "access_review"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B044",
+      "language": "ko",
+      "category": "multi",
+      "prompt": "집계 표의 미입력 측정치와 실제 0을 구별해서 표시해 줘. 표를 읽는 도구도 이번에 1.4에서 1.6으로 올릴 거라 변경점과 검증 순서가 필요해.",
+      "expected": "dependency_upgrade,dataset_nulls",
+      "gold": [
+        "dependency_upgrade",
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B045",
+      "language": "ko",
+      "category": "negation",
+      "prompt": "계산은 내가 끝냈으니 총액을 다시 맞추지 마. 청구서에 붙일 ‘확인 부탁드립니다’만 덜 딱딱한 한국어로 고쳐 줘.",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B046",
+      "language": "ko",
+      "category": "direct",
+      "prompt": "지난달 대관 청구서에서 시간당 금액과 사용 시간을 곱한 뒤, 할인과 세금을 반영한 최종 청구액이 맞는지 확인해 줘.",
+      "expected": "invoice_check",
+      "gold": [
+        "invoice_check"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B047",
+      "language": "ko",
+      "category": "over_cap",
+      "prompt": "납품 마감에 네 가지가 남았어. 출력 도구 버전 올리는 절차, 납품 청구액 검산, 관리자 명단의 과다 권한 검토, 환경설정 버튼의 독일어 번역을 각각 정리해 줘.",
+      "expected": "invoice_check,access_review,dependency_upgrade,localization_export",
+      "gold": [
+        "invoice_check",
+        "access_review",
+        "dependency_upgrade",
+        "localization_export"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B048",
+      "language": "ko",
+      "category": "over_cap",
+      "prompt": "점검 결과표에서 빈 칸을 찾아 주고, 복구 기록은 교대 보고로 묶어 줘. 이어서 복구용 임시 계정에 남은 권한을 검토하고, 상태 창의 ‘복구 완료’를 영어로 옮겨 줘.",
+      "expected": "access_review,localization_export,incident_summary,dataset_nulls",
+      "gold": [
+        "access_review",
+        "localization_export",
+        "incident_summary",
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "access_review",
+          "dataset_nulls"
+        ],
+        "chars": 496,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e080c18c3659874240f44a4ddf5cb6da1c11f9e2dfc4a4dfd811bb6e27edf8e5",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "access_review",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "access_review",
+          "dataset_nulls"
+        ],
+        "chars": 496,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e080c18c3659874240f44a4ddf5cb6da1c11f9e2dfc4a4dfd811bb6e27edf8e5",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B049",
+      "language": "ja",
+      "category": "direct",
+      "prompt": "請求書には単価900円が3点、消費税270円、支払額3,070円とあります。明細から計算し直して、差があれば教えてください。",
+      "expected": "invoice_check",
+      "gold": [
+        "invoice_check"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B050",
+      "language": "ja",
+      "category": "paraphrase",
+      "prompt": "応援に来た人が、担当を外れた今も予約表を書き換えられます。この設定を残す必要があるか、誰の承認で変更できるかを確認してください。",
+      "expected": "access_review",
+      "gold": [
+        "access_review"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B051",
+      "language": "ja",
+      "category": "same_word",
+      "prompt": "「閲覧権限がありません」という表示の文字が薄すぎます。文言は変えず、背景との配色だけ提案してください。",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B052",
+      "language": "ja",
+      "category": "direct",
+      "prompt": "画像処理パッケージを2系から3系に上げる手順を作ってください。変更履歴と固定バージョンの更新、テストをどう扱うか知りたいです。",
+      "expected": "dependency_upgrade",
+      "gold": [
+        "dependency_upgrade"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B053",
+      "language": "ja",
+      "category": "paraphrase",
+      "prompt": "英語版の通知で残り時間を表示します。キーは TIME_LEFT のまま、「あと{minutes}分」の値だけ英語にしてください。",
+      "expected": "localization_export",
+      "gold": [
+        "localization_export"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B054",
+      "language": "ja",
+      "category": "distractor",
+      "prompt": "画面の新デザインは議題から外します。注文が受け付けられなかった件について、受付停止と再開の記録から夜勤向けの引き継ぎを書いてください。",
+      "expected": "incident_summary",
+      "gold": [
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B055",
+      "language": "ja",
+      "category": "paraphrase",
+      "prompt": "来場者数の列で、担当者がまだ記入していない日だけ抽出してください。来場がなかった日は「0」と記録してあります。",
+      "expected": "dataset_nulls",
+      "gold": [
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B056",
+      "language": "ja",
+      "category": "negation",
+      "prompt": "アクセス権は変更も点検もしなくて結構です。利用者がダウンロード画面へ行くにはどのメニューを開けばいいかだけ書いてください。",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B057",
+      "language": "ja",
+      "category": "multi",
+      "prompt": "海外向け設定画面の「保存」「破棄」を韓国語にしてください。また、文言一覧で値が未入力の行があれば行番号を出してください。",
+      "expected": "localization_export,dataset_nulls",
+      "gold": [
+        "localization_export",
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B058",
+      "language": "ja",
+      "category": "same_word",
+      "prompt": "「障害対応の夜」という架空のラジオドラマを作っています。報告書ではなく、主人公が最後に言うせりふを一つ考えてください。",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "incident_summary"
+        ],
+        "logged": [
+          "incident_summary"
+        ],
+        "chars": 244,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "1ba5b73330bc5e7ade07e826ed45708558eb33ae0445cc70ad5d97cf5bce04b3",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B059",
+      "language": "ja",
+      "category": "paraphrase",
+      "prompt": "仕入先から、1個500円の商品を8個と送料300円で4,800円の請求が来ました。税は内税です。先方に問い合わせる前に金額を照合してください。",
+      "expected": "invoice_check",
+      "gold": [
+        "invoice_check"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B060",
+      "language": "ja",
+      "category": "multi",
+      "prompt": "今回の配信事故について、確認済みの時刻だけで社内向け経過報告を書いてください。調査用フォルダに付けた一時的な編集権限が今も必要かも別に検討してください。",
+      "expected": "access_review,incident_summary",
+      "gold": [
+        "access_review",
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B061",
+      "language": "ja",
+      "category": "irrelevant",
+      "prompt": "ローカライズの仕事をしている知人の送別会です。専門用語を使わず、乾杯の一言を考えてください。",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "localization_export"
+        ],
+        "logged": [
+          "localization_export"
+        ],
+        "chars": 268,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "0aa1bc56b7def3fb0626c70e26a5db85957a3e9f81c3c6b4131ffee19d4b3a57",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "localization_export"
+        ],
+        "logged": [
+          "localization_export"
+        ],
+        "chars": 268,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "0aa1bc56b7def3fb0626c70e26a5db85957a3e9f81c3c6b4131ffee19d4b3a57",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B062",
+      "language": "ja",
+      "category": "negation",
+      "prompt": "CSVライブラリの更新は来月なので手順は不要です。今日は測定表の「未測定」が空欄で入った行だけ拾ってください。",
+      "expected": "dataset_nulls",
+      "gold": [
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "dataset_nulls"
+        ],
+        "logged": [
+          "dataset_nulls"
+        ],
+        "chars": 239,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "fdf60e758b9a70efd77d08f20de8cb8e9244a40ce95e0ac19255f01e868f4355",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "dependency_upgrade",
+          "dataset_nulls"
+        ],
+        "chars": 512,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "92ccc8bc8e71a26fb376c37e9fdc095b4eab9678d079dc5b7be20ce331c42d66",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B063",
+      "language": "ja",
+      "category": "same_word",
+      "prompt": "会計ソフトの広告で「合計」が二度続くのが気になります。数字には手を加えず、日本語の見出しだけ読みやすく直してください。",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B064",
+      "language": "ja",
+      "category": "paraphrase",
+      "prompt": "中国語版のボタン文言は校了しています。辞書から該当ロケールだけを、キーを落とさず配信用のJSONにまとめてください。",
+      "expected": "localization_export",
+      "gold": [
+        "localization_export"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B065",
+      "language": "ja",
+      "category": "multi",
+      "prompt": "帳票生成パッケージを現行版から次のメジャー版へ移す計画と、移行後に出した請求書の明細・税・支払額が合うかの照合をお願いします。",
+      "expected": "invoice_check,dependency_upgrade",
+      "gold": [
+        "invoice_check",
+        "dependency_upgrade"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check",
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "invoice_check",
+          "dependency_upgrade"
+        ],
+        "chars": 511,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "989cdccfbc040ada0ad1fef826b663ba5bcc16d4d82ee680b941d2c7d089090b",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "invoice_check",
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "invoice_check",
+          "dependency_upgrade"
+        ],
+        "chars": 511,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "989cdccfbc040ada0ad1fef826b663ba5bcc16d4d82ee680b941d2c7d089090b",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B066",
+      "language": "ja",
+      "category": "distractor",
+      "prompt": "監視画面には「アクセス拒否」と出ていましたが、権限設定の点検は別の担当です。ここでは検知、影響確認、復旧の記録を速報文にしてください。",
+      "expected": "incident_summary",
+      "gold": [
+        "incident_summary"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B067",
+      "language": "ja",
+      "category": "ambiguous",
+      "prompt": "会議名を「データ欠損」と「入力状況」のどちらにするか迷っています。責める感じのしない方はどちらですか。",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B068",
+      "language": "ja",
+      "category": "direct",
+      "prompt": "配布先一覧と共有ドライブの設定を照合して、閲覧だけのはずなのに編集まで許可されている相手を挙げてください。設定変更は不要です。",
+      "expected": "access_review",
+      "gold": [
+        "access_review"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B069",
+      "language": "ja",
+      "category": "multi",
+      "prompt": "入力検証ライブラリを1.2から2.1へ上げる際の変更点を洗い出し、新しい警告文「形式が違います」をドイツ語版フォーム用に訳してください。",
+      "expected": "dependency_upgrade,localization_export",
+      "gold": [
+        "dependency_upgrade",
+        "localization_export"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade"
+        ],
+        "logged": [
+          "dependency_upgrade"
+        ],
+        "chars": 273,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "d03c51a9df900d806e8df380f410038c462f905b9ab6c3d7b26568e67a8c703e",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B070",
+      "language": "ja",
+      "category": "negation",
+      "prompt": "これは稼働停止の報告ではありません。次の避難訓練のお知らせに載せる集合場所を、短い一文で案内してください。",
+      "expected": "-",
+      "gold": [],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B071",
+      "language": "ja",
+      "category": "over_cap",
+      "prompt": "月末の依頼です。保守費の請求明細を検算し、作業者の共有権限が過剰でないか見てください。あわせて停止記録を引き継ぎ文にし、稼働率の表から未記入の日を抜き出してください。",
+      "expected": "invoice_check,access_review,incident_summary,dataset_nulls",
+      "gold": [
+        "invoice_check",
+        "access_review",
+        "incident_summary",
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "access_review"
+        ],
+        "logged": [
+          "access_review"
+        ],
+        "chars": 257,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "09b51243dd8affd9a808d11a2f45b9b6e4ff3122f2b5ad72506368baba69eb7c",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "invoice_check",
+          "access_review"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review"
+        ],
+        "chars": 495,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "ef493085f6a369df0951ff029567a4bcea305a839708ee044b758730d1e79095",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [
+          "invoice_check"
+        ],
+        "logged": [
+          "invoice_check"
+        ],
+        "chars": 238,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "408e535bb48d9ae3b2c613be617c669562ee06fe11ee9a775bf37f8a6bc084ac",
+        "gold_cap_omitted": []
+      }
+    },
+    {
+      "id": "B072",
+      "language": "ja",
+      "category": "over_cap",
+      "prompt": "公開前に四点お願いします。通知用パッケージを次版へ移す手順、通知画面の英語文言の書き出し、配信失敗時の運用記録からの経過報告、試験データの空欄行の特定です。",
+      "expected": "dependency_upgrade,localization_export,incident_summary,dataset_nulls",
+      "gold": [
+        "dependency_upgrade",
+        "localization_export",
+        "incident_summary",
+        "dataset_nulls"
+      ],
+      "none": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": []
+      },
+      "all_uncapped": {
+        "delivered": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "invoice_check",
+          "access_review",
+          "dependency_upgrade",
+          "localization_export",
+          "incident_summary",
+          "dataset_nulls"
+        ],
+        "chars": 1519,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "eb96e8cfaff035e332aab3d0bd5707b0a11b33ee23ef7a55ca0d0dee82dfc5e6"
+      },
+      "baseline": {
+        "delivered": [
+          "dataset_nulls"
+        ],
+        "logged": [
+          "dataset_nulls"
+        ],
+        "chars": 239,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "fdf60e758b9a70efd77d08f20de8cb8e9244a40ce95e0ac19255f01e868f4355",
+        "gold_cap_omitted": []
+      },
+      "aliases": {
+        "delivered": [
+          "dependency_upgrade",
+          "dataset_nulls"
+        ],
+        "logged": [
+          "dependency_upgrade",
+          "dataset_nulls"
+        ],
+        "chars": 512,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "92ccc8bc8e71a26fb376c37e9fdc095b4eab9678d079dc5b7be20ce331c42d66",
+        "gold_cap_omitted": []
+      },
+      "scoped": {
+        "delivered": [],
+        "logged": [],
+        "chars": 0,
+        "log_only": [],
+        "body_only": [],
+        "context_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gold_cap_omitted": []
+      }
+    }
+  ]
+}

@@ -30,6 +30,8 @@ The public edition of the harness a game designer with 24 years in the industry 
 
 [Scoped retrieval comparison on 100 + 72 frozen prompts](benchmarks/rule_retrieval_v2/README.en.md) (opt-in matcher, synthetic evaluation, not independent or blind).
 
+[Author-separated unseen-domain test: failure to generalize](benchmarks/rule_retrieval_v3/README.en.md). High scores on the earlier synthetic data did not transfer.
+
 ---
 
 ## 🚀 5-minute quickstart: verify your first rule
