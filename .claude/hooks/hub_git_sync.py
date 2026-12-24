@@ -8,7 +8,7 @@ v2 (2026-09-28, 구조 검토 반영):
 - 동시 세션 잠금(10분 지나면 무효) · 5분 넘은 index.lock / 중단된 rebase 잔존물 자가 정리.
 - 인증 프롬프트 차단(GIT_TERMINAL_PROMPT=0 · GCM_INTERACTIVE=never), git 1회 20초.
 실패해도 세션은 막지 않는다(항상 exit 0)."""
-import os, subprocess, sys, datetime, json, time
+import os, re, subprocess, sys, datetime, json, time
 from pathlib import Path
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -54,12 +54,6 @@ def _emit(text):
                                                          "additionalContext": text}}, ensure_ascii=False))
 
 
-try:  # 도구가 stdin 으로 넘긴 JSON 은 쓰지 않지만 파이프는 비워 둔다(막힘 방지)
-    if not sys.stdin.isatty():
-        sys.stdin.buffer.read()
-except Exception:
-    pass
-
 REPO = os.environ.get("HUB_REPO") or str(_memory_dir())
 GITDIR = os.path.join(REPO, ".git")
 LOCK = os.path.join(GITDIR, "hub_sync.lock")
@@ -71,18 +65,17 @@ def git(*a, timeout=20):
                           encoding="utf-8", errors="replace", timeout=timeout, env=ENV)
 
 def session_tag():
-    """훅 stdin JSON 의 session_id 앞 8자리(어느 세션이 만든 변경인지 커밋에 남긴다). 수동 실행이면 빈 문자열."""
+    """훅 이벤트는 한 번만 읽고, session_id 이외의 내용은 기록하지 않는다."""
     try:
         if sys.stdin is None or sys.stdin.isatty():
             return ""
-        import threading
-        box = []
-        t = threading.Thread(target=lambda: box.append(sys.stdin.read()), daemon=True)
-        t.start(); t.join(1.5)
-        sid = json.loads(box[0]).get("session_id", "") if box and box[0].strip() else ""
-        return f" s:{sid[:8]}" if sid else ""
-    except Exception:
-        return ""
+        event = json.load(getattr(sys.stdin, "buffer", sys.stdin))
+        sid = event.get("session_id") if isinstance(event, dict) else None
+        if isinstance(sid, str) and re.fullmatch(r"[A-Za-z0-9_-]+", sid):
+            return f" s:{sid[:8]}"
+    except (ValueError, OSError):
+        pass
+    return ""
 
 def now():
     return datetime.datetime.now().strftime("%m-%d %H:%M")
@@ -118,29 +111,69 @@ def self_heal():
         git("rebase", "--abort"); fixed.append("중단된 rebase 정리")
     return fixed
 
+def commit_and_push(mode, tag):
+    """(사용자에게 보일 결과, 원격 main 갱신 여부). git stderr/파일명은 상태에 남기지 않는다."""
+    if git("add", "-A").returncode:
+        return "⚠ add 실패 — 변경을 백업하지 않음", False
+    staged = git("diff", "--cached", "--quiet", "--")
+    if staged.returncode == 1:
+        c = git("commit", "-q", "-m", f"auto[{mode}]: {datetime.datetime.now():%Y-%m-%d %H:%M} 집PC{tag}")
+        if c.returncode:
+            return "⚠ commit 실패 — 변경을 백업하지 않음", False
+    elif staged.returncode:
+        return "⚠ 스테이징 확인 실패 — push 중단", False
+    # git add 뒤 변경되었거나 커밋 훅이 새 파일을 만든 경우도 성공으로 세지 않는다.
+    status = git("status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none")
+    if status.returncode or status.stdout:
+        return "⚠ 작업 트리가 깨끗하지 않거나 확인 실패 — push 중단", False
+    if git("fetch", "-q", "origin").returncode:
+        return "⚠ fetch 실패 — 원격 백업을 확인하지 못함", False
+    remote = git("show-ref", "--verify", "--quiet", "refs/remotes/origin/main")
+    if remote.returncode == 0:
+        unknown = git("rev-list", "--count", "HEAD..refs/remotes/origin/main")
+        count = unknown.stdout.strip()
+        if unknown.returncode or not count.isdecimal():
+            return "⚠ 원격 커밋 확인 실패 — push 중단", False
+        if count != "0":
+            return f"⚠ 원격에 모르는 커밋 {count}건 — push 중단", False
+    elif remote.returncode != 1:
+        return "⚠ 원격 main 확인 실패 — push 중단", False
+    # 새 원격도 허용한다. 일반 push라 fetch 이후 상대가 먼저 올린 경우 덮어쓰지 않는다.
+    target = "refs/heads/main"
+    pushed = git("push", "--porcelain", "origin", "HEAD:" + target, timeout=30)
+    if pushed.returncode:
+        return "⚠ push 실패 — 원격 백업을 확인하지 못함", False
+    # --porcelain: <flag> TAB <from>:<to> TAB <summary>. '='는 실제 전송이 아니다.
+    for line in pushed.stdout.splitlines():
+        fields = line.split("\t")
+        if len(fields) >= 3 and fields[1].endswith(":" + target):
+            if fields[0] == "=":
+                return "변경 없음 — 원격과 동일", False
+            if fields[0] in (" ", "*"):
+                return "push 성공", True
+    return "⚠ push 결과 확인 실패 — 성공 시각을 갱신하지 않음", False
+
+
 def sync(mode, tag=""):
-    st = load_state()
     if not acquire():
-        return st, "다른 세션이 동기화 중 — 이번 회차 건너뜀"
+        return load_state(), "다른 세션이 동기화 중 — 이번 회차 건너뜀"
     try:
-        notes = self_heal()
-        git("add", "-A")
-        if git("status", "--porcelain").stdout.strip():
-            git("commit", "-q", "-m", f"auto[{mode}]: {datetime.datetime.now():%Y-%m-%d %H:%M} 집PC{tag}")
-        f = git("fetch", "-q", "origin")
-        if f.returncode:
-            msg = "⚠ fetch 실패(오프라인·인증?) — 로컬 커밋만 남김"
-        else:
-            unknown = git("rev-list", "--count", "HEAD..origin/main").stdout.strip() or "0"
-            if unknown != "0":
-                msg = f"⚠ 원격에 집이 모르는 커밋 {unknown}건 — push 중단(쓰는 곳은 집 하나뿐이어야 함, 확인 필요)"
-            else:
-                p = git("push", "-q", "origin", "HEAD:main", timeout=30)
-                last_err = ((p.stderr or '').strip().splitlines() or ['?'])[-1]
-                msg = "push 성공" if p.returncode == 0 else f"⚠ push 실패: {last_err}"
-                if p.returncode == 0:
-                    st["last_push_ok"] = now()
-        ahead = git("rev-list", "--count", "origin/main..HEAD").stdout.strip() or "?"
+        st = load_state()
+        notes = []
+        try:
+            notes = self_heal()
+            msg, pushed = commit_and_push(mode, tag)
+            if pushed:
+                st["last_push_ok"] = now()
+        except (OSError, subprocess.TimeoutExpired):
+            msg = "⚠ git 실행 실패 또는 시간 초과 — 원격 백업을 확인하지 못함"
+        ahead = "?"
+        try:
+            count = git("rev-list", "--count", "refs/remotes/origin/main..HEAD")
+            if count.returncode == 0 and count.stdout.strip().isdecimal():
+                ahead = count.stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            pass
         if notes:
             msg += " · 자가정리: " + ", ".join(notes)
         st.update({"last_run": now(), "last_mode": mode, "last_result": msg, "unpushed": ahead})
@@ -149,7 +182,7 @@ def sync(mode, tag=""):
     finally:
         try:
             os.remove(LOCK)
-        except Exception:
+        except OSError:
             pass
 
 def main(mode):
@@ -162,12 +195,12 @@ def main(mode):
     if mode == "start":
         last = prev.get("last_result", "기록 없음")
         _emit(f"[허브 {HUB_LABEL}] 지난 회차({prev.get('last_run','?')} {prev.get('last_mode','?')}): {last} · "
-              f"이번 시작: {msg} · 미전송 {st.get('unpushed','?')} · 마지막 push 성공 {st.get('last_push_ok','없음')}"
+              f"이번 시작: {msg} · 미전송 커밋 {st.get('unpushed','?')} · 마지막 push 성공 {st.get('last_push_ok','없음')}"
               + (" — ⚠가 있으면 첫 응답에서 저자에게 한 줄로 알릴 것" if "⚠" in (msg + last) else ""))
 
 if __name__ == "__main__":
     try:
         main(sys.argv[1] if len(sys.argv) > 1 else "end")
-    except Exception as e:
+    except Exception:
         if (sys.argv[1:2] or [""])[0] == "start":
-            _emit(f"[허브] ⚠ 동기화 훅 예외: {e}")
+            _emit("[허브] ⚠ 동기화 결과를 확인하지 못함")

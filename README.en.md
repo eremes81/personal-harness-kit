@@ -146,7 +146,8 @@ flowchart LR
 - If the memory folder is a git repository, it runs commit → fetch → push at every session start and end.
 - **It never pulls or rebases.** It assumes there is only one place that writes, so if the remote has commits it doesn't know about, it does not push and only raises an alert.
 - It includes a concurrent-session lock (10 minutes), self-cleanup of an `index.lock` older than 5 minutes, a 20-second limit per git call, and blocking of authentication prompts.
-- The result shows up in the session's first line as `[허브 …] 이번 시작: push 성공 · 미전송 0`. Even if it fails, it never blocks the session.
+- Staging or committing errors stop the push. An up-to-date remote is reported as no change; only a confirmed update of the remote branch advances the last successful push time. The unpushed count is **commits**, not dirty files. Failures are reported without blocking the session.
+- Reproduce with `python -B -m unittest discover -s tests -p test_hub_sync.py`. It invokes the real hook against disposable local Git repositories with a locked index, rejected commit, offline retry, rejected push and clean no-op. No personal repository is used.
 </details>
 
 <details>
@@ -311,8 +312,11 @@ flowchart LR
 ```bash
 git clone https://github.com/eremes81/personal-harness-kit
 cd personal-harness-kit
-python tools/kit_selfcheck.py      # ready when every item is ✅
+python tools/doctor.py --client claude --probe    # or codex, gemini, grok
+python tools/kit_selfcheck.py
 ```
+
+The doctor checks project-local config, Python launchers on PATH and whether configured scripts exist. Without `--probe` it runs no hooks. The probe runs only the bundled prompt injector on synthetic memory in a disposable folder. It does not read memory bodies or logs, contact a service, change settings, or launch an AI client. A CLI on PATH is **not** proof of working live delivery. Exit 1 means a check failed or a command is unsupported; see any SKIP lines for unverified scopes.
 
 | Tool | Instruction file | Hook config | First time only |
 |---|---|---|---|

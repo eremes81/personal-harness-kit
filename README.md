@@ -146,7 +146,8 @@ flowchart LR
 - 메모리 폴더가 git 저장소이면 세션 시작 · 끝마다 commit → fetch → push 합니다.
 - **pull · rebase 를 하지 않습니다.** 쓰는 곳이 하나라는 전제라, 원격에 모르는 커밋이 있으면 push 하지 않고 경보만 냅니다.
 - 동시 세션 잠금(10분), 5분 넘은 `index.lock` 자가 정리, git 1회 20초 제한, 인증 창 차단이 들어 있습니다.
-- 결과는 세션 첫 줄 `[허브 …] 이번 시작: push 성공 · 미전송 0` 으로 보입니다. 실패해도 세션은 막지 않습니다.
+- 스테이징이나 커밋에 실패하면 push하지 않습니다. 원격과 같으면 ‘변경 없음’으로 표시하고, 원격 브랜치가 실제로 갱신됐을 때만 마지막 push 성공 시각을 바꿉니다. 미전송 수는 **파일 수가 아니라 커밋 수**입니다. 실패해도 세션은 막지 않습니다.
+- 재현: `python -B -m unittest discover -s tests -p test_hub_sync.py`. 임시 로컬 Git 저장소에서 인덱스 잠금, 커밋 거절, 오프라인 후 재시도, 원격 거절, 변경 없음 등을 실제 훅으로 확인합니다. 개인 저장소는 쓰지 않습니다.
 </details>
 
 <details>
@@ -311,8 +312,11 @@ flowchart LR
 ```bash
 git clone https://github.com/eremes81/personal-harness-kit
 cd personal-harness-kit
-python tools/kit_selfcheck.py      # 모든 항목이 ✅ 면 준비 끝
+python tools/doctor.py --client claude --probe    # codex, gemini, grok도 선택 가능
+python tools/kit_selfcheck.py
 ```
+
+doctor는 이 프로젝트의 설정, PATH의 Python 실행기, 설정이 가리키는 스크립트를 확인합니다. `--probe`를 빼면 훅을 실행하지 않습니다. 넣으면 임시 폴더의 가상 메모리로 기본 주입 훅만 직접 실행합니다. 개인 메모리 본문이나 로그를 읽거나, 설정을 바꾸거나, 서비스에 접속하거나, AI 앱을 실행하지 않습니다. CLI가 PATH에 있어도 실제 세션에 주입됐다는 뜻은 아닙니다. 검사 실패·지원하지 않는 명령은 종료 코드 1, 확인하지 않은 범위는 SKIP으로 표시합니다.
 
 | 도구 | 읽는 지침 | 훅 설정 | 처음 한 번 |
 |---|---|---|---|
