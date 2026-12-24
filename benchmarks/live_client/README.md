@@ -16,11 +16,19 @@ python -B tools/live_client_probe.py --client claude --live --model haiku
 
 설정은 합성 프로젝트로 제한하고 외부 MCP 설정을 제외하며 모델 도구와 세션 저장을 끕니다. 인증된 설치 앱의 계정을 그대로 사용하되 인증 정보를 복사하지 않습니다. 이 검사는 합성 식별자 전달 검증이며 실무 과제 전체의 성공률이나 모든 규칙 준수를 입증하지 않습니다.
 
-Codex의 실험 경로에는 별도로 인증한 전용 CODEX_HOME과 사용 가능한 모델의 명시가 필요합니다. 일반 사용자 프로필을 이용하지 마세요. 해당 전용 프로필에서만 임시 프로젝트를 신뢰하고 읽기 전용으로 실행합니다. 셸·서브에이전트 도구와 세션 저장을 끕니다. 신뢰 확인을 우회하거나 인증 정보를 복사하지 않습니다.
+Codex는 프로젝트 신뢰와 개별 훅 신뢰를 구분합니다. 실험 경로에는 별도로 인증한 전용 CODEX_HOME, 사용 가능한 모델, 경로가 유지되는 전용 합성 프로젝트가 필요합니다. 일반 사용자 프로필을 사용하지 마세요. 아직 없는 폴더를 지정하여 모델 호출 없이 만듭니다.
 
 ```console
-python -B tools/live_client_probe.py --client codex --live --codex-home <전용-테스트-프로필> --model <사용-가능-모델>
+python -B tools/live_client_probe.py --prepare-codex ../phk-codex-fixture
 ```
+
+인증한 전용 프로필에서 **정확히 그 합성 프로젝트 경로로** Codex를 대화형으로 실행합니다. 프로젝트를 신뢰할지 확인하고 `/hooks`로 UserPromptSubmit의 명령을 직접 검토하여 신뢰합니다. 모델에 요청을 보내지 않고 종료합니다. [공식 훅 검토 안내](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks)를 참고하세요. 다른 임시 폴더에는 신뢰가 이어지지 않습니다. 원래 셸(전용 CODEX_HOME 환경변수를 설정하지 않은 셸)로 돌아와 같은 프로필과 프로젝트 경로를 명시합니다.
+
+```console
+python -B tools/live_client_probe.py --client codex --live --codex-home <전용-테스트-프로필> --codex-fixture ../phk-codex-fixture --reviewed-hook --model <사용-가능-모델>
+```
+
+`--reviewed-hook`은 검토했다는 확인일 뿐 앱의 신뢰 상태를 변경하지 않습니다. 기존 훅과 파일이 배포본과 일치하는지 검사한 후 합성 문자열만 새로 만들어 읽기 전용으로 실행합니다. 셸·서브에이전트 도구와 세션 저장을 끕니다. 달라지거나 예기치 않은 파일이 있으면 실행을 거절합니다. 인증 정보를 복사하거나 신뢰 확인을 우회하지 않습니다. 필요가 없어지면 전용 합성 폴더는 사용자가 지울 수 있습니다.
 
 ## 실측 결과 (2026-12-24)
 

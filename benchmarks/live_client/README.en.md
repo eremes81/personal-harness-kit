@@ -16,11 +16,19 @@ python -B tools/live_client_probe.py --client claude --live --model haiku
 
 Claude settings are restricted to the fixture project; external MCP configurations are excluded, model tools are disabled, and session persistence is off. This uses the installed client's already authenticated account; no credentials are copied. It is a small synthetic canary, not a task-success benchmark, proof of general adherence, or guarantee that all client hooks work.
 
-Codex: the experimental live path requires a separately authenticated, dedicated CODEX_HOME and an available model that you explicitly name. Do not use a regular Codex profile. The test trusts the temporary project only within that dedicated profile, uses read-only mode, turns off shell and subagent tools, and uses ephemeral sessions. It does not bypass hook trust or copy credentials.
+Codex: folder trust and individual hook trust are distinct. The experimental live path requires a separately authenticated, dedicated CODEX_HOME, a named available model, and one stable disposable project directory. Do not use your regular Codex profile. Prepare the directory offline (must not already exist):
 
 ```console
-python -B tools/live_client_probe.py --client codex --live --codex-home <dedicated-test-profile> --model <available-model>
+python -B tools/live_client_probe.py --prepare-codex ../phk-codex-fixture
 ```
+
+In the dedicated authenticated profile, open Codex interactively **at that exact fixture path**. Accept folder trust if appropriate, then use the normal `/hooks` review to inspect and trust the fixture's UserPromptSubmit command. Exit without a model request. See the [official hook review guide](https://learn.chatgpt.com/docs/hooks#review-and-trust-hooks). A different temporary directory cannot reuse this hook review. Return to the original shell (without the dedicated CODEX_HOME set in that shell). Pass the exact same directory and profile explicitly:
+
+```console
+python -B tools/live_client_probe.py --client codex --live --codex-home <dedicated-test-profile> --codex-fixture ../phk-codex-fixture --reviewed-hook --model <available-model>
+```
+
+The flag acknowledges your review; it does not alter native trust state. The probe compares the fixture and hook files to the shipped versions, refreshes only the synthetic marker, uses read-only mode, turns off shell and subagent tools, and uses ephemeral sessions. It refuses changed or unexpected fixture files. No credentials are copied, no trust checks are bypassed, and no model calls take place at preparation. Remove the disposable fixture yourself once done if desired.
 
 ## Observations (2026-12-24)
 
