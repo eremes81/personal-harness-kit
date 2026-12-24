@@ -14,7 +14,9 @@ class CatalogTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.base = Path(tmp.name)
+        # Windows hosted runners may spell the temp parent using a short alias.
+        # Canonicalize the trusted fixture root only; never resolve tested escapes.
+        self.base = Path(tmp.name).resolve(strict=True)
         self.project = self.base / "한글 project"
         self.mem = self.project / "memory"
         self.mem.mkdir(parents=True)
@@ -83,6 +85,10 @@ class CatalogTests(unittest.TestCase):
         self.assertNotIn("BODY_SENTINEL_", json.dumps(result))
         self.assertNotIn("regex", json.dumps(result))
         self.assertEqual(before, {p: p.read_bytes() for p in self.project.rglob("*") if p.is_file()})
+
+    def test_relative_memory_path(self):
+        self.assertEqual(self.ok("list", mem="memory")["eligible_count"], 3)
+        self.rejected("unsafe_path", "list", mem="../private")
 
     def test_role_override_and_manifest_default(self):
         self.assertEqual(self.ok("list")["role"], "worker")

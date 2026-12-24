@@ -18,8 +18,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python-version: ["3.8", "3.12"]
+        include:
+          # 3.8 builds are unavailable on Ubuntu 26.04 (ubuntu-latest).
+          - os: ubuntu-24.04
+            python-version: "3.8"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.8"
+          - os: windows-latest
+            python-version: "3.12"
+          - os: macos-latest
+            python-version: "3.12"
     runs-on: ${{ matrix.os }}
     env:
       PYTHONIOENCODING: utf-8

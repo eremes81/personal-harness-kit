@@ -251,7 +251,15 @@ def main():
             p.add_argument("--manifest-sha256", help="reject if manifest changed since listing")
     args = parser.parse_args()
     try:
-        mem = scoped(Path.cwd().resolve(strict=True), Path(args.memory_dir).absolute(), directory=True)
+        base = Path.cwd().resolve(strict=True)
+        requested = Path(args.memory_dir)
+        # Anchor relative requests at the canonical project root, not an alias
+        # spelling of the current directory. Absolute paths remain strict.
+        if not requested.is_absolute():
+            if requested.anchor:
+                fail("unsafe_path")
+            requested = base / requested
+        mem = scoped(base, requested, directory=True)
         eligible, role, count, chars, digest = load_catalog(mem, args.role)
         if args.command == "list":
             result = list_rules(eligible, role, count, chars, digest, args.budget_chars)
