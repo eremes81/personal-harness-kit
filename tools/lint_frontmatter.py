@@ -7,11 +7,13 @@
 #    [NAME]   name ≠ 파일 이름          [TYPE]   metadata.type 이 허용 값 밖
 #    [STATUS] status 가 허용 값 밖      [RX]     jit.regex 가 정규식으로 깨짐
 #    [SCORE]  jit.score 가 숫자가 아님  [REL]    related: 목록이 없는 atom 을 가리킴
+#    [DATE]   review_after 가 YYYY-MM-DD 날짜가 아님
 #    [FILE]   회고 파일 이름이 YYYY-MM-DD · YYYY-Www · YYYY-MM 꼴이 아님
 #    [DUP]    팀 atom 이름이 팀 안에서 겹침(하위 폴더가 달라도)
 #  팀 메모리(team_memory/atoms/, SCHEMA.md §8)가 있으면 팀 atom 도 같은 규칙으로 본다.
 #  팀 atom 의 related 는 팀 atom 만 가리켜야 한다(팀원 PC 에 내 개인 atom 은 없다).
 #  알림(오류 아님):
+#    [REVIEW] review_after 날짜가 됨 — 규칙을 다시 볼 때. 주입은 계속된다
 #    [LINK]   본문 [[이름]] 이 아직 없는 atom 을 가리킴 — 「나중에 쓸 것」 표시로 허용
 #    [SCOPE]  개인 atom 과 팀 atom 이름이 같음 — 주입은 둘 다 되지만 가리킬 때 헷갈린다
 #
@@ -23,6 +25,7 @@ from __future__ import annotations
 import io
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -77,6 +80,11 @@ def check_atom(p: Path, rel: str, names: set, errors: list, warns: list) -> None
                 errors.append(f"[RX]     {rel}: jit.regex 깨짐 — {e}")
         if "score" in jit and not isinstance(jit["score"], (int, float)):
             errors.append(f"[SCORE]  {rel}: jit.score={jit['score']!r} 는 숫자여야 함")
+    if "review_after" in meta:
+        if fm.iso_date(meta["review_after"]) is None:
+            errors.append(f"[DATE]   {rel}: review_after={meta['review_after']!r} 는 YYYY-MM-DD 날짜여야 함")
+        elif due := fm.review_due(meta, date.today()):
+            warns.append(f"[REVIEW] {rel}: 다시 볼 날짜 {due} 가 됨 — 맞으면 날짜를 미루고, 아니면 고치거나 뺀다")
     rel_list = meta.get("related") or []
     for r in (rel_list if isinstance(rel_list, list) else [rel_list]):
         if str(r) and str(r) not in names:
