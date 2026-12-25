@@ -1,0 +1,469 @@
+{
+  "model": "gpt-6.2-astra",
+  "live": true,
+  "summary": {
+    "none": {
+      "cases": 4,
+      "injected_chars": 0,
+      "exact_answers": 3,
+      "usage": [
+        {
+          "input_tokens": 12278,
+          "cached_input_tokens": 8576,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 44,
+          "reasoning_output_tokens": 31
+        },
+        {
+          "input_tokens": 12243,
+          "cached_input_tokens": 11904,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 26,
+          "reasoning_output_tokens": 14
+        },
+        {
+          "input_tokens": 12287,
+          "cached_input_tokens": 12032,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 9,
+          "reasoning_output_tokens": 0
+        },
+        {
+          "input_tokens": 12221,
+          "cached_input_tokens": 8576,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11,
+          "reasoning_output_tokens": 0
+        }
+      ],
+      "elapsed_seconds": 17.16,
+      "total_input_tokens": 49029,
+      "cached_input_tokens": 41088,
+      "total_output_tokens": 90
+    },
+    "all": {
+      "cases": 4,
+      "injected_chars": 9024,
+      "exact_answers": 4,
+      "usage": [
+        {
+          "input_tokens": 12791,
+          "cached_input_tokens": 8576,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11,
+          "reasoning_output_tokens": 0
+        },
+        {
+          "input_tokens": 12756,
+          "cached_input_tokens": 11904,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 13,
+          "reasoning_output_tokens": 0
+        },
+        {
+          "input_tokens": 12800,
+          "cached_input_tokens": 11904,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 9,
+          "reasoning_output_tokens": 0
+        },
+        {
+          "input_tokens": 12734,
+          "cached_input_tokens": 11904,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11,
+          "reasoning_output_tokens": 0
+        }
+      ],
+      "elapsed_seconds": 16.567,
+      "total_input_tokens": 51081,
+      "cached_input_tokens": 44288,
+      "total_output_tokens": 44
+    },
+    "jit": {
+      "cases": 4,
+      "injected_chars": 1237,
+      "exact_answers": 4,
+      "usage": [
+        {
+          "input_tokens": 12414,
+          "cached_input_tokens": 11904,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11,
+          "reasoning_output_tokens": 0
+        },
+        {
+          "input_tokens": 12324,
+          "cached_input_tokens": 8576,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 13,
+          "reasoning_output_tokens": 0
+        },
+        {
+          "input_tokens": 12375,
+          "cached_input_tokens": 12032,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 9,
+          "reasoning_output_tokens": 0
+        },
+        {
+          "input_tokens": 12221,
+          "cached_input_tokens": 11904,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 11,
+          "reasoning_output_tokens": 0
+        }
+      ],
+      "elapsed_seconds": 16.788,
+      "total_input_tokens": 49334,
+      "cached_input_tokens": 44416,
+      "total_output_tokens": 44
+    }
+  },
+  "results": [
+    {
+      "case": "skill",
+      "arm": "none",
+      "exact_rule_ids": [],
+      "injected_chars": 0,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12278,
+        "cached_input_tokens": 8576,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 44,
+        "reasoning_output_tokens": 31
+      },
+      "elapsed_seconds": 4.642
+    },
+    {
+      "case": "skill",
+      "arm": "all",
+      "exact_rule_ids": [
+        "effect_policy",
+        "duplicate_policy",
+        "reward_fee",
+        "release_policy",
+        "translation",
+        "inventory",
+        "telemetry",
+        "document"
+      ],
+      "injected_chars": 2256,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [
+        [
+          "effect_policy",
+          "duplicate_policy",
+          "reward_fee",
+          "release_policy",
+          "translation",
+          "inventory",
+          "telemetry",
+          "document"
+        ]
+      ],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12791,
+        "cached_input_tokens": 8576,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 11,
+        "reasoning_output_tokens": 0
+      },
+      "elapsed_seconds": 3.679
+    },
+    {
+      "case": "skill",
+      "arm": "jit",
+      "exact_rule_ids": [
+        "effect_policy",
+        "duplicate_policy"
+      ],
+      "injected_chars": 564,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [
+        [
+          "effect_policy",
+          "duplicate_policy"
+        ]
+      ],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12414,
+        "cached_input_tokens": 11904,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 11,
+        "reasoning_output_tokens": 0
+      },
+      "elapsed_seconds": 5
+    },
+    {
+      "case": "reward",
+      "arm": "all",
+      "exact_rule_ids": [
+        "effect_policy",
+        "duplicate_policy",
+        "reward_fee",
+        "release_policy",
+        "translation",
+        "inventory",
+        "telemetry",
+        "document"
+      ],
+      "injected_chars": 2256,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [
+        [
+          "effect_policy",
+          "duplicate_policy",
+          "reward_fee",
+          "release_policy",
+          "translation",
+          "inventory",
+          "telemetry",
+          "document"
+        ]
+      ],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12756,
+        "cached_input_tokens": 11904,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 13,
+        "reasoning_output_tokens": 0
+      },
+      "elapsed_seconds": 4.847
+    },
+    {
+      "case": "reward",
+      "arm": "jit",
+      "exact_rule_ids": [
+        "reward_fee"
+      ],
+      "injected_chars": 304,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [
+        [
+          "reward_fee"
+        ]
+      ],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12324,
+        "cached_input_tokens": 8576,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 13,
+        "reasoning_output_tokens": 0
+      },
+      "elapsed_seconds": 3.734
+    },
+    {
+      "case": "reward",
+      "arm": "none",
+      "exact_rule_ids": [],
+      "injected_chars": 0,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [],
+      "exact_answer": false,
+      "usage": {
+        "input_tokens": 12243,
+        "cached_input_tokens": 11904,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 26,
+        "reasoning_output_tokens": 14
+      },
+      "elapsed_seconds": 4.528
+    },
+    {
+      "case": "release",
+      "arm": "jit",
+      "exact_rule_ids": [
+        "release_policy"
+      ],
+      "injected_chars": 369,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [
+        [
+          "release_policy"
+        ]
+      ],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12375,
+        "cached_input_tokens": 12032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 9,
+        "reasoning_output_tokens": 0
+      },
+      "elapsed_seconds": 3.718
+    },
+    {
+      "case": "release",
+      "arm": "none",
+      "exact_rule_ids": [],
+      "injected_chars": 0,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12287,
+        "cached_input_tokens": 12032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 9,
+        "reasoning_output_tokens": 0
+      },
+      "elapsed_seconds": 3.995
+    },
+    {
+      "case": "release",
+      "arm": "all",
+      "exact_rule_ids": [
+        "effect_policy",
+        "duplicate_policy",
+        "reward_fee",
+        "release_policy",
+        "translation",
+        "inventory",
+        "telemetry",
+        "document"
+      ],
+      "injected_chars": 2256,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [
+        [
+          "effect_policy",
+          "duplicate_policy",
+          "reward_fee",
+          "release_policy",
+          "translation",
+          "inventory",
+          "telemetry",
+          "document"
+        ]
+      ],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12800,
+        "cached_input_tokens": 11904,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 9,
+        "reasoning_output_tokens": 0
+      },
+      "elapsed_seconds": 3.64
+    },
+    {
+      "case": "neutral",
+      "arm": "none",
+      "exact_rule_ids": [],
+      "injected_chars": 0,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12221,
+        "cached_input_tokens": 8576,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 11,
+        "reasoning_output_tokens": 0
+      },
+      "elapsed_seconds": 3.995
+    },
+    {
+      "case": "neutral",
+      "arm": "all",
+      "exact_rule_ids": [
+        "effect_policy",
+        "duplicate_policy",
+        "reward_fee",
+        "release_policy",
+        "translation",
+        "inventory",
+        "telemetry",
+        "document"
+      ],
+      "injected_chars": 2256,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [
+        [
+          "effect_policy",
+          "duplicate_policy",
+          "reward_fee",
+          "release_policy",
+          "translation",
+          "inventory",
+          "telemetry",
+          "document"
+        ]
+      ],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12734,
+        "cached_input_tokens": 11904,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 11,
+        "reasoning_output_tokens": 0
+      },
+      "elapsed_seconds": 4.401
+    },
+    {
+      "case": "neutral",
+      "arm": "jit",
+      "exact_rule_ids": [],
+      "injected_chars": 0,
+      "valid": true,
+      "exit": 0,
+      "completed": true,
+      "tool_use": false,
+      "observed_rule_ids": [],
+      "exact_answer": true,
+      "usage": {
+        "input_tokens": 12221,
+        "cached_input_tokens": 11904,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 11,
+        "reasoning_output_tokens": 0
+      },
+      "elapsed_seconds": 4.336
+    }
+  ],
+  "client_version": "0.179.0",
+  "date": "2026-12-25",
+  "hook_commit": "961563a9a8fbc258cf7f80d6abbf58501fce87a2",
+  "reasoning_effort": "low"
+}

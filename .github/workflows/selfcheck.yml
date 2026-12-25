@@ -51,3 +51,6 @@ jobs:
         run: python -B benchmarks/rule_retrieval_v3/exploratory_selector/replay_catalog.py
       - name: Offline synthetic client delivery controls
         run: python -B tools/live_client_probe.py
+
+      - name: Offline task outcome pilot injection controls
+        run: python -B benchmarks/task_outcome_pilot/run.py

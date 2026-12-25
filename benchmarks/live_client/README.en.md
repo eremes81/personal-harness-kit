@@ -40,3 +40,5 @@ The flag acknowledges your review; it does not alter native trust state. The pro
 | Grok Build | not installed in test environment | not tested | — | — |
 
 Windows, Python 3.13.15. Claude Code: two independent fresh probe runs verified the positive/negative controls. On December 25, Codex passed one complete paired probe in a separately authenticated profile after native folder trust and individual UserPromptSubmit review. Both turns completed with exact answers, exit code 0, and no model tool use. The earlier untrusted-hook baseline returned NONE for the positive request; it was not a trusted-hook test. No live calls run in CI; CI runs only the offline hook control. The probe reports pass/fail, hit deltas and client version, not the generated token or raw client logs.
+
+For a separate exploratory comparison of task correctness and model usage, see the [paired task-outcome pilot](../task_outcome_pilot/README.en.md).
