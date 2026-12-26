@@ -1,0 +1,40 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class JitTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.mem = Path(tmp.name)
+        self.env = dict(os.environ, HARNESS_MEMORY_DIR=tmp.name, HARNESS_TEAM_DIR="off",
+                        HARNESS_INJECTION_LOG="off", HOME=tmp.name, USERPROFILE=tmp.name)
+        self.atoms = [{"name": n, "path": n + ".md", "regex": ".", "score": 80}
+                      for n in ("history", "collab_rules")]
+        for a in self.atoms:
+            (self.mem / a["path"]).write_bytes(b"rule")
+
+    def check(self, expected, **config):
+        (self.mem / "_jit_manifest.json").write_text(
+            json.dumps(dict(atoms=self.atoms, config=config)), encoding="utf-8")
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "tools/jit_check.py")],
+                                env=self.env, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, expected, result.stderr + result.stdout)
+        self.assertNotIn(b"Traceback", result.stderr)
+        return result.stdout.decode("utf-8")
+
+    def test_unacknowledged_cut_any_name(self):
+        f = self.mem / "history.md"
+        f.write_bytes(b"x" * 6000)
+        self.check(0)
+        f.write_bytes(b"x" * 6000 + b"JIT-TRUNCATION-NOTICE")
+        self.assertIn("X history", self.check(1))
+        f.write_bytes(b"JIT-TRUNCATION-NOTICE" + b"x" * 6000)
+        self.check(0)

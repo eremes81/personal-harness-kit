@@ -234,9 +234,6 @@ def main() -> int:
         n = len(f.read_text(encoding="utf-8", errors="ignore"))
         if n > cap:
             over.append((a.get("name"), n, n - cap))
-    # ⚠ 절단 자체는 결함이 아니다 — 새 내용을 "앞에" 쓰는 atom 은 최신분이 살아남는다.
-    #   문제가 되는 건 append 방식(새 내용이 뒤로 쌓이는) atom 이다. 그건 최신 규칙이 통째로 죽는다.
-    APPEND_STYLE = {"feedback"}          # 실측으로 확인된 append 방식 atom
     print(f"5. 절단(본문 상한 {cap}자)  넘는 atom {len(over)}건  — prepend 방식이면 최신분은 살아 있다")
     for name, n, cut in sorted(over, key=lambda x: -x[2]):
         # append 방식이라도 "앞부분(주입 구간)에 절단 경고"가 있으면 통과 — 읽는 쪽이 알 수 있다
@@ -245,12 +242,12 @@ def main() -> int:
             if a.get("name") == name:
                 f = _atom_path(a.get("path", ""))
                 noticed = "JIT-TRUNCATION-NOTICE" in f.read_text(encoding="utf-8", errors="ignore")[:cap]
-        bad = name in APPEND_STYLE and not noticed
+        bad = not noticed
         mark = "X" if bad else "-"
         if bad:
             problems += 1
         print(f"   {mark} {name}: {n}자 → 뒤 {cut}자({cut/n:.0%}) 미주입"
-              + ("   ← append 방식이라 **최신 규칙이 죽는다**" if name in APPEND_STYLE else ""))
+              + ("   ← 잘린 부분을 확인하고 본문 앞에 JIT-TRUNCATION-NOTICE 를 적거나 나눌 것" if bad else ""))
 
     # 6. 크라우딩 — 상위 max_matches 안에 상시 규칙이 드는가
     mx = m.get("config", {}).get("max_matches", 3)
