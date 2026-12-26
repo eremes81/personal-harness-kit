@@ -98,6 +98,7 @@ DEFAULT_TOTAL_CHARS = 9000      # Claude Code 의 훅 문맥 상한 10,000자보
 DEFAULT_HEAD_CHARS = 1000       # 자리가 모자랄 때 atom 마다 먼저 보장하는 앞부분
 POINTER_RESERVE = 320           # 경로 안내 한 줄에 잡아 두는 자리
 STATE_KEEP_DAYS = 14
+MENU_KEY = "#menu"              # 되풀이 기록에서 규칙 차림표가 쓰는 이름(atom 이름에는 # 를 쓰지 않는다)
 # 백그라운드 작업이 끝났다는 알림. Claude Code 는 이것도 UserPromptSubmit 으로 보낸다(사람이 친 글이 아니다).
 MACHINE_PROMPT = re.compile(r"\A\s*(?:\[SYSTEM NOTIFICATION[^\]]*\][^<]{0,1200})?<task-notification>\s*<task-id>")
 
@@ -204,6 +205,30 @@ def _describe(atom: dict, body: str) -> str:
         desc = m.group(1) if m else ""
     desc = " ".join(desc.split())
     return desc[:140] + ("…" if len(desc) > 140 else "")
+
+
+def rule_menu(atoms: list, path_of, limit: int) -> tuple:
+    """본문이 안 나간 규칙의 「이름 — 설명 → 경로」 목록과 실은 개수. 고르는 일은 대화 중인 모델이 한다.
+    설명이 없는 규칙은 고를 근거가 없어 뺀다. 규칙 파일은 열지 않는다. 한도를 넘으면 점수 낮은 쪽부터 빼고 뺀 수를 적는다."""
+    head = ("\n\n=== [JIT] 규칙 차림표 — 위에 본문이 없는 규칙의 이름 · 설명 · 경로 ===\n"
+            "이번 요청이나 뒤이은 요청이 어느 설명에 해당하면, 답하기 전에 그 파일을 먼저 읽고 따르세요. "
+            "낱말만 겹치고 하려는 일이 다르면 읽지 마세요. 해당하는 것이 없으면 이 목록은 언급하지 마세요.\n")
+    tail = "=== /end ===\n"
+    rows = []
+    for atom in atoms:
+        desc = atom.get("description")
+        if isinstance(desc, str) and desc.strip():
+            desc = " ".join(desc.split())
+            tag = "[팀] " if atom.get("_scope") == "team" else ""
+            rows.append(f"- {tag}{atom['name']} — {desc[:200]}{'…' if len(desc) > 200 else ''} → {path_of(atom)}\n")
+    kept = len(rows)
+    while kept:
+        more = f"(자리가 모자라 {len(rows) - kept}개는 뺐습니다)\n" if kept < len(rows) else ""
+        text = head + "".join(rows[:kept]) + more + tail
+        if len(text) <= limit:
+            return text, kept
+        kept -= 1
+    return "", 0
 
 
 def nested_repeat(pattern):
@@ -342,6 +367,8 @@ def main() -> None:
     reinject_every = cfg_int("reinject_every", 0)                   # 0 = 프롬프트마다 넣는다(예전 동작)
     head_chars = cfg_int("overflow_head_chars", DEFAULT_HEAD_CHARS)   # 0 = 자리가 모자라면 통째로 싣거나 경로 한 줄만
 
+    menu_chars = cfg_int("rule_menu_chars", 0)                      # 0 = 규칙 차림표를 내지 않는다(예전 동작)
+
     if cfg.get("skip_machine_prompts", True) and MACHINE_PROMPT.match(prompt):
         emit_empty()
         return
@@ -397,7 +424,14 @@ def main() -> None:
             continue
         matches.append(atom)
 
-    if not matches:
+    def path_of(atom: dict) -> Path:
+        return (atom["_base"] / atom["path"]) if atom.get("_scope") == "team" else _atom_path(atom["path"])
+
+    # 차림표를 낼 차례인가 — 본문과 같은 간격(reinject_every)으로 되풀이를 줄인다. 압축되면 기록이 지워져 다시 나간다.
+    menu_last = state["last"].get(MENU_KEY) if state is not None else None
+    menu_due = menu_chars > 0 and not (isinstance(menu_last, int) and turn - menu_last < reinject_every)
+
+    if not matches and not menu_due:
         if state is not None:
             _save_state(sid, state)
         emit_empty()
@@ -407,7 +441,7 @@ def main() -> None:
     items = []
     for atom in matches:
         team_atom = atom.get("_scope") == "team"
-        atom_path = (atom["_base"] / atom["path"]) if team_atom else _atom_path(atom["path"])
+        atom_path = path_of(atom)
         try:
             body = atom_path.read_text(encoding="utf-8-sig")
         except Exception:
@@ -420,7 +454,7 @@ def main() -> None:
                       "body": body, "full": len(body), "allowed": min(len(body), max_body),
                       "pointer": pointer[:POINTER_RESERVE - 1]})
 
-    if not items:
+    if not items and not menu_due:
         emit_empty()
         return
 
@@ -482,6 +516,18 @@ def main() -> None:
         for it, t in zip(items, takes):
             if t and t >= it["allowed"]:
                 state["last"][it["key"]] = turn
+
+    menu_count = 0
+    if menu_due:
+        # 본문이 먼저다. 차림표는 합계 상한에서 남은 자리만 쓴다.
+        room = min(menu_chars, max_total - len(context)) if max_total else menu_chars
+        seen = set(hits) | set(shown_pointers) | set(repeats)
+        rest = [a for a in atoms_sorted if role_score(a) > 0 and atom_key(a) not in seen]
+        menu, menu_count = rule_menu(rest, path_of, room)
+        context += menu
+        if menu and state is not None:
+            state["last"][MENU_KEY] = turn
+    if state is not None:
         _save_state(sid, state)
 
     if not context:
@@ -489,7 +535,8 @@ def main() -> None:
         return
 
     # 자체검사가 부른 주입은 기록하지 않는다 — tools/rule_report.py 의 횟수에 시험이 섞이지 않게.
-    if log_enabled and os.environ.get("HARNESS_INJECTION_LOG", "").strip().lower() != "off":
+    # 차림표만 나간 요청도 적지 않는다 — 들어간 규칙이 없어서 요청 수만 부풀린다.
+    if hits and log_enabled and os.environ.get("HARNESS_INJECTION_LOG", "").strip().lower() != "off":
         meta = {"out": len(context)}
         if sid:
             meta["sid"] = sid[:8]
@@ -501,6 +548,8 @@ def main() -> None:
             meta["drop"] = dropped
         if repeats:
             meta["dup"] = repeats
+        if menu_count:
+            meta["menu"] = menu_count
         safe_log(hits, prompt, meta, cfg_int("log_prompt_chars", 0))   # 0 = 요청 글을 남기지 않는다
 
     output = {

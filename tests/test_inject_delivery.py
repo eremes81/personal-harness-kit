@@ -342,6 +342,43 @@ class InjectDeliveryTests(unittest.TestCase):
         self.assertIn("prompt_head: alpha SECRET", text)
         self.assertNotIn("SECRET-", text)
 
+    # ── rule menu (opt-in) ───────────────────────────────────────────────────────────────────
+    def test_menu_is_off_by_default(self):
+        self.memory([("alpha", "alpha", 90, 200), ("beta", "beta", 80, 200)])
+        self.assertNotIn("beta", self.ask("alpha"))
+        self.assertEqual(self.ask("nothing here"), "")
+
+    def test_menu_lists_only_rules_without_a_body_and_respects_role(self):
+        self.memory([("alpha", "alpha", 90, 200), ("beta", "beta", 80, 200), ("zero", "zero", 0, 200)], rule_menu_chars=2000)
+        out = self.ask("alpha")
+        self.assertIn("=== [JIT Inject] alpha", out)
+        menu = out.split("규칙 차림표", 1)[1]
+        self.assertIn("- beta — ", menu)
+        self.assertIn("beta.md", menu)
+        self.assertNotIn("- alpha — ", menu)
+        self.assertNotIn("zero", menu)
+
+    def test_menu_without_a_match_is_not_logged_as_an_injection(self):
+        self.memory([("alpha", "alpha", 90, 200)], rule_menu_chars=2000)
+        self.assertIn("- alpha — ", self.ask("nothing here"))
+        self.assertFalse(self.log.exists())
+
+    def test_menu_repeats_only_after_the_interval_and_after_compaction(self):
+        self.memory([("alpha", "alpha", 90, 200)], rule_menu_chars=2000, reinject_every=3)
+        shown = [bool(self.ask("nothing here")) for _ in range(5)]
+        self.assertEqual(shown, [True, False, False, True, False])
+        self.run_hook(payload={"hook_event_name": "SessionStart", "source": "compact", "session_id": "s-1"})
+        self.assertIn("- alpha — ", self.ask("nothing here"))
+
+    def test_menu_never_pushes_the_total_over_the_cap(self):
+        atoms = [("alpha", "alpha", 99, 5000)] + [(f"rule{i:03}", f"zz{i}", 50, 50) for i in range(120)]
+        self.memory(atoms, rule_menu_chars=50000)
+        out = self.ask("alpha")
+        self.assertLessEqual(len(out), 9000)
+        self.assertIn("자리가 모자라", out)
+        self.memory(atoms, rule_menu_chars=600)
+        self.assertLessEqual(len(self.ask("nothing here")), 600)
+
 
 if __name__ == "__main__":
     unittest.main()
