@@ -67,6 +67,16 @@ class HubSyncTests(unittest.TestCase):
         self.assertEqual(state["last_push_ok"], "previous")
         self.assertEqual(self.head(self.remote), self.previous)
 
+    def test_nested_repository_with_untracked_file(self):
+        sub = self.work / "nested"
+        self.git(self.work, "clone", "-q", str(self.remote), str(sub))
+        (sub / "scratch").touch()
+        self.edit("second")
+        self.assertEqual(self.run_hook()["last_result"], "push 성공")
+        self.assertEqual(self.git(self.remote, "show", "main:note.txt"), "second")
+        self.assertTrue((sub / "scratch").exists())
+        self.assertEqual(self.run_hook()["unpushed"], "0")
+
     def test_clean_remote_is_not_a_new_backup(self):
         self.assert_not_backed_up(self.run_hook(), "변경 없음")
 

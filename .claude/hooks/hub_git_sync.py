@@ -123,7 +123,7 @@ def commit_and_push(mode, tag):
     elif staged.returncode:
         return "⚠ 스테이징 확인 실패 — push 중단", False
     # git add 뒤 변경되었거나 커밋 훅이 새 파일을 만든 경우도 성공으로 세지 않는다.
-    status = git("status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=none")
+    status = git("status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=untracked")
     if status.returncode or status.stdout:
         return "⚠ 작업 트리가 깨끗하지 않거나 확인 실패 — push 중단", False
     if git("fetch", "-q", "origin").returncode:
