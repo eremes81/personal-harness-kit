@@ -24,3 +24,13 @@ class HandoffOutputTests(unittest.TestCase):
                 self.assertNotIn("<회사 저장소>", steps)
                 self.assertEqual("handoff_note.py" in steps, bool(team))
                 self.assertIn("done --session", steps)
+
+    def test_transcript_utf8_without_utf8_environment(self):
+        env = {k: v for k, v in os.environ.items() if k not in ("PYTHONUTF8", "PYTHONIOENCODING")}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "기록.jsonl"
+            path.write_text(json.dumps({"type": "user", "message": {"content": "문장 🚀"}}), encoding="utf-8")
+            result = subprocess.run([sys.executable, "-B", str(ROOT / ".claude/skills/session-recovery/extract_transcript.py"),
+                                     str(path), "user"], env=env, capture_output=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("문장 🚀", result.stdout.decode("utf-8"))

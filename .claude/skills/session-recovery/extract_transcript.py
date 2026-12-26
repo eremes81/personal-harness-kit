@@ -1,4 +1,5 @@
 import json,sys
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 p=sys.argv[1]; mode=sys.argv[2]
 n=0
 for line in open(p,encoding='utf-8'):
