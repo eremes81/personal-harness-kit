@@ -34,6 +34,8 @@
 
 [새 분야 72문항의 별도 작성 검증: 일반화 실패 결과](benchmarks/rule_retrieval_v3/README.md). 높은 기존 점수가 새로운 분야에 그대로 이어지지 않았습니다.
 
+[규칙 차림표: 모델이 설명을 보고 고르게 한 비교](benchmarks/rule_menu_v1/README.md). 새 분야 60문항에서 재현율이 39%에서 100%로 올랐습니다(선택 기능, Claude Code · AI 합성 문항 · 규칙 8개). 작은 모델은 필요 없는 규칙도 읽었습니다. 켜려면 `memory/_jit_manifest.json` 의 `config` 에 `"rule_menu_chars": 2000` 을 넣으세요.
+
 ---
 
 ## 🚀 5분 시작: 폴더에서 첫 규칙 확인

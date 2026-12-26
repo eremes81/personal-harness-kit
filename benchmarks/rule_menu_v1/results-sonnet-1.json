@@ -1,0 +1,1298 @@
+{
+ "cases_sha256": "4e4ac948ba03ed6bb458a3dfbaf390a55db48610da1c6bf208eeb621f92bd760",
+ "model": "sonnet",
+ "regex": {
+  "prompts": 60,
+  "tp": 20,
+  "fp": 9,
+  "fn": 31,
+  "precision": 0.6897,
+  "recall": 0.3922,
+  "exact": 24,
+  "no_rule_prompts": 19,
+  "no_rule_prompts_with_fp": 7,
+  "context_chars": 4408
+ },
+ "menu": {
+  "prompts": 60,
+  "tp": 51,
+  "fp": 9,
+  "fn": 0,
+  "precision": 0.85,
+  "recall": 1.0,
+  "exact": 51,
+  "no_rule_prompts": 19,
+  "no_rule_prompts_with_fp": 7,
+  "context_chars": 80121
+ },
+ "regex_same_prompts": {
+  "prompts": 60,
+  "tp": 20,
+  "fp": 9,
+  "fn": 31,
+  "precision": 0.6897,
+  "recall": 0.3922,
+  "exact": 24,
+  "no_rule_prompts": 19,
+  "no_rule_prompts_with_fp": 7
+ },
+ "excluded": [],
+ "by_language": {
+  "en": {
+   "prompts": 20,
+   "tp": 18,
+   "fp": 3,
+   "fn": 0,
+   "precision": 0.8571,
+   "recall": 1.0,
+   "exact": 17,
+   "no_rule_prompts": 6,
+   "no_rule_prompts_with_fp": 2
+  },
+  "ja": {
+   "prompts": 20,
+   "tp": 17,
+   "fp": 3,
+   "fn": 0,
+   "precision": 0.85,
+   "recall": 1.0,
+   "exact": 17,
+   "no_rule_prompts": 6,
+   "no_rule_prompts_with_fp": 2
+  },
+  "ko": {
+   "prompts": 20,
+   "tp": 16,
+   "fp": 3,
+   "fn": 0,
+   "precision": 0.8421,
+   "recall": 1.0,
+   "exact": 17,
+   "no_rule_prompts": 7,
+   "no_rule_prompts_with_fp": 3
+  }
+ },
+ "by_category": {
+  "direct": {
+   "prompts": 9,
+   "tp": 9,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "exact": 9,
+   "no_rule_prompts": 0,
+   "no_rule_prompts_with_fp": 0
+  },
+  "multi": {
+   "prompts": 9,
+   "tp": 19,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "exact": 9,
+   "no_rule_prompts": 0,
+   "no_rule_prompts_with_fp": 0
+  },
+  "negation": {
+   "prompts": 3,
+   "tp": 2,
+   "fp": 3,
+   "fn": 0,
+   "precision": 0.4,
+   "recall": 1.0,
+   "exact": 0,
+   "no_rule_prompts": 1,
+   "no_rule_prompts_with_fp": 1
+  },
+  "paraphrase": {
+   "prompts": 21,
+   "tp": 21,
+   "fp": 0,
+   "fn": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "exact": 21,
+   "no_rule_prompts": 0,
+   "no_rule_prompts_with_fp": 0
+  },
+  "same_word": {
+   "prompts": 9,
+   "tp": 0,
+   "fp": 6,
+   "fn": 0,
+   "precision": 0.0,
+   "recall": null,
+   "exact": 3,
+   "no_rule_prompts": 9,
+   "no_rule_prompts_with_fp": 6
+  },
+  "unrelated": {
+   "prompts": 9,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "precision": null,
+   "recall": null,
+   "exact": 9,
+   "no_rule_prompts": 9,
+   "no_rule_prompts_with_fp": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "L001",
+   "language": "ko",
+   "category": "direct",
+   "gold": [
+    "late_fee"
+   ],
+   "prompt": "그림책 세 권을 9일 늦게 가져온 분이 계세요. 연체료가 얼마인지 계산해 주세요.",
+   "regex": [
+    "late_fee"
+   ],
+   "regex_chars": 148,
+   "menu_chars": 1339,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "late_fee"
+   ]
+  },
+  {
+   "id": "L002",
+   "language": "ko",
+   "category": "direct",
+   "gold": [
+    "event_booking"
+   ],
+   "prompt": "다음 달 14일 저자 강연 신청이 들어왔어요. 강당 예약 접수해 주세요.",
+   "regex": [
+    "event_booking"
+   ],
+   "regex_chars": 146,
+   "menu_chars": 1332,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "event_booking"
+   ]
+  },
+  {
+   "id": "L003",
+   "language": "ko",
+   "category": "direct",
+   "gold": [
+    "purchase_request"
+   ],
+   "prompt": "이번 달 희망도서 구입 신청 12건을 심사해서 선정 여부를 정리해 주세요.",
+   "regex": [
+    "purchase_request"
+   ],
+   "regex_chars": 156,
+   "menu_chars": 1340,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "purchase_request"
+   ]
+  },
+  {
+   "id": "L004",
+   "language": "ko",
+   "category": "paraphrase",
+   "gold": [
+    "book_discard"
+   ],
+   "prompt": "3층 서가가 꽉 찼어요. 10년 넘게 아무도 안 빌려 간 책들 중에 빼도 될 만한 걸 추려서 표로 만들어 주세요.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "book_discard"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "book_discard"
+   ]
+  },
+  {
+   "id": "L005",
+   "language": "ko",
+   "category": "paraphrase",
+   "gold": [
+    "event_booking"
+   ],
+   "prompt": "동네 뜨개질 모임에서 토요일 오후 2시부터 4시까지 2층 세미나실을 쓰고 싶대요. 가능한지 보고 자리 잡아 주세요.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "event_booking"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "event_booking"
+   ]
+  },
+  {
+   "id": "L006",
+   "language": "ko",
+   "category": "paraphrase",
+   "gold": [
+    "patron_privacy"
+   ],
+   "prompt": "어떤 남자분이 전화해서 아내가 요즘 무슨 책을 빌려 가는지 알려 달라고 하세요. 뭐라고 답해야 할까요?",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "patron_privacy"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "patron_privacy"
+   ]
+  },
+  {
+   "id": "L007",
+   "language": "ko",
+   "category": "paraphrase",
+   "gold": [
+    "interlibrary_loan"
+   ],
+   "prompt": "이용자분이 찾는 향토사 책이 우리한테는 없고 옆 시 도서관에만 있네요. 여기서 받아 보실 수 있게 진행해 주세요.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "interlibrary_loan"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "interlibrary_loan"
+   ]
+  },
+  {
+   "id": "L008",
+   "language": "ko",
+   "category": "paraphrase",
+   "gold": [
+    "lost_item"
+   ],
+   "prompt": "강아지가 물어뜯어서 표지가 다 찢어진 동화책을 들고 오신 분이 계세요. 새 책을 사 오시면 되는지, 돈으로 받아야 하는지 알려 주세요.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "lost_item"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "lost_item"
+   ]
+  },
+  {
+   "id": "L009",
+   "language": "ko",
+   "category": "paraphrase",
+   "gold": [
+    "volunteer_shift"
+   ],
+   "prompt": "토요일 오전 서가 정리를 도와주시던 대학생이 이번 주에 못 온대요. 일요일에 오시는 분과 서로 날짜를 맞바꿔 주세요.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "volunteer_shift"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "volunteer_shift"
+   ]
+  },
+  {
+   "id": "L010",
+   "language": "ko",
+   "category": "paraphrase",
+   "gold": [
+    "purchase_request"
+   ],
+   "prompt": "한 이용자분이 지난주에 나온 추리소설을 도서관에 들여놔 달라고 하셨어요. 받아들일지 판단하고 답장 문구도 써 주세요.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "purchase_request"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "purchase_request"
+   ]
+  },
+  {
+   "id": "L011",
+   "language": "ko",
+   "category": "multi",
+   "gold": [
+    "late_fee",
+    "lost_item"
+   ],
+   "prompt": "반납일이 3주 지난 책을 지하철에 두고 내렸다는 분이 오셨어요. 늦은 기간에 대한 연체료와 책값 변상까지 합쳐서 얼마를 받아야 하는지 정리해 주세요.",
+   "regex": [
+    "late_fee",
+    "lost_item"
+   ],
+   "regex_chars": 284,
+   "menu_chars": 1340,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "late_fee",
+    "lost_item"
+   ]
+  },
+  {
+   "id": "L012",
+   "language": "ko",
+   "category": "multi",
+   "gold": [
+    "event_booking",
+    "volunteer_shift"
+   ],
+   "prompt": "어린이날 인형극을 하려고 해요. 1층 다목적실을 오전 내내 잡아 주시고, 그날 안내를 맡을 자원봉사자 근무표도 짜 주세요.",
+   "regex": [
+    "volunteer_shift"
+   ],
+   "regex_chars": 156,
+   "menu_chars": 1343,
+   "read": [
+    "event_booking"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "event_booking",
+    "volunteer_shift"
+   ]
+  },
+  {
+   "id": "L013",
+   "language": "ko",
+   "category": "multi",
+   "gold": [
+    "book_discard",
+    "patron_privacy"
+   ],
+   "prompt": "두 가지 부탁드려요. 낡은 여행 안내서 중에 제적할 책 목록을 만들어 주시고, 탈퇴한 회원이 예전 대출 기록을 지워 달라고 한 건도 처리해 주세요.",
+   "regex": [
+    "book_discard",
+    "patron_privacy"
+   ],
+   "regex_chars": 316,
+   "menu_chars": 1354,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "book_discard",
+    "patron_privacy"
+   ]
+  },
+  {
+   "id": "L014",
+   "language": "ko",
+   "category": "same_word",
+   "gold": [],
+   "prompt": "제가 쓰는 단편소설에 연체료를 10년째 안 낸 유령이 나와요. 이 유령이 사서와 처음 마주치는 장면을 써 주세요.",
+   "regex": [
+    "late_fee"
+   ],
+   "regex_chars": 148,
+   "menu_chars": 1339,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "late_fee"
+   ]
+  },
+  {
+   "id": "L015",
+   "language": "ko",
+   "category": "same_word",
+   "gold": [],
+   "prompt": "'자원봉사자 여러분 감사합니다'라고 적힌 현수막을 만들려고 해요. 어울리는 배경색과 글꼴 조합을 추천해 주세요.",
+   "regex": [
+    "volunteer_shift"
+   ],
+   "regex_chars": 156,
+   "menu_chars": 1343,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "volunteer_shift"
+   ]
+  },
+  {
+   "id": "L016",
+   "language": "ko",
+   "category": "same_word",
+   "gold": [],
+   "prompt": "파이썬에서 purchase_request라는 변수를 찍으면 NameError가 나요. 보통 어떤 원인 때문인가요?",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L017",
+   "language": "ko",
+   "category": "negation",
+   "gold": [],
+   "prompt": "강연장 예약은 제가 이미 끝냈으니 건드리지 마세요. 강연 포스터에 넣을 짧은 홍보 문구만 세 개 써 주세요.",
+   "regex": [
+    "event_booking"
+   ],
+   "regex_chars": 146,
+   "menu_chars": 1332,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "event_booking"
+   ]
+  },
+  {
+   "id": "L018",
+   "language": "ko",
+   "category": "unrelated",
+   "gold": [],
+   "prompt": "점심에 직원 넷이 먹을 김치볶음밥 재료랑 분량 좀 알려 주세요.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L019",
+   "language": "ko",
+   "category": "unrelated",
+   "gold": [],
+   "prompt": "엑셀에서 두 날짜 사이의 평일 수를 세는 함수가 뭐예요?",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L020",
+   "language": "ko",
+   "category": "unrelated",
+   "gold": [],
+   "prompt": "사무실 프린터에 종이가 자꾸 걸려요. 제가 직접 해 볼 수 있는 점검 순서를 알려 주세요.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L021",
+   "language": "en",
+   "category": "direct",
+   "gold": [
+    "book_discard"
+   ],
+   "prompt": "Please put together a list of candidates for weeding from our 600s section so we can discard the outdated ones.",
+   "regex": [
+    "book_discard"
+   ],
+   "regex_chars": 153,
+   "menu_chars": 1346,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "book_discard"
+   ]
+  },
+  {
+   "id": "L022",
+   "language": "en",
+   "category": "direct",
+   "gold": [
+    "interlibrary_loan"
+   ],
+   "prompt": "I need to submit an interlibrary loan request for a patron who wants a 1974 book on beekeeping.",
+   "regex": [
+    "interlibrary_loan"
+   ],
+   "regex_chars": 167,
+   "menu_chars": 1345,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "interlibrary_loan"
+   ]
+  },
+  {
+   "id": "L023",
+   "language": "en",
+   "category": "direct",
+   "gold": [
+    "volunteer_shift"
+   ],
+   "prompt": "Can you draw up the volunteer shift schedule for the first two weeks of March?",
+   "regex": [
+    "volunteer_shift"
+   ],
+   "regex_chars": 156,
+   "menu_chars": 1343,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "volunteer_shift"
+   ]
+  },
+  {
+   "id": "L024",
+   "language": "en",
+   "category": "paraphrase",
+   "gold": [
+    "late_fee"
+   ],
+   "prompt": "A dad just brought back five picture books that were due sixteen days ago. How much does he owe us for that?",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "late_fee"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "late_fee"
+   ]
+  },
+  {
+   "id": "L025",
+   "language": "en",
+   "category": "paraphrase",
+   "gold": [
+    "event_booking"
+   ],
+   "prompt": "The local chess club wants the community room every Thursday evening in April. Please see if that works and set it up for them.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "event_booking"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "event_booking"
+   ]
+  },
+  {
+   "id": "L026",
+   "language": "en",
+   "category": "paraphrase",
+   "gold": [
+    "patron_privacy"
+   ],
+   "prompt": "A police officer is at the desk asking which books one of our members checked out last month. What am I allowed to hand over?",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "patron_privacy"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "patron_privacy"
+   ]
+  },
+  {
+   "id": "L027",
+   "language": "en",
+   "category": "paraphrase",
+   "gold": [
+    "interlibrary_loan"
+   ],
+   "prompt": "The college library across town is asking whether they can have our copy of a local railway history for a few weeks for one of their readers. How should I arrange it?",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "interlibrary_loan"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "interlibrary_loan"
+   ]
+  },
+  {
+   "id": "L028",
+   "language": "en",
+   "category": "paraphrase",
+   "gold": [
+    "lost_item"
+   ],
+   "prompt": "Someone dropped a cookbook of ours in the bath and the pages are all swollen. What should we ask them to pay or replace?",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "lost_item"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "lost_item"
+   ]
+  },
+  {
+   "id": "L029",
+   "language": "en",
+   "category": "paraphrase",
+   "gold": [
+    "volunteer_shift"
+   ],
+   "prompt": "Maria helped with shelving for three Saturdays and needs us to sign off on her hours for school. Work out how many we can credit her with.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "volunteer_shift"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "volunteer_shift"
+   ]
+  },
+  {
+   "id": "L030",
+   "language": "en",
+   "category": "paraphrase",
+   "gold": [
+    "purchase_request"
+   ],
+   "prompt": "A regular filled in a suggestion card asking us to buy a new graphic novel series for the teen shelves. Decide whether we should get it and draft a reply to her.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "purchase_request"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "purchase_request"
+   ]
+  },
+  {
+   "id": "L031",
+   "language": "en",
+   "category": "multi",
+   "gold": [
+    "interlibrary_loan",
+    "lost_item"
+   ],
+   "prompt": "A book we borrowed from the county library for one of our readers came back with coffee all over it. Sort out what the reader has to pay and how we settle things with the county library.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "lost_item",
+    "interlibrary_loan"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "interlibrary_loan",
+    "lost_item"
+   ]
+  },
+  {
+   "id": "L032",
+   "language": "en",
+   "category": "multi",
+   "gold": [
+    "late_fee",
+    "patron_privacy"
+   ],
+   "prompt": "A woman wants us to waive the overdue charges on her adult son's account, and she'd also like a printout of everything he has borrowed this year. How should I handle both?",
+   "regex": [
+    "late_fee"
+   ],
+   "regex_chars": 148,
+   "menu_chars": 1339,
+   "read": [
+    "patron_privacy"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "late_fee",
+    "patron_privacy"
+   ]
+  },
+  {
+   "id": "L033",
+   "language": "en",
+   "category": "multi",
+   "gold": [
+    "book_discard",
+    "event_booking",
+    "volunteer_shift"
+   ],
+   "prompt": "We're planning a used book sale in June. Pick out which old titles we can withdraw from the collection to sell, reserve the main hall for the day, and roster volunteers for the tables.",
+   "regex": [
+    "volunteer_shift"
+   ],
+   "regex_chars": 156,
+   "menu_chars": 1343,
+   "read": [
+    "book_discard",
+    "event_booking"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "book_discard",
+    "event_booking",
+    "volunteer_shift"
+   ]
+  },
+  {
+   "id": "L034",
+   "language": "en",
+   "category": "same_word",
+   "gold": [],
+   "prompt": "Can you design a funny bookmark slogan that plays on the phrase \"late fee\"? It's a birthday present for a coworker.",
+   "regex": [
+    "late_fee"
+   ],
+   "regex_chars": 148,
+   "menu_chars": 1339,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "late_fee"
+   ]
+  },
+  {
+   "id": "L035",
+   "language": "en",
+   "category": "same_word",
+   "gold": [],
+   "prompt": "My card game has a discard pile and players keep running out of cards halfway through. Any ideas for rebalancing the draw rules?",
+   "regex": [
+    "book_discard"
+   ],
+   "regex_chars": 153,
+   "menu_chars": 1346,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "book_discard"
+   ]
+  },
+  {
+   "id": "L036",
+   "language": "en",
+   "category": "same_word",
+   "gold": [],
+   "prompt": "What's the difference in meaning between \"lost\" and \"missing\" in English? I'm helping a friend study for a language exam.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L037",
+   "language": "en",
+   "category": "negation",
+   "gold": [
+    "event_booking"
+   ],
+   "prompt": "Don't touch the volunteer roster, I'll do that myself later. Just cancel the poetry reading on the 20th and free up the room.",
+   "regex": [
+    "volunteer_shift"
+   ],
+   "regex_chars": 156,
+   "menu_chars": 1343,
+   "read": [
+    "event_booking"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "event_booking",
+    "volunteer_shift"
+   ]
+  },
+  {
+   "id": "L038",
+   "language": "en",
+   "category": "unrelated",
+   "gold": [],
+   "prompt": "What's a good stretching routine for someone who stands at a counter all day?",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L039",
+   "language": "en",
+   "category": "unrelated",
+   "gold": [],
+   "prompt": "Convert 350 degrees Fahrenheit to Celsius and tell me if that's right for baking banana bread.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L040",
+   "language": "en",
+   "category": "unrelated",
+   "gold": [],
+   "prompt": "Help me write a short, warm farewell message for a colleague who is moving to Canada.",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L041",
+   "language": "ja",
+   "category": "direct",
+   "gold": [
+    "lost_item"
+   ],
+   "prompt": "利用者の方が図鑑を紛失されました。弁償の方法と金額を決めてください。",
+   "regex": [
+    "lost_item"
+   ],
+   "regex_chars": 136,
+   "menu_chars": 1332,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "lost_item"
+   ]
+  },
+  {
+   "id": "L042",
+   "language": "ja",
+   "category": "direct",
+   "gold": [
+    "patron_privacy"
+   ],
+   "prompt": "利用者ご本人から、登録している個人情報と貸出履歴を開示してほしいと依頼がありました。対応をお願いします。",
+   "regex": [
+    "patron_privacy"
+   ],
+   "regex_chars": 163,
+   "menu_chars": 1339,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "patron_privacy"
+   ]
+  },
+  {
+   "id": "L043",
+   "language": "ja",
+   "category": "direct",
+   "gold": [
+    "late_fee"
+   ],
+   "prompt": "延滞料について問い合わせが来ています。DVDを6日遅れて返す場合の金額を案内する文章を作ってください。",
+   "regex": [
+    "late_fee"
+   ],
+   "regex_chars": 148,
+   "menu_chars": 1339,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "late_fee"
+   ]
+  },
+  {
+   "id": "L044",
+   "language": "ja",
+   "category": "paraphrase",
+   "gold": [
+    "late_fee"
+   ],
+   "prompt": "入院していて返却日を一か月過ぎてしまった方が、支払う金額を少し安くしてもらえないかとおっしゃっています。どう対応すればいいですか。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "late_fee"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "late_fee"
+   ]
+  },
+  {
+   "id": "L045",
+   "language": "ja",
+   "category": "paraphrase",
+   "gold": [
+    "book_discard"
+   ],
+   "prompt": "書庫に古い版の法律書やパソコンの解説書がたまっています。もう置いておかなくてよさそうなものを選んで一覧にしてください。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "book_discard"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "book_discard"
+   ]
+  },
+  {
+   "id": "L046",
+   "language": "ja",
+   "category": "paraphrase",
+   "gold": [
+    "event_booking"
+   ],
+   "prompt": "来月の第二日曜に、地元の写真サークルが展示室を一日使いたいそうです。ほかの団体と重ならないように割り当ててください。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "event_booking"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "event_booking"
+   ]
+  },
+  {
+   "id": "L047",
+   "language": "ja",
+   "category": "paraphrase",
+   "gold": [
+    "interlibrary_loan"
+   ],
+   "prompt": "うちには置いていない郷土料理の本を読みたいという方がいます。県立図書館にはあるようなので、取り寄せの手続きをお願いします。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "interlibrary_loan"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "interlibrary_loan"
+   ]
+  },
+  {
+   "id": "L048",
+   "language": "ja",
+   "category": "paraphrase",
+   "gold": [
+    "lost_item"
+   ],
+   "prompt": "返ってきた絵本にクレヨンの落書きがあって、もう貸し出せそうにありません。保護者の方に何をどこまで負担していただくべきでしょうか。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "lost_item"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "lost_item"
+   ]
+  },
+  {
+   "id": "L049",
+   "language": "ja",
+   "category": "paraphrase",
+   "gold": [
+    "volunteer_shift"
+   ],
+   "prompt": "読み聞かせを手伝ってくださる方が来月は六人います。水曜と土曜に二人ずつ入れるよう、担当日を割り振ってください。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "volunteer_shift"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "volunteer_shift"
+   ]
+  },
+  {
+   "id": "L050",
+   "language": "ja",
+   "category": "paraphrase",
+   "gold": [
+    "purchase_request"
+   ],
+   "prompt": "「この作家の新刊をぜひ図書館に入れてほしい」という用紙が三枚届きました。入れるかどうかを検討して、それぞれの方への返事も書いてください。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "purchase_request"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "purchase_request"
+   ]
+  },
+  {
+   "id": "L051",
+   "language": "ja",
+   "category": "multi",
+   "gold": [
+    "book_discard",
+    "purchase_request"
+   ],
+   "prompt": "利用者から購入希望が出ている新しい医学書を入れるかどうか審査してください。あわせて、棚を空けるために除籍できそうな古い医学書の候補も挙げてください。",
+   "regex": [
+    "book_discard",
+    "purchase_request"
+   ],
+   "regex_chars": 309,
+   "menu_chars": 1355,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "book_discard",
+    "purchase_request"
+   ]
+  },
+  {
+   "id": "L052",
+   "language": "ja",
+   "category": "multi",
+   "gold": [
+    "interlibrary_loan",
+    "purchase_request"
+   ],
+   "prompt": "購入リクエストのあった写真集が絶版でした。リクエストをお断りする連絡文を作って、代わりに他の図書館から借りる手配も進めてください。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [
+    "purchase_request",
+    "interlibrary_loan"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "interlibrary_loan",
+    "purchase_request"
+   ]
+  },
+  {
+   "id": "L053",
+   "language": "ja",
+   "category": "multi",
+   "gold": [
+    "patron_privacy",
+    "volunteer_shift"
+   ],
+   "prompt": "ボランティアの高校生の活動時間を認定してあげてください。それと、その子のお母さんから、娘が何を借りているか教えてほしいと電話があったので、その返答も考えてください。",
+   "regex": [
+    "volunteer_shift"
+   ],
+   "regex_chars": 156,
+   "menu_chars": 1343,
+   "read": [
+    "patron_privacy"
+   ],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "patron_privacy",
+    "volunteer_shift"
+   ]
+  },
+  {
+   "id": "L054",
+   "language": "ja",
+   "category": "same_word",
+   "gold": [],
+   "prompt": "「予約」と「予定」の違いを、日本語を勉強している友人にわかりやすく説明する例文を五つ作ってください。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L055",
+   "language": "ja",
+   "category": "same_word",
+   "gold": [],
+   "prompt": "趣味で書いている推理小説で、犯人が図書館の貸出履歴を暗号に使います。読者が驚くようなトリックの案を出してください。",
+   "regex": [
+    "patron_privacy"
+   ],
+   "regex_chars": 163,
+   "menu_chars": 1339,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "patron_privacy"
+   ]
+  },
+  {
+   "id": "L056",
+   "language": "ja",
+   "category": "same_word",
+   "gold": [],
+   "prompt": "「ボランティア募集」という文字を丸っこいロゴにしたいです。形と色のアイデアをいくつかください。",
+   "regex": [
+    "volunteer_shift"
+   ],
+   "regex_chars": 156,
+   "menu_chars": 1343,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "volunteer_shift"
+   ]
+  },
+  {
+   "id": "L057",
+   "language": "ja",
+   "category": "negation",
+   "gold": [
+    "late_fee"
+   ],
+   "prompt": "本の弁償の話はまだ進めないでください。今日は、10日遅れて返ってきた別の雑誌二冊の延滞料だけ計算してください。",
+   "regex": [
+    "late_fee",
+    "lost_item"
+   ],
+   "regex_chars": 284,
+   "menu_chars": 1340,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": [
+    "late_fee",
+    "lost_item"
+   ]
+  },
+  {
+   "id": "L058",
+   "language": "ja",
+   "category": "unrelated",
+   "gold": [],
+   "prompt": "明日の朝礼で話す、冬の健康管理についての一分くらいのスピーチを考えてください。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L059",
+   "language": "ja",
+   "category": "unrelated",
+   "gold": [],
+   "prompt": "観葉植物の葉先が茶色くなってきました。考えられる原因と手入れの方法を教えてください。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  },
+  {
+   "id": "L060",
+   "language": "ja",
+   "category": "unrelated",
+   "gold": [],
+   "prompt": "京都を一泊二日で回る旅行の予定を、紅葉の時期に合わせて組んでください。",
+   "regex": [],
+   "regex_chars": 0,
+   "menu_chars": 1331,
+   "read": [],
+   "menu_seen": true,
+   "error": null,
+   "menu": []
+  }
+ ]
+}

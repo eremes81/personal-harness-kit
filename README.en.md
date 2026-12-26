@@ -34,6 +34,8 @@ The public edition of the harness a game designer with 24 years in the industry 
 
 [Author-separated unseen-domain test: failure to generalize](benchmarks/rule_retrieval_v3/README.en.md). High scores on the earlier synthetic data did not transfer.
 
+[Rule menu: letting the model choose by description](benchmarks/rule_menu_v1/README.en.md). On 60 prompts from a new domain, recall rose from 39% to 100% (opt-in; Claude Code, AI-written prompts, eight rules). A smaller model also read rules it did not need. To turn it on, add `"rule_menu_chars": 2000` to `config` in `memory/_jit_manifest.json`.
+
 ---
 
 ## 🚀 5-minute quickstart: verify your first rule
