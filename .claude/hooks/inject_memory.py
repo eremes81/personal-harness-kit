@@ -167,11 +167,14 @@ def _save_state(sid: str, state: dict) -> None:
                 time.sleep(0.02 * (attempt + 1))
         if is_new:                                  # 세션의 첫 기록 때만 오래된 세션 파일을 치운다
             limit = time.time() - STATE_KEEP_DAYS * 86400
-            for old in list(STATE_DIR.glob("*.json"))[:2000]:
+            for old in list(STATE_DIR.glob("s_*.json"))[:2000]:
                 try:
-                    if old.stat().st_mtime < limit:
-                        old.unlink()
-                except OSError:
+                    if old.stat().st_mtime < limit and not old.is_symlink():
+                        saved = json.loads(old.read_text(encoding="utf-8"))
+                        if (isinstance(saved, dict) and set(saved) == {"last", "n"}
+                                and isinstance(saved["last"], dict) and isinstance(saved["n"], int)):
+                            old.unlink()
+                except (OSError, ValueError):
                     pass
     except Exception:
         pass

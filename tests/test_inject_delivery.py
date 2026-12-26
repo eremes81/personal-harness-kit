@@ -267,6 +267,18 @@ class InjectDeliveryTests(unittest.TestCase):
         got = [self.bodies(self.ask("alpha", extra_env={"HARNESS_INJECT_STATE": "off"})) for _ in range(2)]
         self.assertEqual(got, [["alpha"], ["alpha"]])
 
+    def test_state_cleanup_preserves_unrelated_json(self):
+        self.memory([("alpha", "alpha", 90, 50)], reinject_every=20)
+        self.state.mkdir(parents=True)
+        for name in ("settings.json", "s_settings.json", "s_old.json"):
+            path = self.state / name
+            path.write_bytes(b'{"last": {}, "n": 2}' if name == "s_old.json" else b"{}")
+            os.utime(path, (1e9, 1e9))
+        self.ask("alpha")
+        self.assertTrue((self.state / "settings.json").exists())
+        self.assertTrue((self.state / "s_settings.json").exists())
+        self.assertFalse((self.state / "s_old.json").exists())
+
     def test_damaged_state_file_is_treated_as_empty(self):
         self.memory([("alpha", "alpha", 90, 300)], reinject_every=50)
         self.state.mkdir(parents=True)
