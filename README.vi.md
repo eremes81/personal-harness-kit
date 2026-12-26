@@ -115,7 +115,9 @@ flowchart LR
 
 - Mỗi atom trong `memory/_jit_manifest.json` có một biểu thức chính quy (`regex`) và một điểm số (`score`). Nó chọn **tối đa 3** atom (`max_matches`) có regex khớp với câu lệnh, theo thứ tự điểm, và gắn nội dung của chúng vào cuộc trò chuyện **tối đa 6.000 ký tự** (`max_atom_body`).
 - Nếu bạn đặt điểm theo vai trò (`scores: {orchestrator, worker}`), nó chọn khác nhau tùy theo `MEMORY_INJECT_ROLE`. Ở vai trò có điểm từ 0 trở xuống, atom không được chèn.
-- Quy tắc thường trực dùng regex `"."` nên luôn được chèn.
+- Quy tắc thường trực dùng regex `"."`. Khi `reinject_every` bằng 0, quy tắc được chèn ở mỗi lượt. Với giá trị mẫu 20, atom đã chèn sẽ được xét lại sau 20 lượt trong cùng phiên. Atom có điểm kế tiếp được dùng vào chỗ trống. Khi nén hoặc xóa hội thoại, lịch sử chèn được đặt lại.
+- Mỗi lần chèn tối đa 9.000 ký tự (`max_total_chars`). Nếu không đủ chỗ, lấy trước 1.000 ký tự đầu (`overflow_head_chars`) của mỗi atom rồi điền phần còn lại theo thứ tự điểm. Atom bị cắt có kèm đường dẫn đến tệp đầy đủ. Chỉ khi cả phần đầu cũng không vừa mới ghi tên, mô tả và đường dẫn trên một dòng. Claude Code [lưu đầu ra dài hơn 10.000 ký tự vào tệp và chỉ hiển thị 2.000 ký tự đầu](https://code.claude.com/docs/en/hooks). `tools/delivery_audit.py` đếm số quy tắc bị mất.
+- Thông báo tự động như khi tác vụ nền hoàn tất sẽ không kích hoạt chèn (`skip_machine_prompts`).
 - Việc gì được chèn và lúc nào được ghi trong `.claude/hooks/_injection_log.txt` (không tải lên kho công khai).
 - Nếu đầu vào rỗng hoặc hỏng, nó không làm gì và lặng lẽ thoát. Nó không bao giờ chặn phiên.
 </details>
@@ -140,7 +142,7 @@ flowchart LR
 - Nếu thư mục bộ nhớ là một kho git, nó chạy commit → fetch → push mỗi khi phiên bắt đầu và kết thúc.
 - **Nó không bao giờ pull hay rebase.** Nó giả định chỉ có một nơi ghi, nên nếu kho từ xa có commit mà nó không biết, nó không đẩy mà chỉ đưa ra cảnh báo.
 - Nó có khóa phiên đồng thời (10 phút), tự dọn `index.lock` cũ hơn 5 phút, giới hạn 20 giây cho mỗi lệnh git, và chặn lời nhắc xác thực.
-- Kết quả hiện ở dòng đầu tiên của phiên dưới dạng `[허브 …] 이번 시작: push 성공 · 미전송 0`. Dù thất bại, nó không bao giờ chặn phiên.
+- Nếu staging hoặc commit thất bại thì dừng push. Nếu trùng với remote thì báo không thay đổi. Chỉ cập nhật thời điểm push thành công khi nhánh trên remote thực sự thay đổi. Số chưa gửi được tính theo commit. Phiên vẫn tiếp tục nếu có lỗi. Ví dụ `이번 시작: 변경 없음 — 원격과 동일 · 미전송 커밋 0`.
 </details>
 
 <details>
@@ -182,9 +184,10 @@ flowchart LR
 | `new_atom.py` | Tạo atom mới từ mẫu frontmatter và thêm một dòng vào chỉ mục `MEMORY.md` · với `--team` thì tạo trong bộ nhớ nhóm |
 | `build_manifest.py` | Dựng lại danh sách chèn (`_jit_manifest.json`) từ khối `jit:` trong frontmatter của mỗi atom · `--check` báo chỗ không khớp |
 | `lint_frontmatter.py` | Kiểm tra frontmatter — trường bắt buộc · giá trị cho phép · name = tên tệp · regex · liên kết `related` · tên tệp buổi nhìn lại |
-| `jit_check.py` | Kiểm tra danh sách chèn — đường dẫn hỏng · atom chưa đăng ký · regex · thiếu mục chỉ mục · độ dài nội dung · chỗ cho quy tắc thường trực |
+| `jit_check.py` | Kiểm tra danh sách chèn — đường dẫn hỏng · atom chưa đăng ký · regex · thiếu mục chỉ mục · độ dài nội dung · chỗ cho quy tắc thường trực · độ dài mỗi lần chèn (giới hạn 10.000 ký tự) · điều kiện ngắn khớp bên trong từ khác |
 | `atom_autoscore.py` | Chấm lại điểm atom theo tần suất xuất hiện lại trong buổi nhìn lại · độ mới · trọng số thủ công · bảo vệ atom mới · suy giảm theo thời gian |
 | `rule_report.py` | Báo cáo số lần chèn của từng quy tắc · lượng văn bản đã chèn · quy tắc chưa từng được chèn · quy tắc đã đến ngày xem lại (`review_after`) · các cặp có thể mâu thuẫn (chỉ đọc) |
+| `delivery_audit.py` | Đọc nhật ký phiên để đếm số lần thay bằng bản xem trước, tỷ lệ nhận từng atom và số hook đầu phiên hết thời gian chờ (chỉ đọc, chỉ xuất tên và số liệu) |
 | `extract_session_digest.py` | Tóm tắt bản ghi hội thoại trong ngày và hộp thư buổi nhìn lại trên một trang (tư liệu cho buổi nhìn lại hằng ngày) |
 | `retro_inbox.py` | Thêm một dòng vào hộp thư buổi nhìn lại cho công việc · quyết định diễn ra ngoài cuộc trò chuyện |
 | `sync_agent_docs.py` | Đồng bộ `CLAUDE.md` → bản sao `AGENTS.md` · `GEMINI.md` (+ danh sách skill) |
