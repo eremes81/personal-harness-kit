@@ -1,0 +1,44 @@
+# selfcheck.yml 과 같은 검사를 macOS 에서 돌린다. 자동으로는 돌지 않는다.
+# GitHub 이 macOS 장비를 제때 배정하지 못하면 작업이 취소되고 검사 전체가 실패로 표시되기 때문이다.
+# 저장소의 Actions 탭에서 selfcheck-macos 를 골라 Run workflow 를 누르면 돈다.
+name: selfcheck-macos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selfcheck:
+    name: selfcheck (${{ matrix.os }}, Python ${{ matrix.python-version }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            python-version: "3.12"
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Local diagnostics and Git backup failure controls
+        run: python -B -m unittest discover -s tests -p "test_*.py"
+      - name: kit selfcheck
+        run: python tools/kit_selfcheck.py
+      - name: retrieval scorer regression
+        run: python -m unittest discover -s benchmarks/rule_retrieval_v1 -p test_metrics.py
+      - name: scoped matching regression
+        run: python -m unittest discover -s benchmarks/rule_retrieval_v2 -p test_scoped.py
+      - name: Replay frozen semantic IDs through bounded catalog fetch (no model calls)
+        run: python -B benchmarks/rule_retrieval_v3/exploratory_selector/replay_catalog.py
+      - name: Offline synthetic client delivery controls
+        run: python -B tools/live_client_probe.py
+
+      - name: Offline task outcome pilot injection controls
+        run: python -B benchmarks/task_outcome_pilot/run.py
