@@ -120,7 +120,7 @@ flowchart LR
 - 常時ルールの正規表現は `"."` です。`reinject_every` が 0 なら毎回、例の 20 なら同じセッションで一度入れた atom は 20 回目の入力で再び候補になります。空いた枠には次点の atom が入り、会話を圧縮またはクリアすると履歴がリセットされます。
 - 1 回の上限は 9,000 文字（`max_total_chars`）です。収まらない場合は各 atom の先頭 1,000 文字（`overflow_head_chars`）を優先し、残りをスコア順に埋めます。途中で切れた atom には全文のパスを添え、先頭も入らない場合だけ名前・説明・パスを 1 行で示します。Claude Code は[10,000 文字を超える出力をファイルに保存し、先頭 2,000 文字だけを表示します](https://code.claude.com/docs/en/hooks)。`tools/delivery_audit.py` でこの損失を集計できます。
 - バックグラウンド処理の完了通知など、自動生成された入力には注入しません（`skip_machine_prompts`）。
-- 何がいつ注入されたかは `.claude/hooks/_injection_log.txt` に残ります（公開リポジトリには上げません）。
+- 何がいつ注入されたかは `.claude/hooks/_injection_log.txt` に残ります（公開リポジトリには上げません）。記録するのはルール名・時刻・文字数だけで、**依頼文は記録しません**。v0.5.1 以前は依頼文の先頭 80 文字も記録していたので、古い記録が不要ならこのファイルを削除してください。
 - 入力が空だったり壊れていたりすれば、何もせずに静かに終わります。セッションを止めません。
 </details>
 
@@ -379,6 +379,7 @@ python tools/build_manifest.py
 | `CLAUDE_MEMORY_PROJECT_KEY` | グローバルインストール時のメモリフォルダ名 | — |
 | `CLAUDE_ROLE` | セッションの役割（`memory/rnr.md`） | 단발（単発） |
 | `MEMORY_INJECT_ROLE` | 注入の役割（`worker` · `orchestrator`） | `worker` |
+| `HARNESS_INJECTION_LOG` | `off` なら注入の記録を残さない | 残す（依頼文は除く） |
 | `HUB_REPO` · `HUB_LABEL` | メモリリポジトリのパス · 最初の行の表示名 | メモリフォルダ |
 | `CLAUDE_TRANSCRIPT_DIR` | セッション要約が読む会話記録のフォルダ | 自動検出 |
 | `HARNESS_DOCS_DIR` | 文書フォルダを直接指定 | 開いたフォルダ → キットの `docs/` |

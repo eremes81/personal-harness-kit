@@ -120,7 +120,7 @@ flowchart LR
 - Aturan tetap memakai regex `"."`. Jika `reinject_every` bernilai 0, aturan disisipkan setiap kali. Pada contoh bernilai 20, atom yang sudah disisipkan baru dipertimbangkan lagi setelah 20 masukan dalam sesi yang sama. Slot kosong diisi atom dengan skor berikutnya. Riwayat direset saat percakapan dipadatkan atau dibersihkan.
 - Batas tiap injeksi adalah 9.000 karakter (`max_total_chars`). Jika tidak cukup, ambil 1.000 karakter awal (`overflow_head_chars`) tiap atom, lalu isi ruang tersisa menurut skor. Atom yang terpotong menyertakan path berkas lengkap. Hanya jika bagian awal pun tidak muat, nama, deskripsi, dan path ditampilkan dalam satu baris. Claude Code [menyimpan keluaran di atas 10.000 karakter ke berkas dan hanya menampilkan 2.000 karakter pertama](https://code.claude.com/docs/en/hooks). `tools/delivery_audit.py` menghitung aturan yang hilang.
 - Masukan otomatis seperti notifikasi selesainya tugas latar belakang tidak memicu injeksi (`skip_machine_prompts`).
-- Apa yang dimasukkan dan kapan tercatat di `.claude/hooks/_injection_log.txt` (tidak diunggah ke repositori publik).
+- Apa yang dimasukkan dan kapan tercatat di `.claude/hooks/_injection_log.txt` (tidak diunggah ke repositori publik). Isinya hanya nama aturan, waktu, dan jumlah karakter, **bukan teks permintaan Anda**. v0.5.1 ke bawah juga menyimpan 80 karakter pertama permintaan; hapus berkas itu bila log lama tidak diperlukan.
 - Jika input kosong atau rusak, hook berhenti diam-diam tanpa melakukan apa pun. Sesi tidak diblokir.
 </details>
 
@@ -379,6 +379,7 @@ python tools/build_manifest.py
 | `CLAUDE_MEMORY_PROJECT_KEY` | Nama folder memori saat instalasi global | — |
 | `CLAUDE_ROLE` | Peran sesi (`memory/rnr.md`) | 단발 (sekali jalan) |
 | `MEMORY_INJECT_ROLE` | Peran injeksi (`worker` · `orchestrator`) | `worker` |
+| `HARNESS_INJECTION_LOG` | `off` mematikan log injeksi | aktif (tanpa teks permintaan) |
 | `HUB_REPO` · `HUB_LABEL` | Path repo memori · nama tampilan di baris pertama | Folder memori |
 | `CLAUDE_TRANSCRIPT_DIR` | Folder transkrip yang dibaca oleh ringkasan sesi | Dicari otomatis |
 | `HARNESS_DOCS_DIR` | Menentukan folder dokumen secara langsung | Folder yang dibuka → `docs/` di kit |

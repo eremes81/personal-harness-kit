@@ -89,7 +89,7 @@ metadata:
      "score": 70.0, "scores": {"orchestrator": 50, "worker": 75}, "description": "..."}
   ],
   "config": {"max_matches": 3, "max_atom_body": 6000, "case_insensitive": true,
-             "log_enabled": true, "default_role": "worker",
+             "log_enabled": true, "log_prompt_chars": 0, "default_role": "worker",
              "max_total_chars": 9000, "overflow_head_chars": 1000, "skip_machine_prompts": true, "reinject_every": 20}
 }
 ```
@@ -100,6 +100,7 @@ metadata:
 |---|---|
 | `max_total_chars` (9000) | 한 번에 내보내는 글자 수 상한. 0 이면 상한이 없습니다. Claude Code 는 훅 하나의 문맥이 10,000자를 넘으면 앞 2,000자만 남기므로 9000 이하로 둡니다 |
 | `overflow_head_chars` (1000) | 상한을 넘칠 때 고른 atom 마다 먼저 보장하는 앞부분. 남는 자리는 점수 순으로 채우고, 잘린 atom 에는 전체 파일 경로를 붙입니다. 앞부분조차 못 싣는 atom 은 「이름 · 설명 · 경로」 한 줄로 나갑니다. 0 이면 통째로 들어가는 atom 만 본문을 싣고 나머지는 한 줄로 나갑니다. 중요한 내용을 atom 의 앞쪽에 두어야 하는 이유입니다 |
+| `log_enabled` (true) · `log_prompt_chars` (0) | 주입 기록(`_injection_log.txt`)을 남길지 · 요청 글의 앞 몇 글자를 함께 적을지. 0 이면 요청 글을 적지 않습니다. 환경변수 `HARNESS_INJECTION_LOG=off` 는 기록을 통째로 끕니다 |
 | `skip_machine_prompts` (true) | 백그라운드 작업 알림처럼 사람이 치지 않은 프롬프트에는 넣지 않습니다 |
 | `reinject_every` (0) | 같은 세션에서 이미 본문을 다 넣은 atom 을 다시 넣기까지의 프롬프트 수. 앞부분만 나간 atom 은 다음에 걸릴 때 다시 자리를 얻습니다. 0 이면 프롬프트마다 넣습니다. 세션을 가리는 값을 보내지 않는 도구에서는 적용되지 않습니다. 기록은 `.claude/state/inject/` 에 이름과 숫자만 남고, 대화가 압축되거나 비워지면 지워집니다 |
 

@@ -120,7 +120,7 @@ flowchart LR
 - 常設規則使用正規表示式 `"."`。`reinject_every` 設為 0 時每次都注入。範例值為 20，同一會話中已注入的 atom 會在 20 次輸入後重新參與選取。空位由得分次高的 atom 補上。壓縮或清空對話後重新計數。
 - 每次最多注入 9,000 個字元（`max_total_chars`）。空間不足時，先保留每個 atom 的前 1,000 個字元（`overflow_head_chars`），再依分數順序填滿剩餘空間。截斷的 atom 會附上完整檔案的路徑。只有連開頭也放不下時，才用一行列出名稱、說明與路徑。Claude Code 會[將超過 10,000 個字元的輸出存入檔案，只顯示前 2,000 個字元](https://code.claude.com/docs/en/hooks)。可用 `tools/delivery_audit.py` 統計因此遺漏的規則。
 - 背景工作完成通知等自動產生的輸入不會觸發注入（`skip_machine_prompts`）。
-- 什麼內容在何時被注入，會留在 `.claude/hooks/_injection_log.txt`（不上傳到公開倉庫）。
+- 什麼內容在何時被注入，會留在 `.claude/hooks/_injection_log.txt`（不上傳到公開倉庫）。只記錄規則名稱、時間和字數，**不記錄請求內容**。v0.5.1 及更早版本還會記錄請求的前 80 個字元；若不需要舊記錄，請刪除該檔案。
 - 輸入為空或損壞時，什麼也不做，安靜地結束。不會阻擋會話。
 </details>
 
@@ -379,6 +379,7 @@ python tools/build_manifest.py
 | `CLAUDE_MEMORY_PROJECT_KEY` | 全域安裝時的記憶資料夾名稱 | — |
 | `CLAUDE_ROLE` | 會話角色（`memory/rnr.md`） | 단발（單次） |
 | `MEMORY_INJECT_ROLE` | 注入角色（`worker` · `orchestrator`） | `worker` |
+| `HARNESS_INJECTION_LOG` | `off` 表示不保留注入記錄 | 保留（不含請求內容） |
 | `HUB_REPO` · `HUB_LABEL` | 記憶倉庫路徑 · 第一行顯示名稱 | 記憶資料夾 |
 | `CLAUDE_TRANSCRIPT_DIR` | 會話摘要要讀取的對話紀錄資料夾 | 自動搜尋 |
 | `HARNESS_DOCS_DIR` | 直接指定文件資料夾 | 開啟的資料夾 → 套件的 `docs/` |

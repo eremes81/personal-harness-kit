@@ -324,6 +324,24 @@ class InjectDeliveryTests(unittest.TestCase):
         self.assertNotIn("part", second)
         self.assertEqual(second["sid"], "s-1")
 
+    def test_log_holds_no_prompt_text_unless_asked(self):
+        atoms = [("alpha", "alpha", 90, 200)]
+        for value in (None, 0, -5, "many", False):          # default and unusable values keep the prompt out
+            with self.subTest(value=value):
+                self.log.unlink(missing_ok=True)
+                self.memory(atoms, **({} if value is None else {"log_prompt_chars": value}))
+                self.ask("alpha SECRET-TEXT")
+                text = self.log.read_text(encoding="utf-8")
+                self.assertNotIn("SECRET", text)
+                self.assertNotIn("alpha SECRET", text)
+                self.assertIn("| hits: alpha | prompt_head: ", text)
+        self.log.unlink()
+        self.memory(atoms, log_prompt_chars=12)
+        self.ask("alpha SECRET-TEXT")
+        text = self.log.read_text(encoding="utf-8")
+        self.assertIn("prompt_head: alpha SECRET", text)
+        self.assertNotIn("SECRET-", text)
+
 
 if __name__ == "__main__":
     unittest.main()

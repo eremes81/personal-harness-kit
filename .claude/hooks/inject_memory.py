@@ -106,13 +106,14 @@ def emit_empty() -> None:
     sys.exit(0)
 
 
-def safe_log(hits: list, prompt: str, meta: dict | None = None) -> None:
+def safe_log(hits: list, prompt: str, meta: dict | None = None, prompt_chars: int = 0) -> None:
     """hits = 본문(전부 또는 앞부분)이 나간 atom. meta(앞부분만 나간 것 part · 경로 한 줄로 바뀐 것 ptr · 되풀이라 뺀 것 dup ·
     내보낸 글자 수 out)는 줄 끝에 붙인다.
-    tools/rule_report.py 는 줄 앞부분(시각 | hits | prompt_head)만 읽으므로 예전 기록과 그대로 섞여도 된다."""
+    tools/rule_report.py 는 줄 앞부분(시각 | hits | prompt_head)만 읽으므로 예전 기록과 그대로 섞여도 된다.
+    요청 글은 기본으로 적지 않는다(prompt_head 칸은 비워 둔다). config.log_prompt_chars 를 적은 만큼만 앞부분을 남긴다."""
     try:
         ts = datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
-        head = prompt[:80].replace("\n", " ").replace("\r", " ")
+        head = prompt[:prompt_chars].replace("\n", " ").replace("\r", " ")
         tail = ""
         if meta:
             tail = " | meta: " + json.dumps(meta, ensure_ascii=False, separators=(",", ":"))
@@ -500,7 +501,7 @@ def main() -> None:
             meta["drop"] = dropped
         if repeats:
             meta["dup"] = repeats
-        safe_log(hits, prompt, meta)
+        safe_log(hits, prompt, meta, cfg_int("log_prompt_chars", 0))   # 0 = 요청 글을 남기지 않는다
 
     output = {
         "hookSpecificOutput": {

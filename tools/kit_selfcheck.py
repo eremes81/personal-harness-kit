@@ -527,6 +527,7 @@ def check_rule_report():
             subprocess.run([sys.executable, str(hooks / "inject_memory.py")], capture_output=True, env=henv, timeout=60,
                            input=json.dumps({"prompt": text, "hook_event_name": "UserPromptSubmit"}).encode("utf-8"))
         log = hooks / "_injection_log.txt"
+        no_text = log.is_file() and "비밀문장" not in log.read_text(encoding="utf-8")   # 기본값은 요청 글을 기록하지 않는다
         old = (datetime.now().astimezone() - timedelta(days=60)).isoformat(timespec="seconds")
         with log.open("a", encoding="utf-8", newline="\n") as f:
             f.write(f"{old} | hits: r_never | prompt_head: 오래된 기록\n깨진 줄\n")
@@ -543,6 +544,7 @@ def check_rule_report():
             "충돌 후보": "2짝" in s4 and "r_pay ↔ r_pay_all  함께 2회 · 겹치는 조건: 결제 검토" in s4
                         and "r_ship_a ↔ r_ship_b  함께 3회" in s4 and "r_linked" not in s4 and "r_always" not in s4,
             "요청 글 숨김": "비밀문장" not in out,
+            "기록에 요청 글 없음": no_text,
             "읽기 전용": same,
         }
         bad = [k for k, v in want.items() if not v]

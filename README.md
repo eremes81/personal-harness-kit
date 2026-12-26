@@ -126,7 +126,7 @@ flowchart LR
 - 상시 규칙은 정규식 `"."` 으로 둡니다. `reinject_every` 가 0 이면 프롬프트마다 넣고, 숫자를 주면(예시 목록은 20) 같은 세션에서 이미 넣은 atom 은 그 수만큼의 프롬프트 동안 다시 넣지 않습니다. 빈 자리는 다음 점수의 atom 이 쓰고, 대화가 압축되거나 비워지면 처음부터 다시 넣습니다.
 - 한 번에 내보내는 양은 **9천 자까지**(`max_total_chars`)입니다. 넘치면 고른 atom 모두에게 앞부분 1천 자(`overflow_head_chars`)를 먼저 주고 남는 자리를 점수 순으로 채웁니다. 잘린 atom 에는 전체 파일 경로를 붙이고, 앞부분조차 못 싣는 atom 만 이름 · 설명 · 경로 한 줄로 싣습니다. Claude Code 는 훅 하나가 넣는 문맥이 10,000자를 넘으면 [앞 2,000자만 남기고 나머지를 파일로 뺍니다](https://code.claude.com/docs/en/hooks). 그렇게 사라진 규칙은 `tools/delivery_audit.py` 로 셉니다.
 - 백그라운드 작업이 끝났다는 알림처럼 사람이 치지 않은 프롬프트에는 넣지 않습니다(`skip_machine_prompts`).
-- 무엇이 언제 주입됐는지는 `.claude/hooks/_injection_log.txt` 에 남습니다(공개 저장소에는 올리지 않음).
+- 무엇이 언제 주입됐는지는 `.claude/hooks/_injection_log.txt` 에 남습니다(공개 저장소에는 올리지 않음). 규칙 이름 · 시각 · 글자 수만 적고 **요청 글은 적지 않습니다**. v0.5.1 이하는 요청 글의 앞 80자를 함께 적었으므로, 예전 기록이 필요 없으면 그 파일을 지우세요.
 - 입력이 비었거나 깨져 있으면 아무것도 하지 않고 조용히 끝납니다. 세션을 막지 않습니다.
 </details>
 
@@ -414,6 +414,7 @@ python tools/build_manifest.py
 | `CLAUDE_MEMORY_PROJECT_KEY` | 전역 설치 때 메모리 폴더 이름 | — |
 | `CLAUDE_ROLE` | 세션 역할(`memory/rnr.md`) | 단발 |
 | `MEMORY_INJECT_ROLE` | 주입 역할(`worker` · `orchestrator`) | `worker` |
+| `HARNESS_INJECTION_LOG` | `off` 면 주입 기록을 남기지 않음 | 남김(요청 글 제외) |
 | `HUB_REPO` · `HUB_LABEL` | 메모리 저장소 경로 · 첫 줄 표시명 | 메모리 폴더 |
 | `CLAUDE_TRANSCRIPT_DIR` | 세션 요약이 읽을 대화 기록 폴더 | 자동 탐색 |
 | `HARNESS_DOCS_DIR` | 문서 폴더를 직접 지정 | 열린 폴더 → 키트의 `docs/` |
