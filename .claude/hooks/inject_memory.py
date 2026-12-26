@@ -200,10 +200,30 @@ def _describe(atom: dict, body: str) -> str:
     return desc[:140] + ("…" if len(desc) > 140 else "")
 
 
+def nested_repeat(pattern):
+    """무제한 반복 안의 무제한 반복은 실패 시 탐색 시간이 폭증할 수 있다."""
+    # 독립 실행하는 훅과 점검기에 같은 검사를 둔다.
+    stack = [False]
+    for token in re.findall(r"\\.|\[(?:\\.|[^\]\\])*\]|\)\s*(?:[+*]|\{\d*,\})|[()+*]|\{\d*,\}", pattern):
+        if token == "(":
+            stack.append(False)
+        elif token.startswith(")") and len(stack) > 1:
+            inner = stack.pop()
+            repeated = len(token) > 1
+            if inner and repeated:
+                return True
+            stack[-1] |= inner or repeated
+        elif token[0] in "+*{":
+            stack[-1] = True
+    return False
+
+
 def atom_matches(atom: dict, prompt: str) -> bool:
     """Legacy regex on full prompt, or opt-in subject + intent - exclusion in one scope."""
     rx = atom["regex"]
     fields = ("intent_regex", "exclude_regex")
+    if any(nested_repeat(atom[k]) for k in ("regex", *fields) if k in atom):
+        return False
     if not any(k in atom for k in fields):
         return bool(re.search(rx, prompt, re.IGNORECASE))
 

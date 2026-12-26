@@ -38,3 +38,17 @@ class JitTests(unittest.TestCase):
         self.assertIn("X history", self.check(1))
         f.write_bytes(b"JIT-TRUNCATION-NOTICE" + b"x" * 6000)
         self.check(0)
+
+    def test_nested_repetition_is_isolated(self):
+        for key in ("regex", "intent_regex", "exclude_regex"):
+            with self.subTest(key=key):
+                self.atoms[0] = dict(name="history", path="history.md", regex=".", score=80)
+                self.atoms[0][key] = r"^(\w+\s?)+$"
+                self.assertIn(key, self.check(1))
+                result = subprocess.run([sys.executable, "-B", str(ROOT / ".claude/hooks/inject_memory.py")],
+                                        env=self.env, input=json.dumps({"prompt": "a" * 40 + "!"}).encode(),
+                                        capture_output=True, timeout=5, check=True)
+                self.assertIn(b"collab_rules", result.stdout)
+                self.assertNotIn(b"history", result.stdout)
+        self.atoms[0] = dict(name="history", path="history.md", regex=r"(\+|\*)+|\w+\s?", score=80)
+        self.check(0)

@@ -72,6 +72,24 @@ def wscore(a):
     return sc.get("worker", a.get("score", 0))
 
 
+def nested_repeat(pattern):
+    """무제한 반복 안의 무제한 반복은 실패 시 탐색 시간이 폭증할 수 있다."""
+    # 독립 실행하는 훅과 점검기에 같은 검사를 둔다.
+    stack = [False]
+    for token in re.findall(r"\\.|\[(?:\\.|[^\]\\])*\]|\)\s*(?:[+*]|\{\d*,\})|[()+*]|\{\d*,\}", pattern):
+        if token == "(":
+            stack.append(False)
+        elif token.startswith(")") and len(stack) > 1:
+            inner = stack.pop()
+            repeated = len(token) > 1
+            if inner and repeated:
+                return True
+            stack[-1] |= inner or repeated
+        elif token[0] in "+*{":
+            stack[-1] = True
+    return False
+
+
 def bad_patterns(atoms):
     result = []
     for atom in atoms:
@@ -84,6 +102,8 @@ def bad_patterns(atoms):
                 continue
             try:
                 re.compile(value, re.IGNORECASE)
+                if nested_repeat(value):
+                    result.append((atom.get("name"), f"{key}: 중첩된 무제한 반복"))
             except (re.error, TypeError) as e:
                 result.append((atom.get("name"), f"{key}: {e}"))
     return result
