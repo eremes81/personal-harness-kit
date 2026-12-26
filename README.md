@@ -24,7 +24,7 @@
 > 📖 **이 키트가 나온 책** — [게임 기획 실무에서 바로 쓰는 AI·클로드 코드 활용법](https://github.com/eremes81/game-design-ai-practice) (GitHub 에서 전문 무료 · 7개 언어판)
 > 🧰 **처음이라면** 가장 작은 뼈대인 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit) 부터 시작해도 됩니다.
 >
-> 🥚 **저자의 유튜브 채널** — [AI-K-Eggman](https://www.youtube.com/@AI-K-Eggman)
+> 🥚 **저자의 유튜브 채널** — [AI-K-Eggman](https://www.youtube.com/@AI-K-Eggman) (코믹하게 접근하기 위한 방법)
 
 **규칙을 언제 버리나?** [실제 훅으로 재현하는 사례](examples/rule-lifecycle/README.md): 데이터 검사에는 유용했던 규칙이 용어집 번역에도 끼어든 이유와, 교체 뒤 같은 두 요청에서 달라진 결과를 볼 수 있어요.
 
