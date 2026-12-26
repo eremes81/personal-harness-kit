@@ -36,6 +36,14 @@ class DoctorTests(unittest.TestCase):
         (hooks / "_injection_log.txt").write_bytes(b"PRIVATE_LOG_SENTINEL")
         self.env = {k: os.environ[k] for k in ("PATH", "SystemRoot", "WINDIR", "PATHEXT", "TEMP",
                                                "TMP", "TMPDIR") if k in os.environ}
+        # Bind the fixture launchers to this interpreter, including versioned Unix installs.
+        bindir = Path(sys.executable).parent
+        if os.name != "nt":
+            bindir = self.base / "bin"
+            bindir.mkdir()
+            for name in ("python", "python3"):
+                (bindir / name).symlink_to(sys.executable)
+        self.env["PATH"] = str(bindir) + os.pathsep + self.env.get("PATH", "")
         self.env.update(HOME=str(self.base), USERPROFILE=str(self.base), PYTHONUTF8="1")
 
     def invoke(self, *args, cwd=None):
@@ -102,6 +110,20 @@ class DoctorTests(unittest.TestCase):
         rc, out = self.invoke("--client", "codex", "--probe")
         self.assertEqual(rc, 0, out)
         self.assertIn("external scope; contents not inspected", out)
+
+    def test_probe_with_another_launcher_on_parent_path(self):
+        self.assertTrue(os.path.samefile(shutil.which("python", path=self.env["PATH"]), sys.executable))
+        rc, out = self.invoke("--client", "claude", "--probe")
+        self.assertEqual(rc, 0, out)
+
+    def test_probe_rejects_an_explicit_mismatch(self):
+        launcher = self.base / ("python.exe" if os.name == "nt" else "python")
+        launcher.touch()
+        launcher.chmod(0o755)
+        self.env["PATH"] = str(self.base)
+        rc, out = self.invoke("--client", "claude", "--probe")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("configured Python differs", out)
 
     def test_python_not_on_path(self):
         self.env["PATH"] = ""
