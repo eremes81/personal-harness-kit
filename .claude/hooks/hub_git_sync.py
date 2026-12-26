@@ -61,8 +61,35 @@ STATE = os.path.join(GITDIR, "hub_state.json")
 ENV = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
 
 def git(*a, timeout=20):
-    return subprocess.run(["git", "-C", REPO, "-c", "core.quotepath=false", *a], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", timeout=timeout, env=ENV)
+    cmd = ["git", "-C", REPO, "-c", "core.quotepath=false", *a]
+    options = dict(text=True, encoding="utf-8", errors="replace", env=ENV)
+    if os.name != "nt":
+        return subprocess.run(cmd, capture_output=True, timeout=timeout, **options)
+    # Windows 의 run(timeout)은 git 만 종료하고 자식이 물려받은 파이프가 닫히기를 기다린다.
+    # 작업 개체에 묶어 시간 초과 때 자식까지 종료한다. 출력 회수도 무기한 기다리지 않는다.
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateJobObjectW.restype = wintypes.HANDLE
+    kernel.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+    kernel.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+    kernel.CloseHandle.argtypes = [wintypes.HANDLE]
+    job = kernel.CreateJobObjectW(None, None)
+    try:
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **options)
+        assigned = job and kernel.AssignProcessToJobObject(job, int(proc._handle))
+        try:
+            out, err = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if assigned:
+                kernel.TerminateJobObject(job, 1)
+            proc.kill()
+            proc.wait(timeout=1)
+            raise
+        return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+    finally:
+        if job:
+            kernel.CloseHandle(job)
 
 def session_tag():
     """훅 이벤트는 한 번만 읽고, session_id 이외의 내용은 기록하지 않는다."""
