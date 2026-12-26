@@ -7,7 +7,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 HOOK = Path(__file__).resolve().parents[1] / ".claude/hooks/hub_git_sync.py"
 
@@ -16,13 +16,43 @@ HOOK = Path(__file__).resolve().parents[1] / ".claude/hooks/hub_git_sync.py"
 class WindowsHubTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
+        self.addCleanup(self.cleanup_temp, tmp)
         self.repo = Path(tmp.name) / "한글 hub"
         (self.repo / ".git").mkdir(parents=True)
         self.env = dict(os.environ, HUB_REPO=str(self.repo), GIT_CONFIG_NOSYSTEM="1",
                         GIT_CONFIG_GLOBAL=os.devnull, HOME=tmp.name, USERPROFILE=tmp.name)
         with patch.dict(os.environ, self.env):
             self.hub = runpy.run_path(str(HOOK))
+
+    @staticmethod
+    def cleanup_temp(tmp):
+        # Descendants can briefly hold their working directory after job termination.
+        for attempt in range(11):
+            try:
+                tmp.cleanup()
+                return
+            except PermissionError as exc:
+                if getattr(exc, "winerror", None) != 32 or attempt == 10:
+                    raise
+                time.sleep(0.05)
+
+    def test_cleanup_retries_only_transient_sharing_violations(self):
+        busy = PermissionError()
+        busy.winerror = 32
+        tmp = Mock()
+        tmp.cleanup.side_effect = [busy, busy, None]
+        self.cleanup_temp(tmp)
+        self.assertEqual(tmp.cleanup.call_count, 3)
+        tmp.cleanup.reset_mock()
+        tmp.cleanup.side_effect = PermissionError("denied")
+        with self.assertRaises(PermissionError):
+            self.cleanup_temp(tmp)
+        tmp.cleanup.assert_called_once_with()
+        tmp.cleanup.reset_mock()
+        tmp.cleanup.side_effect = busy
+        with self.assertRaises(PermissionError):
+            self.cleanup_temp(tmp)
+        self.assertLessEqual(tmp.cleanup.call_count, 11)
 
     def test_child_does_not_hold_output_pipes_after_timeout(self):
         start = time.monotonic()
