@@ -88,6 +88,26 @@ class HubSyncTests(unittest.TestCase):
         self.assertIn("변경 없음", self.run_hook().get("last_result", ""))
         self.assertEqual(json.loads(parent_state.read_text(encoding="utf-8")), {"last_push_ok": "previous"})
 
+    def test_sensitive_names_stop_before_staging(self):
+        sub = self.work / "한글"
+        sub.mkdir()
+        for file in (self.work / ".env", sub / "TOKEN.txt"):
+            file.write_bytes(b"PRIVATE_CONTENT_SENTINEL")
+            self.assert_not_backed_up(self.run_hook(), "민감")
+            self.assertEqual(self.git(self.work, "diff", "--cached", "--name-only"), "")
+            file.unlink()
+        (self.work / ".gitignore").write_bytes(b".env\n")
+        (self.work / ".env").touch()
+        self.assertEqual(self.run_hook()["last_result"], "push 성공")
+
+    def test_sensitive_pending_history_stops_push(self):
+        secret = self.work / "token.txt"
+        secret.touch()
+        self.git(self.work, "add", "token.txt")
+        self.git(self.work, "commit", "-qm", "local only")
+        secret.unlink()
+        self.assert_not_backed_up(self.run_hook(), "민감")
+
     def test_clean_remote_is_not_a_new_backup(self):
         self.assert_not_backed_up(self.run_hook(), "변경 없음")
 

@@ -149,8 +149,19 @@ def self_heal():
         git("rebase", "--abort"); fixed.append("중단된 rebase 정리")
     return fixed
 
+def sensitive_paths(result):
+    """내용과 파일 이름은 출력하지 않는다. 목록 확인 실패 때도 자동 백업을 멈춘다."""
+    return result.returncode or any(
+        name.rsplit("/", 1)[-1].casefold() in (".env", "token.txt")
+        for name in result.stdout.split("\0")
+    )
+
+
 def commit_and_push(mode, tag):
     """(사용자에게 보일 결과, 원격 main 갱신 여부). git stderr/파일명은 상태에 남기지 않는다."""
+    warning = "⚠ 민감 파일 또는 목록 확인 실패 — 자동 백업 중단. 추적 파일과 미전송 이력을 확인하세요"
+    if sensitive_paths(git("ls-files", "-z", "--cached", "--others", "--exclude-standard")):
+        return warning, False
     if git("add", "-A").returncode:
         return "⚠ add 실패 — 변경을 백업하지 않음", False
     staged = git("diff", "--cached", "--quiet", "--")
@@ -178,6 +189,10 @@ def commit_and_push(mode, tag):
         return "⚠ 원격 main 확인 실패 — push 중단", False
     # 새 원격도 허용한다. 일반 push라 fetch 이후 상대가 먼저 올린 경우 덮어쓰지 않는다.
     target = "refs/heads/main"
+    # 앞서 만든 커밋에서 추가했다가 지운 파일도 원격에는 전송된다.
+    outgoing = "refs/remotes/origin/main..HEAD" if remote.returncode == 0 else "HEAD"
+    if sensitive_paths(git("log", "--format=", "--name-only", "-z", "--no-renames", "-m", outgoing, "--")):
+        return warning, False
     pushed = git("push", "--porcelain", "origin", "HEAD:" + target, timeout=30)
     if pushed.returncode:
         return "⚠ push 실패 — 원격 백업을 확인하지 못함", False
