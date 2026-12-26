@@ -23,6 +23,8 @@
 >
 > 📖 **หนังสือที่เป็นที่มาของชุดนี้** — [AI และ Claude Code สำหรับงานออกแบบเกมในทางปฏิบัติ](https://github.com/eremes81/game-design-ai-practice-th) (อ่านฟรีทั้งเล่มบน GitHub · 7 ภาษา)
 > 🧰 **ถ้าเพิ่งเริ่ม** จะเริ่มจาก [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.th.md) ซึ่งเป็นโครงที่เล็กที่สุดก่อนก็ได้
+>
+> 🥚 **ช่อง YouTube ของผู้เขียน** — [AI-K-Eggman](https://www.youtube.com/@AI-K-Eggman)
 
 **เมื่อไรควรเลิกใช้กฎ?** [ลองทำซ้ำด้วยฮุกจริง](examples/rule-lifecycle/README.th.md): กฎตรวจข้อมูลส่งออกถูกเรียกใช้ตอนแปลอภิธานศัพท์ด้วย หลังเปลี่ยนกฎแล้ว คำขอแปลเดิมจะไม่เรียกใช้กฎนี้อีก
 
