@@ -149,6 +149,7 @@ flowchart LR
 - **It never pulls or rebases.** It assumes there is only one place that writes, so if the remote has commits it doesn't know about, it does not push and only raises an alert.
 - It includes a concurrent-session lock (10 minutes), self-cleanup of an `index.lock` older than 5 minutes, a 20-second limit per git call, and blocking of authentication prompts.
 - Staging or committing errors stop the push. An up-to-date remote is reported as no change; only a confirmed update of the remote branch advances the last successful push time. The unpushed count is **commits**, not dirty files. Failures are reported without blocking the session.
+- Automatic backup checks filenames for `.env` variants, tokens, private keys and credentials. Add sensitive files to `.gitignore` and stop tracking any already tracked. Outgoing commits containing them also block the push. Example settings (`.env.example`, `.env.sample`, `.env.template`) and public keys (`*.pub`) are allowed.
 - Reproduce with `python -B -m unittest discover -s tests -p test_hub_sync.py`. It invokes the real hook against disposable local Git repositories with a locked index, rejected commit, offline retry, rejected push and clean no-op. No personal repository is used.
 </details>
 

@@ -149,17 +149,26 @@ def self_heal():
         git("rebase", "--abort"); fixed.append("중단된 rebase 정리")
     return fixed
 
+def sensitive_name(path):
+    name = path.rsplit("/", 1)[-1].casefold()
+    if name.endswith(".pub") or name in (".env.example", ".env.sample", ".env.template"):
+        return False
+    return (name == ".env" or name.startswith(".env.") or name.endswith(".pem")
+            or name in ("id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "credentials.json", "secrets.json")
+            or re.search(r"(?:^|[._-])tokens?\.txt$", name) is not None)
+
+
 def sensitive_paths(result):
     """내용과 파일 이름은 출력하지 않는다. 목록 확인 실패 때도 자동 백업을 멈춘다."""
     return result.returncode or any(
-        name.rsplit("/", 1)[-1].casefold() in (".env", "token.txt")
+        sensitive_name(name)
         for name in result.stdout.split("\0")
     )
 
 
 def commit_and_push(mode, tag):
     """(사용자에게 보일 결과, 원격 main 갱신 여부). git stderr/파일명은 상태에 남기지 않는다."""
-    warning = "⚠ 민감 파일 또는 목록 확인 실패 — 자동 백업 중단. 추적 파일과 미전송 이력을 확인하세요"
+    warning = "⚠ 민감 파일 또는 목록 확인 실패 — 자동 백업 중단. 민감 파일은 .gitignore에 넣고, 이미 추적 중이면 추적에서 빼세요. 미전송 이력도 확인하세요"
     if sensitive_paths(git("ls-files", "-z", "--cached", "--others", "--exclude-standard")):
         return warning, False
     if git("add", "-A").returncode:

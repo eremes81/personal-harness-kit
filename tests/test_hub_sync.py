@@ -1,6 +1,7 @@
 """Integration tests for the public hook entry point; all remotes are disposable local files."""
 import json
 import os
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -99,6 +100,28 @@ class HubSyncTests(unittest.TestCase):
         (self.work / ".gitignore").write_bytes(b".env\n")
         (self.work / ".env").touch()
         self.assertEqual(self.run_hook()["last_result"], "push 성공")
+
+    def test_sensitive_variants_and_public_examples(self):
+        check = runpy.run_path(str(HOOK))["sensitive_paths"]
+        for name in (".env.local", ".env.production", "tokens.txt", "github_token.txt", "id_rsa",
+                     "credentials.json", "secrets.json", "server.pem", "ID_ED25519", "API-TOKEN.TXT"):
+            with self.subTest(name=name):
+                paths = subprocess.CompletedProcess([], 0, "한글/" + name + "\0")
+                self.assertTrue(check(paths))
+        secret = self.work / "server.pem"
+        secret.touch()
+        state = self.run_hook()
+        self.assert_not_backed_up(state, "민감")
+        self.assertIn(".gitignore", state["last_result"])
+        self.assertIn("추적에서", state["last_result"])
+        self.assertNotIn("server.pem", state["last_result"])
+        secret.unlink()
+        allowed = (".env.example", ".env.sample", ".env.template", "id_rsa.pub", ".env.pub",
+                   "token.md", "tokenizer_notes.md")
+        for name in allowed:
+            (self.work / name).touch()
+        self.assertEqual(self.run_hook()["last_result"], "push 성공")
+        self.assertTrue(set(allowed).issubset(self.git(self.remote, "ls-tree", "--name-only", "main").splitlines()))
 
     def test_sensitive_pending_history_stops_push(self):
         secret = self.work / "token.txt"
