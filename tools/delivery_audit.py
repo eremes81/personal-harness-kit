@@ -45,7 +45,7 @@ SCRIPT = re.compile(r"([\w.\-]+\.(?:py|ps1|sh|cmd|bat|js|mjs))")
 
 def script_name(command: str) -> str:
     found = SCRIPT.findall(command or "")
-    return found[-1] if found else (command or "?")[:40]
+    return found[-1] if found else "?"
 
 
 def scan(files: list, since: float) -> dict:

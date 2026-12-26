@@ -108,6 +108,11 @@ class DeliveryAuditTests(unittest.TestCase):
         self.assertEqual(data["session_start_median_ms"]["role_line.py"], 400)
         self.assertIn("시간 초과로 끊김 3회", self.audit())
 
+    def test_unrecognized_command_is_not_printed(self):
+        self.add({"type": "hook_cancelled", "hookEvent": "SessionStart", "timedOut": True,
+                  "command": "echo PRIVATE_PROMPT"})
+        self.assertEqual(json.loads(self.audit("--json"))["session_start_timeouts"], {"?": 1})
+
     def test_damaged_lines_do_not_stop_the_scan(self):
         self.lines.append('{"attachment": {"type": "hook_additional_context"')      # cut-off line
         self.lines.append('"hook_ just a string"')
