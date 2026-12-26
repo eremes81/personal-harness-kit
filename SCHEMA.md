@@ -105,7 +105,7 @@ metadata:
 
 ### 선택형 구간별 조건 (호환성 유지)
 
-`jit.intent_regex`와 `jit.exclude_regex`는 선택 항목이며, 머리말에서 주입 목록의 같은 이름으로 복사합니다. 하나라도 있으면 입력을 마침표, 물음표, 느낌표, 세미콜론(한·중·일 전각 포함) 및 줄바꿈에서 나눕니다. 한 구간 안에서 기본 `regex`가 맞고, 지정한 `intent_regex`도 맞으며, 지정한 `exclude_regex`는 맞지 않아야 합니다. 어느 구간 하나가 조건을 채우면 해당 atom이 후보가 됩니다. 둘 다 없으면 기존의 전체 입력에 대한 regex 검색 그대로입니다. 우선순위와 max_matches, max_atom_body는 바뀌지 않습니다.
+`jit.intent_regex`와 `jit.exclude_regex`는 선택 항목이며, 머리말에서 주입 목록의 같은 이름으로 복사합니다. 하나라도 있으면 물음표(`?`·`？`), 느낌표(`!`·`！`), 세미콜론(`;`·`；`), 온점(`。`)과 줄바꿈에서 입력을 나눕니다. 마침표(`.`)는 뒤에 공백이 오거나 입력이 끝날 때만 경계로 봅니다. 따라서 `config.json`과 `v3.8`은 한 구간에 남습니다. 한 구간 안에서 기본 `regex`가 맞고, 지정한 `intent_regex`도 맞으며, 지정한 `exclude_regex`는 맞지 않아야 합니다. 어느 구간 하나가 조건을 채우면 해당 atom이 후보가 됩니다. 둘 다 없으면 기존의 전체 입력에 대한 regex 검색 그대로입니다. 우선순위와 max_matches, max_atom_body는 바뀌지 않습니다.
 
 ```console
 python tools/new_atom.py feedback data_check "데이터 검사" --regex "데이터|data" --intent-regex "검사|validate" --exclude-regex "하지 마|do not"
@@ -114,7 +114,7 @@ python tools/lint_frontmatter.py
 python tools/jit_check.py
 ```
 
-두 새 조건은 비어 있지 않은 정규식 문자열이어야 하며 기본 regex 또는 keywords와 함께 사용합니다. 새 플래그에서 큰따옴표·줄바꿈을 거부합니다(간단한 머리말 파서 한계). 깨진 조건은 검사에서 오류가 되고 훅에서는 그 atom만 제외합니다. 이는 문법 분석이나 의미 검색이 아닙니다. 한 구간 안에서 무관한 의도가 섞이거나 부정이 겹치면 오탐·누락이 가능합니다. rule_report와 atom_autoscore의 문자열 기반 중복·회고 지표는 여전히 기본 regex/keywords 중심의 참고 자료입니다. 정확한 전달 여부는 훅 출력으로 확인하세요. [벤치마크 비교](benchmarks/rule_retrieval_v2/README.md).
+두 새 조건은 비어 있지 않은 정규식 문자열이어야 하며 기본 regex 또는 keywords와 함께 사용합니다. 새 플래그에서 큰따옴표·줄바꿈을 거부합니다(간단한 머리말 파서 한계). 깨진 조건은 검사에서 오류가 되고 훅에서는 그 atom만 제외합니다. 기본 `regex`, `intent_regex`, `exclude_regex` 중 하나라도 `(a*)*b`처럼 무제한 반복 안에 무제한 반복이 있으면 훅은 해당 atom을 건너뛰고 `tools/jit_check.py`가 오류로 알립니다. `(기획.*) *정리`에서 괄호 뒤의 `*`는 공백을 반복하므로 허용합니다. 이는 문법 분석이나 의미 검색이 아닙니다. 한 구간 안에서 무관한 의도가 섞이거나 부정이 겹치면 오탐·누락이 가능합니다. rule_report와 atom_autoscore의 문자열 기반 중복·회고 지표는 여전히 기본 regex/keywords 중심의 참고 자료입니다. 정확한 전달 여부는 훅 출력으로 확인하세요. [벤치마크 비교](benchmarks/rule_retrieval_v2/README.md).
 
 ## 4. 도구가 읽는 필드
 
