@@ -58,3 +58,26 @@ class JitTests(unittest.TestCase):
         out = self.check(0, max_atom_body="6000", max_matches="3", max_total_chars="9000")
         self.assertIn("합계 상한 9000자", out)
         self.assertIn("본문 상한 6000자", out)
+
+    def test_repeat_detector_parity_and_literal_spaces(self):
+        import ast
+        import re
+        detectors = []
+        for path in ("tools/jit_check.py", ".claude/hooks/inject_memory.py"):
+            tree = ast.parse((ROOT / path).read_text(encoding="utf-8"))
+            fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "nested_repeat")
+            detectors.append(ast.dump(fn))
+        self.assertEqual(*detectors)
+        for rx in (r"^(\w+\s?)+$", r"(a*)*b", r"(?:\d+,?)+x", r"([a-z]+\d*){2,}$"):
+            with self.subTest(rx=rx):
+                self.atoms[0]["regex"] = rx
+                self.assertIn("중첩", self.check(1))
+        for rx, prompt in ((r"(\w+) +문서", "공유  문서"), (r"(기획.*) *정리", "기획 정리")):
+            with self.subTest(rx=rx):
+                self.assertIsNotNone(re.search(rx, prompt))
+                self.atoms[0]["regex"] = rx
+                self.check(0)
+                result = subprocess.run([sys.executable, "-B", str(ROOT / ".claude/hooks/inject_memory.py")],
+                                        env=self.env, input=json.dumps({"prompt": prompt}).encode(),
+                                        capture_output=True, timeout=15, check=True)
+                self.assertIn(b"history", result.stdout)

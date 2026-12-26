@@ -209,7 +209,7 @@ def nested_repeat(pattern):
     """무제한 반복 안의 무제한 반복은 실패 시 탐색 시간이 폭증할 수 있다."""
     # 독립 실행하는 훅과 점검기에 같은 검사를 둔다.
     stack = [False]
-    for token in re.findall(r"\\.|\[(?:\\.|[^\]\\])*\]|\)\s*(?:[+*]|\{\d*,\})|[()+*]|\{\d*,\}", pattern):
+    for token in re.findall(r"\\.|\[(?:\\.|[^\]\\])*\]|\)(?:[+*]|\{\d*,\})|[()+*]|\{\d*,\}", pattern):
         if token == "(":
             stack.append(False)
         elif token.startswith(")") and len(stack) > 1:
