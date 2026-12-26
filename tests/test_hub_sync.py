@@ -58,6 +58,7 @@ class HubSyncTests(unittest.TestCase):
         state_text = self.state.read_text(encoding="utf-8")
         self.assertNotIn("PRIVATE_CONTENT_SENTINEL", state_text + p.stdout.decode() + p.stderr.decode())
         if mode == "start":
+            self.context = json.loads(p.stdout)["hookSpecificOutput"]["additionalContext"]
             self.assertEqual(json.loads(p.stdout)["hookSpecificOutput"]["hookEventName"], "SessionStart")
         else:
             self.assertEqual(p.stdout, b"")
@@ -77,6 +78,30 @@ class HubSyncTests(unittest.TestCase):
         self.assertEqual(self.git(self.remote, "show", "main:note.txt"), "second")
         self.assertTrue((sub / "scratch").exists())
         self.assertEqual(self.run_hook()["unpushed"], "0")
+
+    def test_nested_tracked_changes_are_reported_and_left_alone(self):
+        for name in ("하위", "nested"):
+            sub = self.work / name
+            self.git(self.work, "clone", "-q", str(self.remote), str(sub))
+            (sub / "note.txt").write_bytes(b"inner edit")
+        self.edit("parent edit")
+        state = self.run_hook()
+        self.assertEqual(state["last_result"], "push 성공")
+        self.assertEqual(self.git(self.remote, "show", "main:note.txt"), "parent edit")
+        self.assertIn("중첩 저장소 2개", self.context)
+        self.assertIn("내부 파일 제외", self.context)
+        self.assertEqual((sub / "note.txt").read_bytes(), b"inner edit")
+        self.assertEqual(self.git(self.remote, "ls-tree", "main").count("160000 commit"), 2)
+        self.assertIn("변경 없음", self.run_hook()["last_result"])
+        self.assertIn("중첩 저장소 2개", self.context)
+
+    def test_nested_without_first_commit(self):
+        self.git(self.work, "init", "-q", "empty")
+        (self.work / "empty/notes").touch()
+        self.edit("parent edit")
+        self.assertEqual(self.run_hook()["last_result"], "push 성공")
+        self.assertIn("중첩 저장소 1개", self.context)
+        self.assertEqual(self.git(self.remote, "ls-tree", "--name-only", "main"), "note.txt")
 
     def test_linked_worktree_uses_its_own_state(self):
         parent_state = self.state

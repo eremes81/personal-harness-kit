@@ -166,14 +166,27 @@ def sensitive_paths(result):
     )
 
 
-def commit_and_push(mode, tag):
+def commit_and_push(mode, tag, state):
     """(사용자에게 보일 결과, 원격 main 갱신 여부). git stderr/파일명은 상태에 남기지 않는다."""
     warning = "⚠ 민감 파일 또는 목록 확인 실패 — 자동 백업 중단. 민감 파일은 .gitignore에 넣고, 이미 추적 중이면 추적에서 빼세요. 미전송 이력도 확인하세요"
-    if sensitive_paths(git("ls-files", "-z", "--cached", "--others", "--exclude-standard")):
+    files = git("ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if sensitive_paths(files):
         return warning, False
-    if git("add", "-A").returncode:
+    # 첫 커밋이 없는 중첩 저장소에는 상위에 기록할 커밋 번호도 없다.
+    skipped = []
+    for name in files.stdout.split("\0"):
+        if name.endswith("/") and (Path(REPO) / name / ".git").exists():
+            head = git("-C", name, "rev-parse", "--verify", "--quiet", "HEAD")
+            if head.returncode:
+                skipped.append(":(exclude,literal)" + name.rstrip("/"))
+    paths = ["--", ".", *skipped] if skipped else []
+    if git("add", "-A", *paths).returncode:
         return "⚠ add 실패 — 변경을 백업하지 않음", False
-    staged = git("diff", "--cached", "--quiet", "--")
+    index = git("ls-files", "--stage", "-z")
+    if index.returncode:
+        return "⚠ 중첩 저장소 확인 실패 — push 중단", False
+    state["nested_count"] = len(skipped) + sum(row.startswith("160000 ") for row in index.stdout.split("\0"))
+    staged = git("diff", "--cached", "--quiet", "--ignore-submodules=none", "--")
     if staged.returncode == 1:
         c = git("commit", "-q", "-m", f"auto[{mode}]: {datetime.datetime.now():%Y-%m-%d %H:%M} 집PC{tag}")
         if c.returncode:
@@ -181,7 +194,7 @@ def commit_and_push(mode, tag):
     elif staged.returncode:
         return "⚠ 스테이징 확인 실패 — push 중단", False
     # git add 뒤 변경되었거나 커밋 훅이 새 파일을 만든 경우도 성공으로 세지 않는다.
-    status = git("status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=untracked")
+    status = git("status", "--porcelain", "--untracked-files=normal", "--ignore-submodules=all", *paths)
     if status.returncode or status.stdout:
         return "⚠ 작업 트리가 깨끗하지 않거나 확인 실패 — push 중단", False
     if git("fetch", "-q", "origin").returncode:
@@ -225,7 +238,8 @@ def sync(mode, tag=""):
         notes = []
         try:
             notes = self_heal()
-            msg, pushed = commit_and_push(mode, tag)
+            st.pop("nested_count", None)
+            msg, pushed = commit_and_push(mode, tag, st)
             if pushed:
                 st["last_push_ok"] = now()
         except (OSError, subprocess.TimeoutExpired):
@@ -266,6 +280,9 @@ def main(mode):
     st, msg = sync(mode, session_tag())
     if mode == "start":
         last = prev.get("last_result", "기록 없음")
+        nested = st.get("nested_count", 0)
+        if nested:
+            msg += f" · 중첩 저장소 {nested}개 내부 파일 제외(상위에는 커밋 번호만 기록)"
         _emit(f"[허브 {HUB_LABEL}] 지난 회차({prev.get('last_run','?')} {prev.get('last_mode','?')}): {last} · "
               f"이번 시작: {msg} · 미전송 커밋 {st.get('unpushed','?')} · 마지막 push 성공 {st.get('last_push_ok','없음')}"
               + (" — ⚠가 있으면 첫 응답에서 저자에게 한 줄로 알릴 것" if "⚠" in (msg + last) else ""))
