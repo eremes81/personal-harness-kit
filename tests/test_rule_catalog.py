@@ -133,6 +133,31 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.rejected("unknown_or_ineligible_id", "fetch", "--ids", "alpha", name)
 
+    def test_list_accounts_for_invalid_descriptors_by_reason(self):
+        self.assertNotIn("invalid_descriptor_count", self.ok("list"))
+        for i, desc in enumerate((None, " ", "x" * 513, "bad\nline", "bad\u3000space")):
+            self.add("broken" + str(i))["description"] = desc
+        self.add("hidden", worker=0)["description"] = ""
+        self.write()
+        result = self.ok("list", "--budget-chars", "512")
+        self.assertEqual(result["invalid_descriptor_count"], 5)
+        self.assertEqual(result["invalid_descriptor_reasons"],
+                         {"missing_or_empty": 2, "too_long": 1, "non_printable": 2})
+        self.assertEqual(result["eligible_count"], 3)
+        self.assertEqual(result["omitted_count"] + len(result["rules"]), 3)
+        self.assertNotIn("broken", json.dumps(result))
+        self.assertNotIn("invalid_descriptor_count", self.ok("fetch", "--ids", "alpha"))
+
+    def test_invalid_descriptor_is_isolated(self):
+        for value in ("a\u3000b", "x" * 513, "", None, "a\nb"):
+            with self.subTest(value=value):
+                self.data["atoms"][0]["description"] = value
+                self.write()
+                self.assertEqual(self.ok("fetch", "--ids", "alpha")["rules"][0]["id"], "alpha")
+                result = self.ok("list")
+                self.assertEqual([r["id"] for r in result["rules"]], ["alpha", "gamma"])
+                self.rejected("unknown_or_ineligible_id", "fetch", "--ids", "beta")
+
     def test_duplicate_selection_and_manifest_names(self):
         self.rejected("duplicate_id", "fetch", "--ids", "alpha", "alpha")
         self.rejected("duplicate_id", "fetch", "--ids", "alpha", "--ids", "alpha")

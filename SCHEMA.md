@@ -89,13 +89,23 @@ metadata:
      "score": 70.0, "scores": {"orchestrator": 50, "worker": 75}, "description": "..."}
   ],
   "config": {"max_matches": 3, "max_atom_body": 6000, "case_insensitive": true,
-             "log_enabled": true, "default_role": "worker"}
+             "log_enabled": true, "default_role": "worker",
+             "max_total_chars": 9000, "overflow_head_chars": 1000, "skip_machine_prompts": true, "reinject_every": 20}
 }
 ```
 
+`config` 의 전달 관련 값은 모두 선택입니다. 없으면 괄호 안의 값으로 돕니다.
+
+| 값 | 뜻 |
+|---|---|
+| `max_total_chars` (9000) | 한 번에 내보내는 글자 수 상한. 0 이면 상한이 없습니다. Claude Code 는 훅 하나의 문맥이 10,000자를 넘으면 앞 2,000자만 남기므로 9000 이하로 둡니다 |
+| `overflow_head_chars` (1000) | 상한을 넘칠 때 고른 atom 마다 먼저 보장하는 앞부분. 남는 자리는 점수 순으로 채우고, 잘린 atom 에는 전체 파일 경로를 붙입니다. 앞부분조차 못 싣는 atom 은 「이름 · 설명 · 경로」 한 줄로 나갑니다. 0 이면 통째로 들어가는 atom 만 본문을 싣고 나머지는 한 줄로 나갑니다. 중요한 내용을 atom 의 앞쪽에 두어야 하는 이유입니다 |
+| `skip_machine_prompts` (true) | 백그라운드 작업 알림처럼 사람이 치지 않은 프롬프트에는 넣지 않습니다 |
+| `reinject_every` (0) | 같은 세션에서 이미 본문을 다 넣은 atom 을 다시 넣기까지의 프롬프트 수. 앞부분만 나간 atom 은 다음에 걸릴 때 다시 자리를 얻습니다. 0 이면 프롬프트마다 넣습니다. 세션을 가리는 값을 보내지 않는 도구에서는 적용되지 않습니다. 기록은 `.claude/state/inject/` 에 이름과 숫자만 남고, 대화가 압축되거나 비워지면 지워집니다 |
+
 ### 선택형 구간별 조건 (호환성 유지)
 
-`jit.intent_regex`와 `jit.exclude_regex`는 선택 항목이며, 머리말에서 주입 목록의 같은 이름으로 복사합니다. 하나라도 있으면 입력을 마침표, 물음표, 느낌표, 세미콜론(한·중·일 전각 포함) 및 줄바꿈에서 나눕니다. 한 구간 안에서 기본 `regex`가 맞고, 지정한 `intent_regex`도 맞으며, 지정한 `exclude_regex`는 맞지 않아야 합니다. 어느 구간 하나가 조건을 채우면 해당 atom이 후보가 됩니다. 둘 다 없으면 기존의 전체 입력에 대한 regex 검색 그대로입니다. 우선순위와 max_matches, max_atom_body는 바뀌지 않습니다.
+`jit.intent_regex`와 `jit.exclude_regex`는 선택 항목이며, 머리말에서 주입 목록의 같은 이름으로 복사합니다. 하나라도 있으면 물음표(`?`·`？`), 느낌표(`!`·`！`), 세미콜론(`;`·`；`), 온점(`。`)과 줄바꿈에서 입력을 나눕니다. 마침표(`.`)는 뒤에 공백이 오거나 입력이 끝날 때만 경계로 봅니다. 따라서 `config.json`과 `v3.8`은 한 구간에 남습니다. 한 구간 안에서 기본 `regex`가 맞고, 지정한 `intent_regex`도 맞으며, 지정한 `exclude_regex`는 맞지 않아야 합니다. 어느 구간 하나가 조건을 채우면 해당 atom이 후보가 됩니다. 둘 다 없으면 기존의 전체 입력에 대한 regex 검색 그대로입니다. 우선순위와 max_matches, max_atom_body는 바뀌지 않습니다.
 
 ```console
 python tools/new_atom.py feedback data_check "데이터 검사" --regex "데이터|data" --intent-regex "검사|validate" --exclude-regex "하지 마|do not"
@@ -104,7 +114,7 @@ python tools/lint_frontmatter.py
 python tools/jit_check.py
 ```
 
-두 새 조건은 비어 있지 않은 정규식 문자열이어야 하며 기본 regex 또는 keywords와 함께 사용합니다. 새 플래그에서 큰따옴표·줄바꿈을 거부합니다(간단한 머리말 파서 한계). 깨진 조건은 검사에서 오류가 되고 훅에서는 그 atom만 제외합니다. 이는 문법 분석이나 의미 검색이 아닙니다. 한 구간 안에서 무관한 의도가 섞이거나 부정이 겹치면 오탐·누락이 가능합니다. rule_report와 atom_autoscore의 문자열 기반 중복·회고 지표는 여전히 기본 regex/keywords 중심의 참고 자료입니다. 정확한 전달 여부는 훅 출력으로 확인하세요. [벤치마크 비교](benchmarks/rule_retrieval_v2/README.md).
+두 새 조건은 비어 있지 않은 정규식 문자열이어야 하며 기본 regex 또는 keywords와 함께 사용합니다. 새 플래그에서 큰따옴표·줄바꿈을 거부합니다(간단한 머리말 파서 한계). 깨진 조건은 검사에서 오류가 되고 훅에서는 그 atom만 제외합니다. 기본 `regex`, `intent_regex`, `exclude_regex` 중 하나라도 `(a*)*b`처럼 무제한 반복 안에 무제한 반복이 있으면 훅은 해당 atom을 건너뛰고 `tools/jit_check.py`가 오류로 알립니다. `(기획.*) *정리`에서 괄호 뒤의 `*`는 공백을 반복하므로 허용합니다. 이는 문법 분석이나 의미 검색이 아닙니다. 한 구간 안에서 무관한 의도가 섞이거나 부정이 겹치면 오탐·누락이 가능합니다. rule_report와 atom_autoscore의 문자열 기반 중복·회고 지표는 여전히 기본 regex/keywords 중심의 참고 자료입니다. 정확한 전달 여부는 훅 출력으로 확인하세요. [벤치마크 비교](benchmarks/rule_retrieval_v2/README.md).
 
 ## 4. 도구가 읽는 필드
 
@@ -115,7 +125,8 @@ python tools/jit_check.py
 | `tools/atom_autoscore.py` | 회고 본문 · atom 의 keywords · manual_weight · created |
 | `tools/lint_frontmatter.py` | 모든 필드(위 규칙) |
 | `tools/rule_report.py` | 주입 기록 · 주입 목록(개인 · 팀)의 regex · atom 의 review_after · related · created |
-| `tools/jit_check.py` | 주입 목록과 atom 파일 · MEMORY.md 색인의 어긋남, 팀 주입 목록(§8) |
+| `tools/jit_check.py` | 주입 목록과 atom 파일 · MEMORY.md 색인의 어긋남, config 의 전달 관련 값, 팀 주입 목록(§8) |
+| `tools/delivery_audit.py` | Claude Code 세션 기록의 훅 기록 줄(주입 · 세션 시작 훅)과 저장된 훅 출력 파일. 주입 목록은 읽지 않음 |
 | `.claude/hooks/team_line.py` | `team_memory/users.md` 표 · `<이름>/context.md` · 팀 주입 목록 개수 (§8) |
 | `tools/lint_docs.py` · `tools/doc_index.py` · `tools/doc_status.py` | 문서의 name · title · layer · status · version · created · updated · parent · refs · superseded_by (§6), 올리기는 남은 일의 status 도 (§7) |
 | `tools/open_items.py` · `.claude/hooks/open_items_line.py` | 남은 일의 name · title · owner · status · priority · created · until · resolved_by (§7) |
@@ -130,6 +141,7 @@ python tools/jit_check.py
 검사       python tools/lint_frontmatter.py  →  python tools/jit_check.py
 점수       python tools/atom_autoscore.py           (리포트)  →  --apply (반영)
 보고       python tools/rule_report.py               (주입 횟수 · 0회 규칙 · 다시 볼 규칙 · 충돌 후보, 읽기 전용)
+전달 확인  python tools/delivery_audit.py            (고른 규칙이 AI 에게 닿았는지 · 느린 세션 시작 훅, 읽기 전용)
 새 문서    python tools/new_doc.py <layer> <name> "<제목>" --parent <위 문서>
 문서 검사  python tools/lint_docs.py  →  python tools/doc_index.py   (목차 · 위계도 다시 만들기)
 올리기     python tools/doc_status.py promote <문서>  →  --apply      (초안 → 확정)

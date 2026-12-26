@@ -121,7 +121,9 @@ flowchart LR
 
 - `memory/_jit_manifest.json` 의 atom 마다 정규식(`regex`)과 점수(`score`)가 있습니다. 프롬프트에 정규식이 맞는 atom 을 점수 순으로 **최대 3개**(`max_matches`) 골라, 본문을 **6천 자까지**(`max_atom_body`) 대화에 붙입니다.
 - 역할별 점수(`scores: {orchestrator, worker}`)를 두면 `MEMORY_INJECT_ROLE` 에 따라 다르게 고릅니다. 점수가 0 이하인 역할에서는 넣지 않습니다.
-- 상시 규칙은 정규식 `"."` 으로 항상 넣습니다.
+- 상시 규칙은 정규식 `"."` 으로 둡니다. `reinject_every` 가 0 이면 프롬프트마다 넣고, 숫자를 주면(예시 목록은 20) 같은 세션에서 이미 넣은 atom 은 그 수만큼의 프롬프트 동안 다시 넣지 않습니다. 빈 자리는 다음 점수의 atom 이 쓰고, 대화가 압축되거나 비워지면 처음부터 다시 넣습니다.
+- 한 번에 내보내는 양은 **9천 자까지**(`max_total_chars`)입니다. 넘치면 고른 atom 모두에게 앞부분 1천 자(`overflow_head_chars`)를 먼저 주고 남는 자리를 점수 순으로 채웁니다. 잘린 atom 에는 전체 파일 경로를 붙이고, 앞부분조차 못 싣는 atom 만 이름 · 설명 · 경로 한 줄로 싣습니다. Claude Code 는 훅 하나가 넣는 문맥이 10,000자를 넘으면 [앞 2,000자만 남기고 나머지를 파일로 뺍니다](https://code.claude.com/docs/en/hooks). 그렇게 사라진 규칙은 `tools/delivery_audit.py` 로 셉니다.
+- 백그라운드 작업이 끝났다는 알림처럼 사람이 치지 않은 프롬프트에는 넣지 않습니다(`skip_machine_prompts`).
 - 무엇이 언제 주입됐는지는 `.claude/hooks/_injection_log.txt` 에 남습니다(공개 저장소에는 올리지 않음).
 - 입력이 비었거나 깨져 있으면 아무것도 하지 않고 조용히 끝납니다. 세션을 막지 않습니다.
 </details>
@@ -147,6 +149,7 @@ flowchart LR
 - **pull · rebase 를 하지 않습니다.** 쓰는 곳이 하나라는 전제라, 원격에 모르는 커밋이 있으면 push 하지 않고 경보만 냅니다.
 - 동시 세션 잠금(10분), 5분 넘은 `index.lock` 자가 정리, git 1회 20초 제한, 인증 창 차단이 들어 있습니다.
 - 스테이징이나 커밋에 실패하면 push하지 않습니다. 원격과 같으면 ‘변경 없음’으로 표시하고, 원격 브랜치가 실제로 갱신됐을 때만 마지막 push 성공 시각을 바꿉니다. 미전송 수는 **파일 수가 아니라 커밋 수**입니다. 실패해도 세션은 막지 않습니다.
+- 자동 백업은 `.env` 및 환경별 설정, 토큰 파일, 개인키와 인증 정보 파일을 이름으로 검사합니다. 민감 파일은 `.gitignore`에 넣고, 이미 추적 중이면 추적에서 빼세요. 미전송 커밋에 남아 있어도 전송이 중단됩니다. 예시 설정(`.env.example`·`.env.sample`·`.env.template`)과 공개키(`*.pub`)는 허용됩니다.
 - 재현: `python -B -m unittest discover -s tests -p test_hub_sync.py`. 임시 로컬 Git 저장소에서 인덱스 잠금, 커밋 거절, 오프라인 후 재시도, 원격 거절, 변경 없음 등을 실제 훅으로 확인합니다. 개인 저장소는 쓰지 않습니다.
 </details>
 
@@ -189,9 +192,10 @@ flowchart LR
 | `new_atom.py` | 새 atom 을 머리말 틀에 맞춰 만들고 `MEMORY.md` 색인에 한 줄 추가 · `--team` 이면 팀 메모리에 |
 | `build_manifest.py` | atom 머리말의 `jit:` 블록으로 주입 목록(`_jit_manifest.json`)을 다시 만들기 · `--check` 로 어긋남 확인 |
 | `lint_frontmatter.py` | 머리말 검사 — 필수 필드 · 허용 값 · 이름 = 파일명 · 정규식 · `related` 링크 · 회고 파일 이름 |
-| `jit_check.py` | 주입 목록 점검 — 깨진 경로 · 미등록 atom · 정규식 · 색인 누락 · 본문 길이 · 상시 규칙 자리 |
+| `jit_check.py` | 주입 목록 점검 — 깨진 경로 · 미등록 atom · 정규식 · 색인 누락 · 본문 길이 · 상시 규칙 자리 · 한 번에 나가는 양(도구 상한 10,000자) · 낱말 속에 걸리는 짧은 조건 |
 | `atom_autoscore.py` | 회고에 다시 나온 횟수 · 최근성 · 수동 가중치 · 신규 보호 · 노후 감쇠로 atom 점수 다시 매기기 |
 | `rule_report.py` | 규칙마다 주입 횟수 · 넣은 글의 양 · 한 번도 안 들어간 규칙 · 다시 볼 날짜(`review_after`)가 된 규칙 · 충돌 후보 보고 (읽기 전용) |
+| `delivery_audit.py` | 고른 규칙이 AI 에게 실제로 닿았는지 Claude Code 세션 기록에서 세기 — 도구 상한을 넘어 미리보기로 바뀐 주입 · atom 별 전달률 · 시간 초과로 끊기는 세션 시작 훅 (읽기 전용, 이름과 횟수만 출력) |
 | `extract_session_digest.py` | 그날 대화 기록과 회고 수신함을 한 장으로 요약(일간 회고 재료) |
 | `retro_inbox.py` | 대화 밖에서 한 일 · 결정을 회고 수신함에 한 줄 넣기 |
 | `sync_agent_docs.py` | `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` 사본 동기화(+ 스킬 목록) |
@@ -354,7 +358,7 @@ python -B tools/rule_catalog.py fetch --memory-dir memory --role worker --ids pr
 
 </details>
 
-최소 버전 호환성: Linux Python 3.8.20에서 48개 자체검사, 진단·백업·규칙 선택 도구 40개 및 검색 채점기 회귀시험 8개를 실제 통과했습니다. Python 3.12.16도 동일하게 검사했으며, 운영체제별 원격 자동검사 결과는 별도로 확인해야 합니다.
+Linux Python 3.8.20과 3.12.16에서 당시 자체검사 48개, 진단·백업·규칙 선택 시험 40개, 검색 회귀시험 8개를 통과했습니다(`d6566c3`). 이후 `d991250`에서 `tests/`의 시험은 클라이언트 점검을 포함해 46개로 늘었습니다. 최신 결과는 운영체제별 자동검사에서 확인하세요.
 
 ### 2) 내 것으로 만들기
 

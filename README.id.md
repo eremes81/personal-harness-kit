@@ -115,7 +115,9 @@ flowchart LR
 
 - Setiap atom di `memory/_jit_manifest.json` memiliki regex (`regex`) dan skor (`score`). Atom yang regex-nya cocok dengan prompt dipilih menurut urutan skor, **paling banyak 3** (`max_matches`), lalu isinya ditempelkan ke percakapan **hingga 6.000 karakter** (`max_atom_body`).
 - Jika Anda memberi skor per peran (`scores: {orchestrator, worker}`), pilihannya berbeda sesuai `MEMORY_INJECT_ROLE`. Pada peran dengan skor 0 atau kurang, atom tidak dimasukkan.
-- Aturan tetap selalu dimasukkan dengan regex `"."`.
+- Aturan tetap memakai regex `"."`. Jika `reinject_every` bernilai 0, aturan disisipkan setiap kali. Pada contoh bernilai 20, atom yang sudah disisipkan baru dipertimbangkan lagi setelah 20 masukan dalam sesi yang sama. Slot kosong diisi atom dengan skor berikutnya. Riwayat direset saat percakapan dipadatkan atau dibersihkan.
+- Batas tiap injeksi adalah 9.000 karakter (`max_total_chars`). Jika tidak cukup, ambil 1.000 karakter awal (`overflow_head_chars`) tiap atom, lalu isi ruang tersisa menurut skor. Atom yang terpotong menyertakan path berkas lengkap. Hanya jika bagian awal pun tidak muat, nama, deskripsi, dan path ditampilkan dalam satu baris. Claude Code [menyimpan keluaran di atas 10.000 karakter ke berkas dan hanya menampilkan 2.000 karakter pertama](https://code.claude.com/docs/en/hooks). `tools/delivery_audit.py` menghitung aturan yang hilang.
+- Masukan otomatis seperti notifikasi selesainya tugas latar belakang tidak memicu injeksi (`skip_machine_prompts`).
 - Apa yang dimasukkan dan kapan tercatat di `.claude/hooks/_injection_log.txt` (tidak diunggah ke repositori publik).
 - Jika input kosong atau rusak, hook berhenti diam-diam tanpa melakukan apa pun. Sesi tidak diblokir.
 </details>
@@ -140,7 +142,7 @@ flowchart LR
 - Jika folder memori adalah repositori git, hook menjalankan commit → fetch → push di setiap awal · akhir sesi.
 - **Tidak melakukan pull · rebase.** Karena asumsinya hanya ada satu tempat yang menulis, bila remote berisi commit yang tidak dikenal, hook tidak push dan hanya memberi peringatan.
 - Sudah termasuk kunci sesi bersamaan (10 menit), pembersihan otomatis `index.lock` yang berumur lebih dari 5 menit, batas 20 detik per pemanggilan git, dan pemblokiran jendela autentikasi.
-- Hasilnya terlihat di baris pertama sesi sebagai `[허브 …] 이번 시작: push 성공 · 미전송 0`. Meski gagal, sesi tidak diblokir.
+- Jika staging atau commit gagal, push dibatalkan. Jika sama dengan remote, hasilnya tanpa perubahan. Waktu push terakhir yang berhasil hanya diperbarui saat cabang remote berubah. Jumlah yang belum terkirim dihitung dalam commit. Sesi tetap berjalan jika terjadi kegagalan. Contoh keluaran `이번 시작: 변경 없음 — 원격과 동일 · 미전송 커밋 0`.
 </details>
 
 <details>
@@ -182,9 +184,10 @@ flowchart LR
 | `new_atom.py` | Membuat atom baru sesuai templat frontmatter dan menambahkan satu baris ke indeks `MEMORY.md` · dengan `--team`, di memori tim |
 | `build_manifest.py` | Membangun ulang daftar injeksi (`_jit_manifest.json`) dari blok `jit:` di frontmatter atom · cek ketidaksesuaian dengan `--check` |
 | `lint_frontmatter.py` | Pemeriksaan frontmatter — kolom wajib · nilai yang diizinkan · nama = nama berkas · regex · tautan `related` · nama berkas retro |
-| `jit_check.py` | Pemeriksaan daftar injeksi — path rusak · atom tak terdaftar · regex · indeks yang terlewat · panjang isi · posisi aturan tetap |
+| `jit_check.py` | Pemeriksaan daftar injeksi — path rusak · atom tak terdaftar · regex · indeks yang terlewat · panjang isi · posisi aturan tetap · ukuran injeksi (batas 10.000 karakter) · kondisi pendek yang cocok di dalam kata lain |
 | `atom_autoscore.py` | Memberi skor ulang atom berdasarkan jumlah kemunculan ulang di retro · kebaruan · bobot manual · perlindungan atom baru · peluruhan karena usang |
 | `rule_report.py` | Melaporkan berapa kali tiap aturan dimasukkan · banyaknya teks yang ditambahkan · aturan yang belum pernah dimasukkan · aturan yang sudah tiba tanggal tinjauannya (`review_after`) · kandidat konflik (hanya baca) |
+| `delivery_audit.py` | Menghitung penggantian dengan pratinjau, tingkat penerimaan per atom, dan hook awal sesi yang melewati batas waktu dari catatan sesi (hanya baca, hanya nama dan jumlah) |
 | `extract_session_digest.py` | Merangkum transkrip hari itu dan kotak masuk retro menjadi satu halaman (bahan retro harian) |
 | `retro_inbox.py` | Menambahkan satu baris pekerjaan · keputusan di luar percakapan ke kotak masuk retro |
 | `sync_agent_docs.py` | Menyinkronkan salinan `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` (+ daftar skill) |

@@ -61,6 +61,16 @@
             "timeout": 120
           }
         ]
+      },
+      {
+        "matcher": "compact|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python ~/.claude/hooks/inject_memory.py",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "SessionEnd": [

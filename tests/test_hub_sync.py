@@ -1,6 +1,7 @@
 """Integration tests for the public hook entry point; all remotes are disposable local files."""
 import json
 import os
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -57,6 +58,7 @@ class HubSyncTests(unittest.TestCase):
         state_text = self.state.read_text(encoding="utf-8")
         self.assertNotIn("PRIVATE_CONTENT_SENTINEL", state_text + p.stdout.decode() + p.stderr.decode())
         if mode == "start":
+            self.context = json.loads(p.stdout)["hookSpecificOutput"]["additionalContext"]
             self.assertEqual(json.loads(p.stdout)["hookSpecificOutput"]["hookEventName"], "SessionStart")
         else:
             self.assertEqual(p.stdout, b"")
@@ -66,6 +68,93 @@ class HubSyncTests(unittest.TestCase):
         self.assertIn(reason, state["last_result"])
         self.assertEqual(state["last_push_ok"], "previous")
         self.assertEqual(self.head(self.remote), self.previous)
+
+    def test_nested_repository_with_untracked_file(self):
+        sub = self.work / "nested"
+        self.git(self.work, "clone", "-q", str(self.remote), str(sub))
+        (sub / "scratch").touch()
+        self.edit("second")
+        self.assertEqual(self.run_hook()["last_result"], "push 성공")
+        self.assertEqual(self.git(self.remote, "show", "main:note.txt"), "second")
+        self.assertTrue((sub / "scratch").exists())
+        self.assertEqual(self.run_hook()["unpushed"], "0")
+
+    def test_nested_tracked_changes_are_reported_and_left_alone(self):
+        for name in ("하위", "nested"):
+            sub = self.work / name
+            self.git(self.work, "clone", "-q", str(self.remote), str(sub))
+            (sub / "note.txt").write_bytes(b"inner edit")
+        self.edit("parent edit")
+        state = self.run_hook()
+        self.assertEqual(state["last_result"], "push 성공")
+        self.assertEqual(self.git(self.remote, "show", "main:note.txt"), "parent edit")
+        self.assertIn("중첩 저장소 2개", self.context)
+        self.assertIn("내부 파일 제외", self.context)
+        self.assertEqual((sub / "note.txt").read_bytes(), b"inner edit")
+        self.assertEqual(self.git(self.remote, "ls-tree", "main").count("160000 commit"), 2)
+        self.assertIn("변경 없음", self.run_hook()["last_result"])
+        self.assertIn("중첩 저장소 2개", self.context)
+
+    def test_nested_without_first_commit(self):
+        self.git(self.work, "init", "-q", "empty")
+        (self.work / "empty/notes").touch()
+        self.edit("parent edit")
+        self.assertEqual(self.run_hook()["last_result"], "push 성공")
+        self.assertIn("중첩 저장소 1개", self.context)
+        self.assertEqual(self.git(self.remote, "ls-tree", "--name-only", "main"), "note.txt")
+
+    def test_linked_worktree_uses_its_own_state(self):
+        parent_state = self.state
+        linked = self.work.parent / "linked"
+        self.git(self.work, "worktree", "add", "--detach", "-q", str(linked))
+        self.work = linked
+        self.env["HUB_REPO"] = str(linked)
+        self.state = Path(self.git(linked, "rev-parse", "--absolute-git-dir")) / "hub_state.json"
+        self.state.write_text("{}", encoding="utf-8")
+        self.assertIn("변경 없음", self.run_hook().get("last_result", ""))
+        self.assertEqual(json.loads(parent_state.read_text(encoding="utf-8")), {"last_push_ok": "previous"})
+
+    def test_sensitive_names_stop_before_staging(self):
+        sub = self.work / "한글"
+        sub.mkdir()
+        for file in (self.work / ".env", sub / "TOKEN.txt"):
+            file.write_bytes(b"PRIVATE_CONTENT_SENTINEL")
+            self.assert_not_backed_up(self.run_hook(), "민감")
+            self.assertEqual(self.git(self.work, "diff", "--cached", "--name-only"), "")
+            file.unlink()
+        (self.work / ".gitignore").write_bytes(b".env\n")
+        (self.work / ".env").touch()
+        self.assertEqual(self.run_hook()["last_result"], "push 성공")
+
+    def test_sensitive_variants_and_public_examples(self):
+        check = runpy.run_path(str(HOOK))["sensitive_paths"]
+        for name in (".env.local", ".env.production", "tokens.txt", "github_token.txt", "id_rsa",
+                     "credentials.json", "secrets.json", "server.pem", "ID_ED25519", "API-TOKEN.TXT"):
+            with self.subTest(name=name):
+                paths = subprocess.CompletedProcess([], 0, "한글/" + name + "\0")
+                self.assertTrue(check(paths))
+        secret = self.work / "server.pem"
+        secret.touch()
+        state = self.run_hook()
+        self.assert_not_backed_up(state, "민감")
+        self.assertIn(".gitignore", state["last_result"])
+        self.assertIn("추적에서", state["last_result"])
+        self.assertNotIn("server.pem", state["last_result"])
+        secret.unlink()
+        allowed = (".env.example", ".env.sample", ".env.template", "id_rsa.pub", ".env.pub",
+                   "token.md", "tokenizer_notes.md")
+        for name in allowed:
+            (self.work / name).touch()
+        self.assertEqual(self.run_hook()["last_result"], "push 성공")
+        self.assertTrue(set(allowed).issubset(self.git(self.remote, "ls-tree", "--name-only", "main").splitlines()))
+
+    def test_sensitive_pending_history_stops_push(self):
+        secret = self.work / "token.txt"
+        secret.touch()
+        self.git(self.work, "add", "token.txt")
+        self.git(self.work, "commit", "-qm", "local only")
+        secret.unlink()
+        self.assert_not_backed_up(self.run_hook(), "민감")
 
     def test_clean_remote_is_not_a_new_backup(self):
         self.assert_not_backed_up(self.run_hook(), "변경 없음")

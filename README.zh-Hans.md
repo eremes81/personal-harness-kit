@@ -115,7 +115,9 @@ flowchart LR
 
 - `memory/_jit_manifest.json` 中每个 atom 都有正则（`regex`）和分数（`score`）。从正则与提示词匹配的 atom 中按分数高低**最多选 3 个**（`max_matches`），把正文**最多 6 千字**（`max_atom_body`）附加到对话中。
 - 如果设置了按角色区分的分数（`scores: {orchestrator, worker}`），就会根据 `MEMORY_INJECT_ROLE` 作出不同选择。在分数为 0 及以下的角色中不注入。
-- 常设规则用正则 `"."` 始终注入。
+- 常设规则使用正则表达式 `"."`。`reinject_every` 为 0 时每次都注入。示例值为 20，同一会话中已注入的 atom 会在 20 次输入后重新参与选择。空位由得分次高的 atom 补上。压缩或清空对话后重新计数。
+- 每次最多注入 9,000 个字符（`max_total_chars`）。空间不足时，先保留每个 atom 的前 1,000 个字符（`overflow_head_chars`），再按得分顺序填满剩余空间。截断的 atom 会附上完整文件的路径。只有连开头也放不下时，才用一行列出名称、说明和路径。Claude Code 会[将超过 10,000 个字符的输出存入文件，只显示前 2,000 个字符](https://code.claude.com/docs/en/hooks)。可用 `tools/delivery_audit.py` 统计因此遗漏的规则。
+- 后台任务完成通知等自动生成的输入不会触发注入（`skip_machine_prompts`）。
 - 什么内容在何时被注入，都记录在 `.claude/hooks/_injection_log.txt`（不上传到公开仓库）。
 - 输入为空或已损坏时，什么也不做，安静地结束。不会阻挡会话。
 </details>
@@ -140,7 +142,7 @@ flowchart LR
 - 如果记忆文件夹是 git 仓库，就在每次会话开始 · 结束时执行 commit → fetch → push。
 - **不执行 pull · rebase。** 前提是只有一个地方写入，所以远端有不认识的提交时不推送，只发出警报。
 - 内置并发会话锁（10 分钟）、自动清理超过 5 分钟的 `index.lock`、每次 git 调用限时 20 秒、阻止认证窗口弹出。
-- 结果显示在会话第一行 `[허브 …] 이번 시작: push 성공 · 미전송 0`。即使失败也不会阻挡会话。
+- 暂存或提交失败时停止推送。与远端一致时显示无变化，只有远端分支实际更新后才刷新上次推送成功的时间。未推送数量按提交计。失败也不会阻塞会话。输出示例为 `이번 시작: 변경 없음 — 원격과 동일 · 미전송 커밋 0`。
 </details>
 
 <details>
@@ -182,9 +184,10 @@ flowchart LR
 | `new_atom.py` | 按前置元数据模板新建 atom，并在 `MEMORY.md` 索引中加一行 · 加 `--team` 则建在团队记忆中 |
 | `build_manifest.py` | 根据 atom 前置元数据的 `jit:` 块重建注入清单（`_jit_manifest.json`）· 用 `--check` 确认是否不一致 |
 | `lint_frontmatter.py` | 前置元数据检查 — 必填字段 · 允许值 · 名称 = 文件名 · 正则 · `related` 链接 · 复盘文件名 |
-| `jit_check.py` | 注入清单检查 — 损坏的路径 · 未登记的 atom · 正则 · 索引遗漏 · 正文长度 · 常设规则的位置 |
+| `jit_check.py` | 注入清单检查 — 损坏的路径 · 未登记的 atom · 正则 · 索引遗漏 · 正文长度 · 常设规则的位置 · 单次注入量（上限 10,000 个字符）· 会匹配其他单词片段的短条件 |
 | `atom_autoscore.py` | 按在复盘中再次出现的次数 · 新近度 · 手动权重 · 新 atom 保护 · 老化衰减重新给 atom 打分 |
 | `rule_report.py` | 报告每条规则的注入次数 · 注入的文字量 · 从未注入的规则 · 已到复查日期（`review_after`）的规则 · 冲突候选（只读） |
+| `delivery_audit.py` | 从会话记录统计被替换为预览的次数、各 atom 的送达率及会话启动钩子的超时次数（只读，仅输出名称和统计数字） |
 | `extract_session_digest.py` | 把当天的对话记录和复盘收件箱汇总成一页（日复盘素材） |
 | `retro_inbox.py` | 把对话之外做的事 · 决策往复盘收件箱加一行 |
 | `sync_agent_docs.py` | 同步 `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` 副本（+ 技能列表） |

@@ -69,7 +69,41 @@ def _injectable(p):
 
 def wscore(a):
     sc = a.get("scores") or {}
-    return sc.get("worker", a.get("score", 0))
+    value = sc.get("worker", a.get("score", 0)) if isinstance(sc, dict) else a.get("score", 0)
+    try:
+        return 0 if isinstance(value, bool) else float(value)
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
+def delivery_config(raw):
+    """주입 훅과 같은 기준으로 숫자 문자열과 기본값을 처리한다."""
+    cfg = {}
+    for key, default in (("max_matches", 3), ("max_atom_body", 6000), ("max_total_chars", 9000)):
+        try:
+            value = int(raw.get(key, default)) if isinstance(raw, dict) else default
+        except (TypeError, ValueError, OverflowError):
+            value = default
+        cfg[key] = value if value >= (0 if key == "max_total_chars" else 1) else default
+    return cfg
+
+
+def nested_repeat(pattern):
+    """무제한 반복 안의 무제한 반복은 실패 시 탐색 시간이 폭증할 수 있다."""
+    # 독립 실행하는 훅과 점검기에 같은 검사를 둔다.
+    stack = [False]
+    for token in re.findall(r"\\.|\[(?:\\.|[^\]\\])*\]|\)(?:[+*]|\{\d*,\})|[()+*]|\{\d*,\}", pattern):
+        if token == "(":
+            stack.append(False)
+        elif token.startswith(")") and len(stack) > 1:
+            inner = stack.pop()
+            repeated = len(token) > 1
+            if inner and repeated:
+                return True
+            stack[-1] |= inner or repeated
+        elif token[0] in "+*{":
+            stack[-1] = True
+    return False
 
 
 def bad_patterns(atoms):
@@ -84,9 +118,80 @@ def bad_patterns(atoms):
                 continue
             try:
                 re.compile(value, re.IGNORECASE)
+                if nested_repeat(value):
+                    result.append((atom.get("name"), f"{key}: 중첩된 무제한 반복"))
             except (re.error, TypeError) as e:
                 result.append((atom.get("name"), f"{key}: {e}"))
     return result
+
+
+CLIENT_CONTEXT_CAP = 10000   # Claude Code: 훅 하나가 넣는 문맥이 이 길이를 넘으면 파일로 빼고 앞 2,000자만 보여 준다
+BLOCK_OVERHEAD = 90          # 주입 블록의 머리줄 · 꼬리줄
+
+
+def top_level_alternatives(rx: str) -> list:
+    """정규식을 가장 바깥의 | 로 나눈다. 괄호 · 대괄호 안과 \\| 는 건드리지 않는다."""
+    parts, cur, depth, in_class, i = [], [], 0, False, 0
+    while i < len(rx):
+        ch = rx[i]
+        if ch == "\\" and i + 1 < len(rx):
+            cur.append(rx[i:i + 2]); i += 2; continue
+        if in_class:
+            in_class = ch != "]"
+        elif ch == "[":
+            in_class = True
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth = max(0, depth - 1)
+        elif ch == "|" and depth == 0:
+            parts.append("".join(cur)); cur = []; i += 1; continue
+        cur.append(ch); i += 1
+    parts.append("".join(cur))
+    return parts
+
+
+def check_delivery(atoms: list, cfg: dict) -> int:
+    """8. 한 번에 나가는 양 — 고른 atom 이 실제로 AI 에게 닿는가.
+    주입 훅(inject_memory.py)은 max_total_chars(없으면 9000) 안에서만 싣는다. 넘치면 atom 마다 앞부분을 먼저 주고 점수 순으로 채운다.
+    이 상한을 끄거나(0) 10,000자보다 크게 잡으면 Claude Code 가 출력 전체를 앞 2,000자 미리보기로 바꾼다."""
+    cap = cfg["max_atom_body"]
+    mx = cfg["max_matches"]
+    total = cfg["max_total_chars"]
+    sizes = []
+    for a in atoms:
+        f = _atom_path(a.get("path", ""))
+        if f.exists() and wscore(a) > 0:
+            sizes.append((min(len(f.read_text(encoding="utf-8-sig", errors="ignore")), cap) + BLOCK_OVERHEAD, a.get("name")))
+    sizes.sort(reverse=True)
+    worst = sum(n for n, _ in sizes[:mx])
+    shown = "끔" if not total else f"{total}자"
+    print(f"8. 한 번에 나가는 양  가장 큰 {mx}개가 함께 걸리면 {worst}자 · 합계 상한 {shown} · 도구 상한 {CLIENT_CONTEXT_CAP}자(Claude Code)")
+    problems = 0
+    if (not total or total > CLIENT_CONTEXT_CAP) and worst > CLIENT_CONTEXT_CAP:
+        problems += 1
+        print(f"   X 합계 상한이 {'꺼져 있어' if not total else '도구 상한보다 커서'} 한 번에 {worst}자까지 나간다 — "
+              "Claude Code 에서는 앞 2,000자만 전달되고 나머지 atom 은 사라진다. config.max_total_chars 를 9000 이하로")
+    elif total and worst > total:
+        big = ", ".join(f"{name}({n}자)" for n, name in sizes[:3])
+        print(f"   - 함께 걸리면 상한을 넘는다. 그때는 점수 낮은 atom 부터 앞부분만 나간다(중요한 내용은 atom 앞쪽에). 큰 것부터: {big}")
+    for n, name in sizes:
+        if total and n > total:
+            problems += 1
+            print(f"   X {name}: 혼자서도 합계 상한({total}자)을 넘는다 — 본문이 한 번도 실리지 않는다. max_atom_body 를 줄이거나 atom 을 나눌 것")
+    return problems
+
+
+def check_short_alternatives(atoms: list) -> None:
+    """9. 낱말 속에 걸리는 짧은 조건(권고) — 영문·숫자 3자 이하인 갈래는 다른 낱말 속에서도 걸린다(lc → calc)."""
+    found = []
+    for a in atoms:
+        for alt in top_level_alternatives(str(a.get("regex", ""))):
+            if re.fullmatch(r"[A-Za-z0-9]{1,3}", alt):
+                found.append((a.get("name"), alt))
+    print(f"9. 짧은 조건       영문·숫자 3자 이하 갈래 {len(found)}건" + ("  (권고 사항)" if found else ""))
+    for name, alt in found:
+        print(f"   ⚠  {name}: '{alt}' — 다른 낱말 속에서도 걸린다. (?<![A-Za-z0-9]){alt}(?![A-Za-z0-9]) 처럼 앞뒤를 막을 것")
 
 
 def _check_team(team: Path, personal_atoms: list, mx: int) -> int:
@@ -125,8 +230,9 @@ def main() -> int:
     if not MANIFEST.exists():
         print(f"[!] manifest 없음: {MANIFEST}")
         return 2
-    m = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    m = json.loads(MANIFEST.read_text(encoding="utf-8-sig"))   # 메모장이 붙이는 BOM 이 있어도 읽는다
     atoms = m.get("atoms", [])
+    cfg = delivery_config(m.get("config"))
     problems = 0
 
     # 1. 등록된 경로가 실제로 있는가
@@ -153,7 +259,7 @@ def main() -> int:
         print(f"   ❌ {n}: {e}")
 
     # 5. 절단 경고 — 본문이 상한을 넘으면 그 초과분은 영영 주입되지 않는다
-    cap = m.get("config", {}).get("max_atom_body", 6000)
+    cap = cfg["max_atom_body"]
     over = []
     for a in atoms:
         f = _atom_path(a.get("path", ""))
@@ -162,9 +268,6 @@ def main() -> int:
         n = len(f.read_text(encoding="utf-8", errors="ignore"))
         if n > cap:
             over.append((a.get("name"), n, n - cap))
-    # ⚠ 절단 자체는 결함이 아니다 — 새 내용을 "앞에" 쓰는 atom 은 최신분이 살아남는다.
-    #   문제가 되는 건 append 방식(새 내용이 뒤로 쌓이는) atom 이다. 그건 최신 규칙이 통째로 죽는다.
-    APPEND_STYLE = {"feedback"}          # 실측으로 확인된 append 방식 atom
     print(f"5. 절단(본문 상한 {cap}자)  넘는 atom {len(over)}건  — prepend 방식이면 최신분은 살아 있다")
     for name, n, cut in sorted(over, key=lambda x: -x[2]):
         # append 방식이라도 "앞부분(주입 구간)에 절단 경고"가 있으면 통과 — 읽는 쪽이 알 수 있다
@@ -173,19 +276,19 @@ def main() -> int:
             if a.get("name") == name:
                 f = _atom_path(a.get("path", ""))
                 noticed = "JIT-TRUNCATION-NOTICE" in f.read_text(encoding="utf-8", errors="ignore")[:cap]
-        bad = name in APPEND_STYLE and not noticed
+        bad = not noticed
         mark = "X" if bad else "-"
         if bad:
             problems += 1
         print(f"   {mark} {name}: {n}자 → 뒤 {cut}자({cut/n:.0%}) 미주입"
-              + ("   ← append 방식이라 **최신 규칙이 죽는다**" if name in APPEND_STYLE else ""))
+              + ("   ← 잘린 부분을 확인하고 본문 앞에 JIT-TRUNCATION-NOTICE 를 적거나 나눌 것" if bad else ""))
 
     # 6. 크라우딩 — 상위 max_matches 안에 상시 규칙이 드는가
-    mx = m.get("config", {}).get("max_matches", 3)
+    mx = cfg["max_matches"]
     top =[a.get("name") for a in sorted(atoms, key=wscore, reverse=True)[:mx]]
     always = [n for n in ("collab_rules", "user_preferences") if n in top]
     print(f"6. 크라우딩(top {mx})   상시 규칙 진입 {len(always)}/2  {top}")
-    if "collab_rules" not in top:
+    if any(a.get("name") == "collab_rules" for a in atoms) and "collab_rules" not in top:
         problems += 1
         print("   X collab_rules 가 상위권 밖 — 점수를 올리거나 max_matches 를 늘릴 것")
 
@@ -195,6 +298,9 @@ def main() -> int:
     print(f"4. MEMORY.md 색인  색인에 없는 atom {len(unlinked)}건" + ("  (권고 사항)" if unlinked else ""))
     for name in unlinked:
         print(f"   ⚠  {name}")
+
+    problems += check_delivery(atoms, cfg)
+    check_short_alternatives(atoms)
 
     team = fm.team_dir()
     if team is not None:

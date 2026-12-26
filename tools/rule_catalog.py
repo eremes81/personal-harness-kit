@@ -143,14 +143,12 @@ def load_catalog(mem, role):
     role = role or default_role
     count = config_limit(config, "max_matches", MAX_FETCH_COUNT)
     chars = config_limit(config, "max_atom_body", MAX_RULE_CHARS)
-    eligible, seen = {}, set()
+    eligible, seen, invalid = {}, set(), {}
     for entry in manifest["atoms"]:
         if not isinstance(entry, dict):
             fail("invalid_manifest")
         name, description = entry.get("name"), entry.get("description")
-        if (not isinstance(name, str) or not ID.fullmatch(name) or unicodedata.normalize("NFC", name.casefold()) in seen
-                or not isinstance(description, str) or not description.strip()
-                or len(description) > MAX_DESCRIPTOR_CHARS or not description.isprintable()):
+        if (not isinstance(name, str) or not ID.fullmatch(name) or unicodedata.normalize("NFC", name.casefold()) in seen):
             fail("invalid_manifest")
         seen.add(unicodedata.normalize("NFC", name.casefold()))
         # Validate path *syntax* in the entire index, without reading rule files.
@@ -163,12 +161,23 @@ def load_catalog(mem, role):
         for val in scores.values():
             finite_score(val)
         score = scores.get(role, score)
-        if score > 0:
+        # A bad descriptor disables only its rule. Keep validating IDs, paths and scores globally.
+        if score <= 0:
+            continue
+        if not isinstance(description, str) or not description.strip():
+            reason = "missing_or_empty"
+        elif len(description) > MAX_DESCRIPTOR_CHARS:
+            reason = "too_long"
+        elif not description.isprintable():
+            reason = "non_printable"
+        else:
             eligible[name] = (score, description, path)
-    return eligible, role, count, chars, hashlib.sha256(raw).hexdigest()
+            continue
+        invalid[reason] = invalid.get(reason, 0) + 1
+    return eligible, role, count, chars, hashlib.sha256(raw).hexdigest(), invalid
 
 
-def list_rules(eligible, role, count, chars, digest, budget):
+def list_rules(eligible, role, count, chars, digest, budget, invalid):
     rows = []
     result = {
         "status": "ok",
@@ -180,6 +189,10 @@ def list_rules(eligible, role, count, chars, digest, budget):
         "max_rule_chars": chars,
         "rules": rows,
     }
+    # Budget omissions and descriptor errors are separate. Keep valid catalogs byte-identical.
+    if invalid:
+        result["invalid_descriptor_count"] = sum(invalid.values())
+        result["invalid_descriptor_reasons"] = invalid
     # Include the complete JSON envelope in the budget. No partial descriptors.
     # A prefix in descending role-score / ID order makes truncation deterministic.
     for name, (_, desc, _) in sorted(eligible.items(), key=lambda e: (-e[1][0], e[0])):
@@ -260,9 +273,9 @@ def main():
                 fail("unsafe_path")
             requested = base / requested
         mem = scoped(base, requested, directory=True)
-        eligible, role, count, chars, digest = load_catalog(mem, args.role)
+        eligible, role, count, chars, digest, invalid = load_catalog(mem, args.role)
         if args.command == "list":
-            result = list_rules(eligible, role, count, chars, digest, args.budget_chars)
+            result = list_rules(eligible, role, count, chars, digest, args.budget_chars, invalid)
         else:
             ids = [name for group in args.ids for name in group]
             result = fetch_rules(mem, eligible, role, count, chars, digest, ids, args.budget_chars,

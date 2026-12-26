@@ -66,6 +66,7 @@ def env_for(home: Path) -> dict:
            if not k.startswith(("HARNESS_", "HUB_", "CLAUDE_", "GEMINI_", "MEMORY_INJECT", "PYTHONUTF8", "PYTHONIOENCODING"))}
     env["USERPROFILE"] = env["HOME"] = str(home)       # Path.home() 이 임시 폴더를 보게
     env["HARNESS_INJECTION_LOG"] = "off"               # 시험 주입이 사용자의 주입 기록에 섞이지 않게
+    env["HARNESS_INJECT_STATE"] = "off"                # 같은 입력을 되풀이해 넣으므로 「이미 넣은 atom 건너뛰기」는 끈다
     return env
 
 
@@ -73,8 +74,13 @@ def run(script: str, payload, home: Path, *args):
     data = payload if isinstance(payload, (bytes, str)) else json.dumps(payload, ensure_ascii=False)
     if isinstance(data, str):
         data = data.encode("utf-8")
+    env = env_for(home)
+    if script == "inject_memory":
+        env.update(HARNESS_MEMORY_DIR=str(sample_memory(home)), HARNESS_TEAM_DIR="off")
+    if script == "hub_git_sync":
+        env["HUB_REPO"] = str(home)
     p = subprocess.run([sys.executable, str(HOOKS / f"{script}.py"), *args], input=data,
-                       capture_output=True, env=env_for(home), cwd=str(ROOT), timeout=60)
+                       capture_output=True, env=env, cwd=str(ROOT), timeout=60)
     out = p.stdout.decode("utf-8", errors="replace").strip()
     return p.returncode, out, p.stderr.decode("utf-8", errors="replace")
 
@@ -122,6 +128,16 @@ def check_configs():
                             if not (HOOKS / f"{tok}.py").exists():
                                 missing.add(tok)
         mark("FAIL" if missing else "OK", f"2 설정 {name}", f"없는 훅: {sorted(missing)}" if missing else "JSON · 훅 파일 OK")
+
+
+def sample_memory(home: Path) -> Path:
+    """주입 동작 시험용 메모리. 사용자가 키트의 예시 atom 을 바꿔도 같은 입력으로 검사한다."""
+    mem = home / "sample_memory"
+    mem.mkdir(exist_ok=True)
+    atom = {"name": EXPECT_ATOM, "path": EXPECT_ATOM + ".md", "regex": "일정 공유", "score": 70}
+    (mem / atom["path"]).write_text("일정 공유 시험", encoding="utf-8")
+    (mem / "_jit_manifest.json").write_text(json.dumps({"atoms": [atom]}), encoding="utf-8")
+    return mem
 
 
 def check_inject(home: Path):
@@ -223,14 +239,9 @@ def check_jit_check_selftest():
     with tempfile.TemporaryDirectory() as t:
         mem = Path(t) / "memory"
         shutil.copytree(ROOT / "memory", mem)
-        pend = next((p for p in mem.glob("*.md")
-                     if re.search(r"^status:\s*pending\s*$", p.read_text(encoding="utf-8"), re.M)), None)
-        if pend is None:
-            mark("FAIL", "10 주입 점검 자기 시험", "시험 재료 없음 — memory/ 에 status: pending atom 이 없다")
-            return
-        text = pend.read_text(encoding="utf-8")
-        pend.write_text(re.sub(r"^status:\s*pending\s*$", "status: pending   # 승격 대기(SCHEMA.md 예시 꼴)",
-                               text, count=1, flags=re.M), encoding="utf-8")
+        pend = mem / "selfcheck_pending.md"
+        pend.write_text("---\nname: selfcheck_pending\nstatus: pending   # 승격 대기(SCHEMA.md 예시 꼴)\n"
+                        "jit:\n  regex: test\n---\n", encoding="utf-8")
         envm = {"HARNESS_MEMORY_DIR": str(mem)}
         run_tool("build_manifest.py", extra_env=envm)
         rc1, out1 = run_tool("jit_check.py", extra_env=envm)
@@ -388,6 +399,7 @@ def check_team():
 
         def hook(script, payload, extra=None, cwd=None):
             env = env_for(home)
+            env["HARNESS_MEMORY_DIR"] = str(sample_memory(home))
             env.update(extra or {})
             pr = subprocess.run([sys.executable, str(HOOKS / f"{script}.py")],
                                 input=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -410,8 +422,11 @@ def check_team():
         proj = {"CLAUDE_PROJECT_DIR": str(empty)}
         d_inject = hook("inject_memory", {**up, "prompt": commit_req}, proj, cwd=empty)
         d_line = hook("team_line", {**ss, "cwd": str(empty)}, proj, cwd=empty)
-        k_inject = hook("inject_memory", {**up, "prompt": commit_req})
-        k_line = hook("team_line", {**ss, "cwd": "."})
+        kit = Path(t) / "kit"
+        kit.mkdir()
+        shutil.copytree(ROOT / "examples" / "team_memory", kit / "examples" / "team_memory")
+        k_inject = hook("inject_memory", {**up, "prompt": commit_req}, cwd=kit)
+        k_line = hook("team_line", {**ss, "cwd": "."}, cwd=kit)
         ok = "[팀]" not in d_inject and d_line == "" and "[팀]" not in k_inject and k_line == ""
         mark("OK" if ok else "FAIL", "21 팀 메모리 기본 꺼짐(빈 개인 프로젝트 · 키트 폴더)",
              "팀 규칙 주입 0 · 세션 시작 줄 없음 — 켜려면 프로젝트에 team_memory/" if ok else

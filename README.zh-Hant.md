@@ -115,7 +115,9 @@ flowchart LR
 
 - `memory/_jit_manifest.json` 中的每個 atom 都有正規表示式（`regex`）與分數（`score`）。在正規表示式與提示詞相符的 atom 中依分數**最多選 3 個**（`max_matches`），把正文**最多 6 千字**（`max_atom_body`）附加到對話中。
 - 若設定了按角色的分數（`scores: {orchestrator, worker}`），會依 `MEMORY_INJECT_ROLE` 做不同的選擇。在分數為 0 以下的角色中不注入。
-- 常設規則用正規表示式 `"."` 始終注入。
+- 常設規則使用正規表示式 `"."`。`reinject_every` 設為 0 時每次都注入。範例值為 20，同一會話中已注入的 atom 會在 20 次輸入後重新參與選取。空位由得分次高的 atom 補上。壓縮或清空對話後重新計數。
+- 每次最多注入 9,000 個字元（`max_total_chars`）。空間不足時，先保留每個 atom 的前 1,000 個字元（`overflow_head_chars`），再依分數順序填滿剩餘空間。截斷的 atom 會附上完整檔案的路徑。只有連開頭也放不下時，才用一行列出名稱、說明與路徑。Claude Code 會[將超過 10,000 個字元的輸出存入檔案，只顯示前 2,000 個字元](https://code.claude.com/docs/en/hooks)。可用 `tools/delivery_audit.py` 統計因此遺漏的規則。
+- 背景工作完成通知等自動產生的輸入不會觸發注入（`skip_machine_prompts`）。
 - 什麼內容在何時被注入，會留在 `.claude/hooks/_injection_log.txt`（不上傳到公開倉庫）。
 - 輸入為空或損壞時，什麼也不做，安靜地結束。不會阻擋會話。
 </details>
@@ -140,7 +142,7 @@ flowchart LR
 - 若記憶資料夾是 git 倉庫，每次會話開始 · 結束時執行 commit → fetch → push。
 - **不執行 pull · rebase。** 前提是只有一處寫入，所以遠端有不認識的提交時不推送，只發出警告。
 - 內建同時會話鎖（10 分鐘）、超過 5 分鐘的 `index.lock` 自動清理、單次 git 20 秒上限、阻擋驗證視窗。
-- 結果顯示在會話第一行：`[허브 …] 이번 시작: push 성공 · 미전송 0`。即使失敗也不會阻擋會話。
+- 暫存或提交失敗時停止推送。與遠端一致時顯示無變更，只有遠端分支實際更新後才更新上次推送成功的時間。尚未推送的數量以提交計算。失敗也不會阻擋會話。輸出範例為 `이번 시작: 변경 없음 — 원격과 동일 · 미전송 커밋 0`。
 </details>
 
 <details>
@@ -182,9 +184,10 @@ flowchart LR
 | `new_atom.py` | 依前置中繼資料範本新建 atom，並在 `MEMORY.md` 索引中加一行 · 加 `--team` 則建在團隊記憶中 |
 | `build_manifest.py` | 依 atom 前置中繼資料的 `jit:` 區塊重建注入清單（`_jit_manifest.json`）· 用 `--check` 確認是否不一致 |
 | `lint_frontmatter.py` | 前置中繼資料檢查 — 必填欄位 · 允許值 · 名稱 = 檔名 · 正規表示式 · `related` 連結 · 復盤檔名 |
-| `jit_check.py` | 注入清單檢查 — 損壞路徑 · 未登錄 atom · 正規表示式 · 索引遺漏 · 正文長度 · 常設規則位置 |
+| `jit_check.py` | 注入清單檢查 — 損壞路徑 · 未登錄 atom · 正規表示式 · 索引遺漏 · 正文長度 · 常設規則位置 · 單次注入量（上限 10,000 個字元）· 會比對到其他單字片段的短條件 |
 | `atom_autoscore.py` | 依在復盤中再次出現的次數 · 新近程度 · 手動權重 · 新項保護 · 老化衰減，重新為 atom 評分 |
 | `rule_report.py` | 報告每條規則的注入次數 · 注入的文字量 · 從未注入的規則 · 已到複查日期（`review_after`）的規則 · 衝突候選（唯讀） |
+| `delivery_audit.py` | 從會話記錄統計被替換為預覽的次數、各 atom 的送達率及會話啟動掛鉤的逾時次數（唯讀，僅輸出名稱和統計數字） |
 | `extract_session_digest.py` | 把當天的對話紀錄與復盤收件匣彙成一頁摘要（日復盤素材） |
 | `retro_inbox.py` | 把對話之外做的事 · 決策往復盤收件匣加一行 |
 | `sync_agent_docs.py` | 同步 `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` 副本（+ 技能清單） |
