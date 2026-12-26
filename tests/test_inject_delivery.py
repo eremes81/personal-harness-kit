@@ -120,6 +120,17 @@ class InjectDeliveryTests(unittest.TestCase):
         for n in got:
             self.assertIn(self.text[n][:1000], ctx)
 
+    def test_scoped_dotted_terms(self):
+        self.memory([("alpha", r"config\.json|v3\.8", 90, 300)])
+        path = self.mem / "_jit_manifest.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["atoms"][0].update(intent_regex="fix", exclude_regex="skip")
+        path.write_text(json.dumps(data), encoding="utf-8")
+        for prompt in ("Please fix config.json", "fix v3.8.", "Skip. Fix config.json"):
+            self.assertEqual(self.bodies(self.run_hook(prompt)), ["alpha"])
+        for prompt in ("fix it. config.json", "fix it。config.json", "skip fix config.json"):
+            self.assertEqual(self.run_hook(prompt), "")
+
     def test_under_budget_output_has_no_pointer_section(self):
         self.memory([("alpha", "alpha", 90, 800), ("beta", "alpha", 80, 800)])
         ctx = self.run_hook("alpha")

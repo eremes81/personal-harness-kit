@@ -218,7 +218,7 @@ def atom_matches(atom: dict, prompt: str) -> bool:
             patterns[k] = re.compile(value, re.IGNORECASE)
     subject = re.compile(rx, re.IGNORECASE)
     intent, exclude = patterns.get("intent_regex"), patterns.get("exclude_regex")
-    for scope in re.split(r"[.!?。！？;；\r\n]+", prompt):
+    for scope in re.split(r"[!?。！？;；\r\n]+|\.(?=\s|$)", prompt):
         if subject.search(scope) and (intent is None or intent.search(scope)):
             if exclude is None or not exclude.search(scope):
                 return True
