@@ -108,6 +108,15 @@ class DeliveryAuditTests(unittest.TestCase):
         self.assertEqual(data["session_start_median_ms"]["role_line.py"], 400)
         self.assertIn("시간 초과로 끊김 3회", self.audit())
 
+    def test_persisted_path_must_stay_in_session_project(self):
+        other = self.base / "other.txt"
+        other.write_text(block("outside"), encoding="utf-8")
+        self.injected(f"<persisted-output>\nFull output saved to: {other}\n"
+                      f"Preview (first 2KB):\n{block('alpha')}")
+        result = json.loads(self.audit("--json"))
+        self.assertEqual(result["unreadable"], 1)
+        self.assertEqual(result["selected"], {})
+
     def test_unrecognized_command_is_not_printed(self):
         self.add({"type": "hook_cancelled", "hookEvent": "SessionStart", "timedOut": True,
                   "command": "echo PRIVATE_PROMPT"})

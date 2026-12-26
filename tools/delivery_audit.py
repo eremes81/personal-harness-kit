@@ -102,8 +102,16 @@ def scan(files: list, since: float) -> dict:
                     continue
                 preview = text.split("Preview (first 2KB):", 1)[-1]
                 try:
-                    full = Path(saved.group(1).strip()).read_text(encoding="utf-8", errors="replace")
-                except OSError:
+                    # 세션 기록의 경로를 그대로 따라가면 다른 프로젝트의 파일까지 읽을 수 있다.
+                    source = Path(saved.group(1).strip())
+                    if not source.is_absolute() or source.anchor.startswith(("//", "\\\\")):
+                        raise ValueError
+                    source = source.resolve(strict=True)
+                    source.relative_to(path.parent.resolve())
+                    if source.parent.name != "tool-results" or not source.is_file():
+                        raise ValueError
+                    full = source.read_text(encoding="utf-8", errors="replace")
+                except (OSError, ValueError, RuntimeError):
                     full = ""
                 if not full:
                     if HEAD.search(preview):      # 저장 파일은 없지만 미리보기로 이 훅의 출력임은 알 수 있다
