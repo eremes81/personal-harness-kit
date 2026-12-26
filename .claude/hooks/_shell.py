@@ -23,7 +23,8 @@ from pathlib import Path
 
 HEREDOC_RX = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 ENV_ASSIGN_RX = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
-WRAPPERS = {"command", "env", "nohup", "time", "&", "!", "{", "then", "else", "do", "exec"}
+WRAPPERS = {"command", "env", "nohup", "time", "&", "!", "{", "if", "while", "then", "else", "do", "exec"}
+WRAPPER_FLAGS = {"env": {"-i", "--ignore-environment"}, "command": {"-p"}, "time": {"-p"}}
 # 인자를 하나 더 소비하는 옵션. 붙여 쓴 옵션(-oL, --signal=KILL 등)은 한 낱말이다.
 WRAPPER_OPTIONS = {
     "timeout": {"-k", "--kill-after", "-s", "--signal"},
@@ -166,6 +167,8 @@ def _unwrap(toks):
         prog = prog[:-4] if prog.endswith(".exe") else prog
         j += 1
         if ENV_ASSIGN_RX.match(toks[j - 1]) or prog in WRAPPERS:
+            if j < len(toks) and toks[j] in WRAPPER_FLAGS.get(prog, ()):
+                j += 1
             continue
         if prog not in WRAPPER_OPTIONS:
             return prog, toks[j:]

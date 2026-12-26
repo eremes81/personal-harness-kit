@@ -123,3 +123,18 @@ class WrapperTests(unittest.TestCase):
         self.assertIsNone(self.decide("git reset $(git rev-parse HEAD) --soft", "Bash"))
         self.assertEqual(self.decide("git -C $(pwd) clean -fd", "Bash"), "ask")
         self.assertEqual(self.decide("git -C $(pwd) stash clear", "Bash"), "ask")
+
+    def test_condition_commands_and_launcher_flags(self):
+        for cmd in ("if git reset --hard; then echo ok; fi",
+                    "while git checkout -- .; do break; done",
+                    "env -i git reset --hard", "command -p git reset --hard",
+                    "time -p git reset --hard"):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(self.decide(cmd, "Bash"), "ask")
+                self.assertIsNone(self.decide(cmd, "Bash", dirty=False))
+        for cmd in ("if echo git reset --hard; then git status; fi",
+                    "while git diff; do echo git checkout -- .; done",
+                    "env -i echo git reset --hard", "command -v git reset --hard",
+                    "time -p printf 'git checkout -- .'"):
+            with self.subTest(cmd=cmd):
+                self.assertIsNone(self.decide(cmd, "Bash"))
