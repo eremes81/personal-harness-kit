@@ -59,6 +59,7 @@ def split_commands(cmd: str, powershell: bool = False) -> list[list[str]]:
     """따옴표 밖의 구분자로 나눈 명령마다 낱말 목록."""
     cmd = strip_heredocs(cmd)
     segs, buf, quote, i = [], [], "", 0
+    substitution = 0
     esc = "`" if powershell else "\\"
     while i < len(cmd):
         c = cmd[i]
@@ -78,8 +79,20 @@ def split_commands(cmd: str, powershell: bool = False) -> list[list[str]]:
             buf += [c, cmd[i + 1]]
             i += 2
             continue
-        elif c in ";|&\n":
+        elif not powershell and c == "(" and (substitution or (buf and buf[-1] == "$")):
+            substitution += 1
+        elif c == ")" and substitution:
+            substitution -= 1
+        elif (c.isdigit() or c in "<>") and (not buf or buf[-1].isspace()):
+            # 2>&1 같은 파일 설명자 복제는 경로도, 명령 구분자도 아니다.
+            redirect = re.match(r"\d*[<>]&(?:\d+|-)(?=\s|[;|&)]|$)", cmd[i:])
+            if redirect:
+                i += redirect.end()
+                continue
+        elif c in ";|&\n" or (not powershell and c in "()"):
             segs.append("".join(buf))
+            if c in "()":
+                segs.append(c)
             buf = []
             i += 1
             continue
@@ -117,7 +130,15 @@ def resolve(base: str, p: str) -> str:
 
 def calls(cmd: str, cwd: str, powershell: bool = False):
     """(작업 폴더, 'git' | 'svn', 하위 명령, 인자 목록)을 차례로 낸다."""
+    stack = []
     for toks in split_commands(cmd, powershell):
+        if toks == ["("]:
+            stack.append(cwd)
+            continue
+        if toks == [")"]:
+            if stack:
+                cwd = stack.pop()
+            continue
         j = 0
         while j < len(toks) and (ENV_ASSIGN_RX.match(toks[j]) or toks[j].lower() in WRAPPERS):
             j += 1
@@ -126,6 +147,15 @@ def calls(cmd: str, cwd: str, powershell: bool = False):
         prog = os.path.basename(toks[j]).lower()
         prog = prog[:-4] if prog.endswith(".exe") else prog
         rest = toks[j + 1:]
+        if prog == "timeout" and rest and re.fullmatch(r"\d+(?:\.\d+)?[smhd]?", rest[0]):
+            toks = rest[1:]
+            if not toks:
+                continue
+            prog = os.path.basename(toks[0]).lower()
+            rest = toks[1:]
+        if prog in ("sh", "bash", "dash", "zsh") and len(rest) >= 2 and rest[0] in ("-c", "-lc"):
+            yield from calls(rest[1], cwd)
+            continue
         if prog in CD_PROGS:
             target = next((t for t in rest if not t.startswith("-") and t.lower() != "/d"), None)
             if target and "$" not in target:
