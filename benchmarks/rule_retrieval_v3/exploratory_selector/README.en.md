@@ -9,6 +9,8 @@ After the scoped regex approach failed on the new-domain V3 corpus, a separate e
 | Uncapped | 81/81 | 81/81 | 72/72 | 0 | 0 |
 | First three | 75/75 | 75/81 | 66/72 | 0 | 6 |
 
+The evaluator could see the `category` column. All 12 `multi` prompts required two rules each, and all six `over_cap` prompts required four each. For these 18 prompts the category alone indicated how many IDs to select.
+
 All 21 no-rule cases stayed empty. With a three-rule cap, all six omissions arise from the six queries requiring four rules: B022, B024, B047, B048, B071, B072. The capped exact set reaches the structural limit for this corpus.
 
 This is promising evidence for semantic routing in an offline batch, **not the behavior of the Personal Harness Kit hook**. It is not a deployed router, actual rule-body rendering, application or model context receipt, obedience, cost, token or latency experiment. No character counts are claimed for this method. A single highly structured synthetic batch, with category hints and rule descriptors aligned to the benchmark task definitions, is not a production estimate or world percentile. V3's low recall remains the tested runtime baseline.
