@@ -123,11 +123,20 @@ def acquire():
     try:
         if os.path.exists(LOCK) and time.time() - os.path.getmtime(LOCK) > 600:
             os.remove(LOCK)
-        fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        os.write(fd, str(os.getpid()).encode()); os.close(fd)
-        return True
+        # Windows 는 프로세스가 강제로 끝나도 마지막 핸들이 닫힐 때 잠금을 지운다.
+        fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_TEMPORARY", 0))
+        try:
+            os.write(fd, str(os.getpid()).encode())
+        except OSError:
+            os.close(fd)
+            raise
+        return fd
     except FileExistsError:
-        return False
+        return None
+    except PermissionError:
+        if os.name != "nt" or not os.path.exists(LOCK):
+            raise
+        return None
 
 def self_heal():
     fixed = []
@@ -182,7 +191,8 @@ def commit_and_push(mode, tag):
 
 
 def sync(mode, tag=""):
-    if not acquire():
+    lock = acquire()
+    if lock is None:
         return load_state(), "다른 세션이 동기화 중 — 이번 회차 건너뜀"
     try:
         st = load_state()
@@ -207,10 +217,12 @@ def sync(mode, tag=""):
         save_state(st)
         return st, msg
     finally:
-        try:
-            os.remove(LOCK)
-        except OSError:
-            pass
+        os.close(lock)
+        if os.name != "nt":
+            try:
+                os.remove(LOCK)
+            except OSError:
+                pass
 
 def main(mode):
     if not os.path.isdir(GITDIR):

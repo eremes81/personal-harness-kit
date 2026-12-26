@@ -29,3 +29,10 @@ class WindowsHubTests(unittest.TestCase):
         with self.assertRaises(subprocess.TimeoutExpired):
             self.hub["git"]("-c", "alias.delay=!sleep 10", "delay", timeout=2)
         self.assertLess(time.monotonic() - start, 8)
+
+    def test_abrupt_exit_releases_lock(self):
+        code = ("import os, runpy, sys\nhub = runpy.run_path(sys.argv[1])\n"
+                "assert hub['acquire']()\nassert not hub['acquire']()\nos._exit(0)")
+        subprocess.run([sys.executable, "-B", "-c", code, str(HOOK)], env=self.env,
+                       check=True, timeout=20)
+        self.assertFalse(Path(self.hub["LOCK"]).exists())
