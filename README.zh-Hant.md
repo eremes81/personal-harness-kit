@@ -23,6 +23,8 @@
 >
 > 📖 **本套件出自這本書** — [遊戲策劃實務即用的 AI · Claude Code 活用法](https://github.com/eremes81/game-design-ai-practice-zh-hant)（GitHub 全文免費 · 7 種語言版本）
 > 🧰 **如果剛開始**，也可以從最小的骨架 [harness-starter-kit](https://github.com/eremes81/harness-starter-kit/blob/main/README.zh-Hant.md) 起步。
+>
+> 🥚 **作者的 YouTube 頻道** — [AI-K-Eggman](https://www.youtube.com/@AI-K-Eggman)
 
 **什麼時候該停用一條規則？** [用實際的 Hook 重現](examples/rule-lifecycle/README.zh-Hant.md)：檢查匯出資料的規則在翻譯詞彙表時也被觸發，替換後再用同樣的兩個請求驗證結果。
 
