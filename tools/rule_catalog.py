@@ -148,9 +148,7 @@ def load_catalog(mem, role):
         if not isinstance(entry, dict):
             fail("invalid_manifest")
         name, description = entry.get("name"), entry.get("description")
-        if (not isinstance(name, str) or not ID.fullmatch(name) or unicodedata.normalize("NFC", name.casefold()) in seen
-                or not isinstance(description, str) or not description.strip()
-                or len(description) > MAX_DESCRIPTOR_CHARS or not description.isprintable()):
+        if (not isinstance(name, str) or not ID.fullmatch(name) or unicodedata.normalize("NFC", name.casefold()) in seen):
             fail("invalid_manifest")
         seen.add(unicodedata.normalize("NFC", name.casefold()))
         # Validate path *syntax* in the entire index, without reading rule files.
@@ -163,6 +161,10 @@ def load_catalog(mem, role):
         for val in scores.values():
             finite_score(val)
         score = scores.get(role, score)
+        # A bad descriptor disables only its rule. Keep validating IDs, paths and scores globally.
+        if (not isinstance(description, str) or not description.strip()
+                or len(description) > MAX_DESCRIPTOR_CHARS or not description.isprintable()):
+            continue
         if score > 0:
             eligible[name] = (score, description, path)
     return eligible, role, count, chars, hashlib.sha256(raw).hexdigest()
