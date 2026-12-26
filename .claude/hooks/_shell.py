@@ -7,6 +7,7 @@
   - 나눈 명령에서 git · svn 호출을 찾아 (작업 폴더, 하위 명령, 인자)로 돌려준다. cd · git -C 를 따라간다.
   - Claude Code PreToolUse 결정(ask · deny)을 stdout JSON 으로 낸다.
 안 보는 것: 변수 · 명령 치환($VAR, $(…))의 실제 값, 다른 프로그램(python 등) 안에서 부르는 git, 별칭(alias).
+  변수로 조립한 명령, 따옴표 안의 명령 치환, 복잡한 중첩·이스케이프, 스크립트 파일 본문과 지원하지 않는 실행기 옵션은 풀지 않는다.
 """
 from __future__ import annotations
 
@@ -21,7 +22,16 @@ from pathlib import Path
 
 HEREDOC_RX = re.compile(r"(?<!<)<<(?!<)-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 ENV_ASSIGN_RX = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
-WRAPPERS = {"sudo", "command", "env", "nohup", "time", "&"}
+WRAPPERS = {"command", "env", "nohup", "time", "&", "!", "{", "then", "else", "do", "exec"}
+# 인자를 하나 더 소비하는 옵션. 붙여 쓴 옵션(-oL, --signal=KILL 등)은 한 낱말이다.
+WRAPPER_OPTIONS = {
+    "timeout": {"-k", "--kill-after", "-s", "--signal"},
+    "nice": {"-n", "--adjustment"},
+    "stdbuf": {"-i", "-o", "-e", "--input", "--output", "--error"},
+    "setsid": set(),
+    "sudo": {"-u", "--user", "-g", "--group"},
+}
+REDIRECT = re.compile(r"""(?:\d+|\*)?(?:[<>]&(?:\d+|-)|>>?\s*(?:"[^"]*"|'[^']*'|[^\s;|&(){}<>]+))""")
 CD_PROGS = {"cd", "pushd", "set-location", "sl", "chdir"}
 
 
@@ -59,7 +69,7 @@ def split_commands(cmd: str, powershell: bool = False) -> list[list[str]]:
     """따옴표 밖의 구분자로 나눈 명령마다 낱말 목록."""
     cmd = strip_heredocs(cmd)
     segs, buf, quote, i = [], [], "", 0
-    substitution = 0
+    backtick = False
     esc = "`" if powershell else "\\"
     while i < len(cmd):
         c = cmd[i]
@@ -79,20 +89,25 @@ def split_commands(cmd: str, powershell: bool = False) -> list[list[str]]:
             buf += [c, cmd[i + 1]]
             i += 2
             continue
-        elif not powershell and c == "(" and (substitution or (buf and buf[-1] == "$")):
-            substitution += 1
-        elif c == ")" and substitution:
-            substitution -= 1
-        elif (c.isdigit() or c in "<>") and (not buf or buf[-1].isspace()):
-            # 2>&1 같은 파일 설명자 복제는 경로도, 명령 구분자도 아니다.
-            redirect = re.match(r"\d*[<>]&(?:\d+|-)(?=\s|[;|&)]|$)", cmd[i:])
+        elif not powershell and c == "`":
+            # 역따옴표 안의 명령도 별도 작업 폴더에서 검사한다.
+            if not backtick:
+                buf.append("$")  # 치환 결과를 경로로 쓰면 동적 대상으로 남긴다.
+            segs.extend(["".join(buf), ")" if backtick else "("])
+            backtick = not backtick
+            buf = []
+            i += 1
+            continue
+        elif c in "<>" or ((c.isdigit() or (powershell and c == "*")) and (not buf or buf[-1].isspace())):
+            redirect = REDIRECT.match(cmd, i)
             if redirect:
-                i += redirect.end()
+                buf.append(" ")
+                i = redirect.end()
                 continue
-        elif c in ";|&\n" or (not powershell and c in "()"):
+        elif c in ";|&\n()" or (powershell and c in "{}"):
             segs.append("".join(buf))
-            if c in "()":
-                segs.append(c)
+            if c in "(){}":
+                segs.append("(" if c in "({" else ")")
             buf = []
             i += 1
             continue
@@ -128,6 +143,29 @@ def resolve(base: str, p: str) -> str:
     return os.path.normpath(p if os.path.isabs(p) else os.path.join(base, p))
 
 
+def _unwrap(toks):
+    """명령 앞의 환경변수·실행기만 벗긴다. echo 등 일반 명령의 인자는 다시 해석하지 않는다."""
+    j = 0
+    while j < len(toks):
+        prog = os.path.basename(toks[j]).lower()
+        prog = prog[:-4] if prog.endswith(".exe") else prog
+        j += 1
+        if ENV_ASSIGN_RX.match(toks[j - 1]) or prog in WRAPPERS:
+            continue
+        if prog not in WRAPPER_OPTIONS:
+            return prog, toks[j:]
+        while j < len(toks) and toks[j].startswith("-"):
+            flag = toks[j]
+            j += 2 if flag in WRAPPER_OPTIONS[prog] else 1
+            if flag == "--":
+                break
+        if prog == "timeout":
+            if j >= len(toks) or not re.fullmatch(r"\d+(?:\.\d+)?[smhd]?", toks[j]):
+                break
+            j += 1
+    return "", []
+
+
 def calls(cmd: str, cwd: str, powershell: bool = False):
     """(작업 폴더, 'git' | 'svn', 하위 명령, 인자 목록)을 차례로 낸다."""
     stack = []
@@ -139,22 +177,23 @@ def calls(cmd: str, cwd: str, powershell: bool = False):
             if stack:
                 cwd = stack.pop()
             continue
-        j = 0
-        while j < len(toks) and (ENV_ASSIGN_RX.match(toks[j]) or toks[j].lower() in WRAPPERS):
-            j += 1
-        if j >= len(toks):
-            continue
-        prog = os.path.basename(toks[j]).lower()
-        prog = prog[:-4] if prog.endswith(".exe") else prog
-        rest = toks[j + 1:]
-        if prog == "timeout" and rest and re.fullmatch(r"\d+(?:\.\d+)?[smhd]?", rest[0]):
-            toks = rest[1:]
-            if not toks:
-                continue
-            prog = os.path.basename(toks[0]).lower()
-            rest = toks[1:]
+        prog, rest = _unwrap(toks)
         if prog in ("sh", "bash", "dash", "zsh") and len(rest) >= 2 and rest[0] in ("-c", "-lc"):
             yield from calls(rest[1], cwd)
+            continue
+        if prog == "eval" and rest:
+            yield from calls(" ".join(rest), cwd)
+            continue
+        if prog in ("powershell", "pwsh"):
+            for k, arg in enumerate(rest):
+                if arg.lower() in ("-command", "-c"):
+                    yield from calls(" ".join(rest[k + 1:]), cwd, powershell=True)
+                    break
+                if arg.lower() in ("-file", "-f"):
+                    break
+            continue
+        if prog == "cmd" and rest and rest[0].lower() == "/c":
+            yield from calls(" ".join(rest[1:]), cwd, powershell=True)
             continue
         if prog in CD_PROGS:
             target = next((t for t in rest if not t.startswith("-") and t.lower() != "/d"), None)

@@ -20,6 +20,7 @@
   git checkout -f · git switch -f/--discard-changes · git reset --hard · git clean -f(지울 목록은 git clean -n 으로)
   git stash drop · git stash clear(저장해 둔 수정 묶음이 사라진다) · svn revert
 안 보는 것
+  변수로 조립한 명령, 따옴표 안의 명령 치환, 복잡한 중첩·이스케이프, 스크립트 파일 본문과 지원하지 않는 실행기 옵션은 풀지 않는다.
   python 같은 다른 프로그램 안에서 부르는 git, 별칭, rm -rf 같은 저장소 밖 삭제, git push --force(원격 쪽 손실).
   판정이 예외로 죽으면 stderr 에 한 줄 남기고 통과한다(막는 훅이 고장 나서 모든 명령을 막지 않게).
 """
