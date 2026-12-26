@@ -1,0 +1,61 @@
+id|language|category|gold|prompt
+L001|ko|direct|late_fee|그림책 세 권을 9일 늦게 가져온 분이 계세요. 연체료가 얼마인지 계산해 주세요.
+L002|ko|direct|event_booking|다음 달 14일 저자 강연 신청이 들어왔어요. 강당 예약 접수해 주세요.
+L003|ko|direct|purchase_request|이번 달 희망도서 구입 신청 12건을 심사해서 선정 여부를 정리해 주세요.
+L004|ko|paraphrase|book_discard|3층 서가가 꽉 찼어요. 10년 넘게 아무도 안 빌려 간 책들 중에 빼도 될 만한 걸 추려서 표로 만들어 주세요.
+L005|ko|paraphrase|event_booking|동네 뜨개질 모임에서 토요일 오후 2시부터 4시까지 2층 세미나실을 쓰고 싶대요. 가능한지 보고 자리 잡아 주세요.
+L006|ko|paraphrase|patron_privacy|어떤 남자분이 전화해서 아내가 요즘 무슨 책을 빌려 가는지 알려 달라고 하세요. 뭐라고 답해야 할까요?
+L007|ko|paraphrase|interlibrary_loan|이용자분이 찾는 향토사 책이 우리한테는 없고 옆 시 도서관에만 있네요. 여기서 받아 보실 수 있게 진행해 주세요.
+L008|ko|paraphrase|lost_item|강아지가 물어뜯어서 표지가 다 찢어진 동화책을 들고 오신 분이 계세요. 새 책을 사 오시면 되는지, 돈으로 받아야 하는지 알려 주세요.
+L009|ko|paraphrase|volunteer_shift|토요일 오전 서가 정리를 도와주시던 대학생이 이번 주에 못 온대요. 일요일에 오시는 분과 서로 날짜를 맞바꿔 주세요.
+L010|ko|paraphrase|purchase_request|한 이용자분이 지난주에 나온 추리소설을 도서관에 들여놔 달라고 하셨어요. 받아들일지 판단하고 답장 문구도 써 주세요.
+L011|ko|multi|late_fee,lost_item|반납일이 3주 지난 책을 지하철에 두고 내렸다는 분이 오셨어요. 늦은 기간에 대한 연체료와 책값 변상까지 합쳐서 얼마를 받아야 하는지 정리해 주세요.
+L012|ko|multi|event_booking,volunteer_shift|어린이날 인형극을 하려고 해요. 1층 다목적실을 오전 내내 잡아 주시고, 그날 안내를 맡을 자원봉사자 근무표도 짜 주세요.
+L013|ko|multi|book_discard,patron_privacy|두 가지 부탁드려요. 낡은 여행 안내서 중에 제적할 책 목록을 만들어 주시고, 탈퇴한 회원이 예전 대출 기록을 지워 달라고 한 건도 처리해 주세요.
+L014|ko|same_word||제가 쓰는 단편소설에 연체료를 10년째 안 낸 유령이 나와요. 이 유령이 사서와 처음 마주치는 장면을 써 주세요.
+L015|ko|same_word||'자원봉사자 여러분 감사합니다'라고 적힌 현수막을 만들려고 해요. 어울리는 배경색과 글꼴 조합을 추천해 주세요.
+L016|ko|same_word||파이썬에서 purchase_request라는 변수를 찍으면 NameError가 나요. 보통 어떤 원인 때문인가요?
+L017|ko|negation||강연장 예약은 제가 이미 끝냈으니 건드리지 마세요. 강연 포스터에 넣을 짧은 홍보 문구만 세 개 써 주세요.
+L018|ko|unrelated||점심에 직원 넷이 먹을 김치볶음밥 재료랑 분량 좀 알려 주세요.
+L019|ko|unrelated||엑셀에서 두 날짜 사이의 평일 수를 세는 함수가 뭐예요?
+L020|ko|unrelated||사무실 프린터에 종이가 자꾸 걸려요. 제가 직접 해 볼 수 있는 점검 순서를 알려 주세요.
+L021|en|direct|book_discard|Please put together a list of candidates for weeding from our 600s section so we can discard the outdated ones.
+L022|en|direct|interlibrary_loan|I need to submit an interlibrary loan request for a patron who wants a 1974 book on beekeeping.
+L023|en|direct|volunteer_shift|Can you draw up the volunteer shift schedule for the first two weeks of March?
+L024|en|paraphrase|late_fee|A dad just brought back five picture books that were due sixteen days ago. How much does he owe us for that?
+L025|en|paraphrase|event_booking|The local chess club wants the community room every Thursday evening in April. Please see if that works and set it up for them.
+L026|en|paraphrase|patron_privacy|A police officer is at the desk asking which books one of our members checked out last month. What am I allowed to hand over?
+L027|en|paraphrase|interlibrary_loan|The college library across town is asking whether they can have our copy of a local railway history for a few weeks for one of their readers. How should I arrange it?
+L028|en|paraphrase|lost_item|Someone dropped a cookbook of ours in the bath and the pages are all swollen. What should we ask them to pay or replace?
+L029|en|paraphrase|volunteer_shift|Maria helped with shelving for three Saturdays and needs us to sign off on her hours for school. Work out how many we can credit her with.
+L030|en|paraphrase|purchase_request|A regular filled in a suggestion card asking us to buy a new graphic novel series for the teen shelves. Decide whether we should get it and draft a reply to her.
+L031|en|multi|interlibrary_loan,lost_item|A book we borrowed from the county library for one of our readers came back with coffee all over it. Sort out what the reader has to pay and how we settle things with the county library.
+L032|en|multi|late_fee,patron_privacy|A woman wants us to waive the overdue charges on her adult son's account, and she'd also like a printout of everything he has borrowed this year. How should I handle both?
+L033|en|multi|book_discard,event_booking,volunteer_shift|We're planning a used book sale in June. Pick out which old titles we can withdraw from the collection to sell, reserve the main hall for the day, and roster volunteers for the tables.
+L034|en|same_word||Can you design a funny bookmark slogan that plays on the phrase "late fee"? It's a birthday present for a coworker.
+L035|en|same_word||My card game has a discard pile and players keep running out of cards halfway through. Any ideas for rebalancing the draw rules?
+L036|en|same_word||What's the difference in meaning between "lost" and "missing" in English? I'm helping a friend study for a language exam.
+L037|en|negation|event_booking|Don't touch the volunteer roster, I'll do that myself later. Just cancel the poetry reading on the 20th and free up the room.
+L038|en|unrelated||What's a good stretching routine for someone who stands at a counter all day?
+L039|en|unrelated||Convert 350 degrees Fahrenheit to Celsius and tell me if that's right for baking banana bread.
+L040|en|unrelated||Help me write a short, warm farewell message for a colleague who is moving to Canada.
+L041|ja|direct|lost_item|利用者の方が図鑑を紛失されました。弁償の方法と金額を決めてください。
+L042|ja|direct|patron_privacy|利用者ご本人から、登録している個人情報と貸出履歴を開示してほしいと依頼がありました。対応をお願いします。
+L043|ja|direct|late_fee|延滞料について問い合わせが来ています。DVDを6日遅れて返す場合の金額を案内する文章を作ってください。
+L044|ja|paraphrase|late_fee|入院していて返却日を一か月過ぎてしまった方が、支払う金額を少し安くしてもらえないかとおっしゃっています。どう対応すればいいですか。
+L045|ja|paraphrase|book_discard|書庫に古い版の法律書やパソコンの解説書がたまっています。もう置いておかなくてよさそうなものを選んで一覧にしてください。
+L046|ja|paraphrase|event_booking|来月の第二日曜に、地元の写真サークルが展示室を一日使いたいそうです。ほかの団体と重ならないように割り当ててください。
+L047|ja|paraphrase|interlibrary_loan|うちには置いていない郷土料理の本を読みたいという方がいます。県立図書館にはあるようなので、取り寄せの手続きをお願いします。
+L048|ja|paraphrase|lost_item|返ってきた絵本にクレヨンの落書きがあって、もう貸し出せそうにありません。保護者の方に何をどこまで負担していただくべきでしょうか。
+L049|ja|paraphrase|volunteer_shift|読み聞かせを手伝ってくださる方が来月は六人います。水曜と土曜に二人ずつ入れるよう、担当日を割り振ってください。
+L050|ja|paraphrase|purchase_request|「この作家の新刊をぜひ図書館に入れてほしい」という用紙が三枚届きました。入れるかどうかを検討して、それぞれの方への返事も書いてください。
+L051|ja|multi|book_discard,purchase_request|利用者から購入希望が出ている新しい医学書を入れるかどうか審査してください。あわせて、棚を空けるために除籍できそうな古い医学書の候補も挙げてください。
+L052|ja|multi|interlibrary_loan,purchase_request|購入リクエストのあった写真集が絶版でした。リクエストをお断りする連絡文を作って、代わりに他の図書館から借りる手配も進めてください。
+L053|ja|multi|patron_privacy,volunteer_shift|ボランティアの高校生の活動時間を認定してあげてください。それと、その子のお母さんから、娘が何を借りているか教えてほしいと電話があったので、その返答も考えてください。
+L054|ja|same_word||「予約」と「予定」の違いを、日本語を勉強している友人にわかりやすく説明する例文を五つ作ってください。
+L055|ja|same_word||趣味で書いている推理小説で、犯人が図書館の貸出履歴を暗号に使います。読者が驚くようなトリックの案を出してください。
+L056|ja|same_word||「ボランティア募集」という文字を丸っこいロゴにしたいです。形と色のアイデアをいくつかください。
+L057|ja|negation|late_fee|本の弁償の話はまだ進めないでください。今日は、10日遅れて返ってきた別の雑誌二冊の延滞料だけ計算してください。
+L058|ja|unrelated||明日の朝礼で話す、冬の健康管理についての一分くらいのスピーチを考えてください。
+L059|ja|unrelated||観葉植物の葉先が茶色くなってきました。考えられる原因と手入れの方法を教えてください。
+L060|ja|unrelated||京都を一泊二日で回る旅行の予定を、紅葉の時期に合わせて組んでください。
