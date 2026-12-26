@@ -69,7 +69,23 @@ def _injectable(p):
 
 def wscore(a):
     sc = a.get("scores") or {}
-    return sc.get("worker", a.get("score", 0))
+    value = sc.get("worker", a.get("score", 0)) if isinstance(sc, dict) else a.get("score", 0)
+    try:
+        return 0 if isinstance(value, bool) else float(value)
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
+def delivery_config(raw):
+    """주입 훅과 같은 기준으로 숫자 문자열과 기본값을 처리한다."""
+    cfg = {}
+    for key, default in (("max_matches", 3), ("max_atom_body", 6000), ("max_total_chars", 9000)):
+        try:
+            value = int(raw.get(key, default)) if isinstance(raw, dict) else default
+        except (TypeError, ValueError, OverflowError):
+            value = default
+        cfg[key] = value if value >= (0 if key == "max_total_chars" else 1) else default
+    return cfg
 
 
 def nested_repeat(pattern):
@@ -139,12 +155,9 @@ def check_delivery(atoms: list, cfg: dict) -> int:
     """8. 한 번에 나가는 양 — 고른 atom 이 실제로 AI 에게 닿는가.
     주입 훅(inject_memory.py)은 max_total_chars(없으면 9000) 안에서만 싣는다. 넘치면 atom 마다 앞부분을 먼저 주고 점수 순으로 채운다.
     이 상한을 끄거나(0) 10,000자보다 크게 잡으면 Claude Code 가 출력 전체를 앞 2,000자 미리보기로 바꾼다."""
-    cap = cfg.get("max_atom_body", 6000)
-    mx = cfg.get("max_matches", 3)
-    try:
-        total = max(0, int(cfg.get("max_total_chars", 9000)))
-    except (TypeError, ValueError):
-        total = 9000
+    cap = cfg["max_atom_body"]
+    mx = cfg["max_matches"]
+    total = cfg["max_total_chars"]
     sizes = []
     for a in atoms:
         f = _atom_path(a.get("path", ""))
@@ -219,6 +232,7 @@ def main() -> int:
         return 2
     m = json.loads(MANIFEST.read_text(encoding="utf-8-sig"))   # 메모장이 붙이는 BOM 이 있어도 읽는다
     atoms = m.get("atoms", [])
+    cfg = delivery_config(m.get("config"))
     problems = 0
 
     # 1. 등록된 경로가 실제로 있는가
@@ -245,7 +259,7 @@ def main() -> int:
         print(f"   ❌ {n}: {e}")
 
     # 5. 절단 경고 — 본문이 상한을 넘으면 그 초과분은 영영 주입되지 않는다
-    cap = m.get("config", {}).get("max_atom_body", 6000)
+    cap = cfg["max_atom_body"]
     over = []
     for a in atoms:
         f = _atom_path(a.get("path", ""))
@@ -270,7 +284,7 @@ def main() -> int:
               + ("   ← 잘린 부분을 확인하고 본문 앞에 JIT-TRUNCATION-NOTICE 를 적거나 나눌 것" if bad else ""))
 
     # 6. 크라우딩 — 상위 max_matches 안에 상시 규칙이 드는가
-    mx = m.get("config", {}).get("max_matches", 3)
+    mx = cfg["max_matches"]
     top =[a.get("name") for a in sorted(atoms, key=wscore, reverse=True)[:mx]]
     always = [n for n in ("collab_rules", "user_preferences") if n in top]
     print(f"6. 크라우딩(top {mx})   상시 규칙 진입 {len(always)}/2  {top}")
@@ -285,7 +299,7 @@ def main() -> int:
     for name in unlinked:
         print(f"   ⚠  {name}")
 
-    problems += check_delivery(atoms, m.get("config", {}))
+    problems += check_delivery(atoms, cfg)
     check_short_alternatives(atoms)
 
     team = fm.team_dir()

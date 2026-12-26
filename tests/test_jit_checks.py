@@ -52,3 +52,9 @@ class JitTests(unittest.TestCase):
                 self.assertNotIn(b"history", result.stdout)
         self.atoms[0] = dict(name="history", path="history.md", regex=r"(\+|\*)+|\w+\s?", score=80)
         self.check(0)
+
+    def test_quoted_delivery_limits(self):
+        self.atoms[0]["score"] = "75"
+        out = self.check(0, max_atom_body="6000", max_matches="3", max_total_chars="9000")
+        self.assertIn("합계 상한 9000자", out)
+        self.assertIn("본문 상한 6000자", out)
