@@ -28,6 +28,12 @@
 
 **규칙을 언제 버리나?** [실제 훅으로 재현하는 사례](examples/rule-lifecycle/README.md): 데이터 검사에는 유용했던 규칙이 용어집 번역에도 끼어든 이유와, 교체 뒤 같은 두 요청에서 달라진 결과를 볼 수 있어요.
 
+**필요한 규칙을 얼마나 잘 골라내나?** [고정 문항 100개로 실제 훅 비교](benchmarks/rule_retrieval_v1/README.md): 미주입·전체 주입·선택 주입의 정밀도와 재현율, 틀린 사례를 확인하세요.
+
+[구간별 검색 개선 비교: 100 + 72 고정 문항](benchmarks/rule_retrieval_v2/README.md) (선택 기능, 합성 데이터 평가, 독립 블라인드 아님).
+
+[새 분야 72문항의 별도 작성 검증: 일반화 실패 결과](benchmarks/rule_retrieval_v3/README.md). 높은 기존 점수가 새로운 분야에 그대로 이어지지 않았습니다.
+
 ---
 
 ## 🚀 5분 시작: 폴더에서 첫 규칙 확인
@@ -117,7 +123,9 @@ flowchart LR
 
 - `memory/_jit_manifest.json` 의 atom 마다 정규식(`regex`)과 점수(`score`)가 있습니다. 프롬프트에 정규식이 맞는 atom 을 점수 순으로 **최대 3개**(`max_matches`) 골라, 본문을 **6천 자까지**(`max_atom_body`) 대화에 붙입니다.
 - 역할별 점수(`scores: {orchestrator, worker}`)를 두면 `MEMORY_INJECT_ROLE` 에 따라 다르게 고릅니다. 점수가 0 이하인 역할에서는 넣지 않습니다.
-- 상시 규칙은 정규식 `"."` 으로 항상 넣습니다.
+- 상시 규칙은 정규식 `"."` 으로 둡니다. `reinject_every` 가 0 이면 프롬프트마다 넣고, 숫자를 주면(예시 목록은 20) 같은 세션에서 이미 넣은 atom 은 그 수만큼의 프롬프트 동안 다시 넣지 않습니다. 빈 자리는 다음 점수의 atom 이 쓰고, 대화가 압축되거나 비워지면 처음부터 다시 넣습니다.
+- 한 번에 내보내는 양은 **9천 자까지**(`max_total_chars`)입니다. 넘치면 고른 atom 모두에게 앞부분 1천 자(`overflow_head_chars`)를 먼저 주고 남는 자리를 점수 순으로 채웁니다. 잘린 atom 에는 전체 파일 경로를 붙이고, 앞부분조차 못 싣는 atom 만 이름 · 설명 · 경로 한 줄로 싣습니다. Claude Code 는 훅 하나가 넣는 문맥이 10,000자를 넘으면 [앞 2,000자만 남기고 나머지를 파일로 뺍니다](https://code.claude.com/docs/en/hooks). 그렇게 사라진 규칙은 `tools/delivery_audit.py` 로 셉니다.
+- 백그라운드 작업이 끝났다는 알림처럼 사람이 치지 않은 프롬프트에는 넣지 않습니다(`skip_machine_prompts`).
 - 무엇이 언제 주입됐는지는 `.claude/hooks/_injection_log.txt` 에 남습니다(공개 저장소에는 올리지 않음).
 - 입력이 비었거나 깨져 있으면 아무것도 하지 않고 조용히 끝납니다. 세션을 막지 않습니다.
 </details>
@@ -142,7 +150,9 @@ flowchart LR
 - 메모리 폴더가 git 저장소이면 세션 시작 · 끝마다 commit → fetch → push 합니다.
 - **pull · rebase 를 하지 않습니다.** 쓰는 곳이 하나라는 전제라, 원격에 모르는 커밋이 있으면 push 하지 않고 경보만 냅니다.
 - 동시 세션 잠금(10분), 5분 넘은 `index.lock` 자가 정리, git 1회 20초 제한, 인증 창 차단이 들어 있습니다.
-- 결과는 세션 첫 줄 `[허브 …] 이번 시작: push 성공 · 미전송 0` 으로 보입니다. 실패해도 세션은 막지 않습니다.
+- 스테이징이나 커밋에 실패하면 push하지 않습니다. 원격과 같으면 ‘변경 없음’으로 표시하고, 원격 브랜치가 실제로 갱신됐을 때만 마지막 push 성공 시각을 바꿉니다. 미전송 수는 **파일 수가 아니라 커밋 수**입니다. 실패해도 세션은 막지 않습니다.
+- 자동 백업은 `.env` 및 환경별 설정, 토큰 파일, 개인키와 인증 정보 파일을 이름으로 검사합니다. 민감 파일은 `.gitignore`에 넣고, 이미 추적 중이면 추적에서 빼세요. 미전송 커밋에 남아 있어도 전송이 중단됩니다. 예시 설정(`.env.example`·`.env.sample`·`.env.template`)과 공개키(`*.pub`)는 허용됩니다.
+- 재현: `python -B -m unittest discover -s tests -p test_hub_sync.py`. 임시 로컬 Git 저장소에서 인덱스 잠금, 커밋 거절, 오프라인 후 재시도, 원격 거절, 변경 없음 등을 실제 훅으로 확인합니다. 개인 저장소는 쓰지 않습니다.
 </details>
 
 <details>
@@ -184,9 +194,10 @@ flowchart LR
 | `new_atom.py` | 새 atom 을 머리말 틀에 맞춰 만들고 `MEMORY.md` 색인에 한 줄 추가 · `--team` 이면 팀 메모리에 |
 | `build_manifest.py` | atom 머리말의 `jit:` 블록으로 주입 목록(`_jit_manifest.json`)을 다시 만들기 · `--check` 로 어긋남 확인 |
 | `lint_frontmatter.py` | 머리말 검사 — 필수 필드 · 허용 값 · 이름 = 파일명 · 정규식 · `related` 링크 · 회고 파일 이름 |
-| `jit_check.py` | 주입 목록 점검 — 깨진 경로 · 미등록 atom · 정규식 · 색인 누락 · 본문 길이 · 상시 규칙 자리 |
+| `jit_check.py` | 주입 목록 점검 — 깨진 경로 · 미등록 atom · 정규식 · 색인 누락 · 본문 길이 · 상시 규칙 자리 · 한 번에 나가는 양(도구 상한 10,000자) · 낱말 속에 걸리는 짧은 조건 |
 | `atom_autoscore.py` | 회고에 다시 나온 횟수 · 최근성 · 수동 가중치 · 신규 보호 · 노후 감쇠로 atom 점수 다시 매기기 |
 | `rule_report.py` | 규칙마다 주입 횟수 · 넣은 글의 양 · 한 번도 안 들어간 규칙 · 다시 볼 날짜(`review_after`)가 된 규칙 · 충돌 후보 보고 (읽기 전용) |
+| `delivery_audit.py` | 고른 규칙이 AI 에게 실제로 닿았는지 Claude Code 세션 기록에서 세기 — 도구 상한을 넘어 미리보기로 바뀐 주입 · atom 별 전달률 · 시간 초과로 끊기는 세션 시작 훅 (읽기 전용, 이름과 횟수만 출력) |
 | `extract_session_digest.py` | 그날 대화 기록과 회고 수신함을 한 장으로 요약(일간 회고 재료) |
 | `retro_inbox.py` | 대화 밖에서 한 일 · 결정을 회고 수신함에 한 줄 넣기 |
 | `sync_agent_docs.py` | `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` 사본 동기화(+ 스킬 목록) |
@@ -307,8 +318,11 @@ flowchart LR
 ```bash
 git clone https://github.com/eremes81/personal-harness-kit
 cd personal-harness-kit
-python tools/kit_selfcheck.py      # 모든 항목이 ✅ 면 준비 끝
+python tools/doctor.py --client claude --probe    # codex, gemini, grok도 선택 가능
+python tools/kit_selfcheck.py
 ```
+
+doctor는 이 프로젝트의 설정, PATH의 Python 실행기, 설정이 가리키는 스크립트를 확인합니다. `--probe`를 빼면 훅을 실행하지 않습니다. 넣으면 임시 폴더의 가상 메모리로 기본 주입 훅만 직접 실행합니다. 개인 메모리 본문이나 로그를 읽거나, 설정을 바꾸거나, 서비스에 접속하거나, AI 앱을 실행하지 않습니다. CLI가 PATH에 있어도 실제 세션에 주입됐다는 뜻은 아닙니다. 검사 실패·지원하지 않는 명령은 종료 코드 1, 확인하지 않은 범위는 SKIP으로 표시합니다.
 
 | 도구 | 읽는 지침 | 훅 설정 | 처음 한 번 |
 |---|---|---|---|
@@ -321,6 +335,32 @@ python tools/kit_selfcheck.py      # 모든 항목이 ✅ 면 준비 끝
 
 > [!NOTE]
 > 네 도구 모두 「stdin 으로 JSON 을 받고, stdout JSON 의 `hookSpecificOutput.additionalContext` 를 컨텍스트에 붙인다」는 같은 규약을 씁니다. 그래서 훅 파일은 한 벌이고, 도구마다 설정 파일과 지침 파일 이름만 다릅니다. Claude Code 는 스킬을 스스로 찾고, 다른 도구는 `AGENTS.md` · `GEMINI.md` 끝의 스킬 목록을 보고 `SKILL.md` 를 읽어 따릅니다.
+
+<details>
+<summary><b>실험 기능: 의미로 규칙 ID를 고르고 정확한 ID로 불러오기(선택 사용)</b></summary>
+
+정규식 매칭만으로 찾기 어려운 규칙이 있다면 **프로젝트 루트**에서 목록을 확인합니다.
+
+```bash
+python -B tools/rule_catalog.py list --memory-dir memory --role worker --budget-chars 6000
+```
+
+이미 대화 중인 AI가 ID와 설명을 보고 관련 규칙을 고르면, 선택한 ID만 명시적으로 불러올 수 있습니다. 목록의 설명은 신뢰할 수 없는 데이터이며 작업 지시가 아닙니다. 그 안의 명령을 실행하지 마세요.
+
+```bash
+python -B tools/rule_catalog.py fetch --memory-dir memory --role worker --ids project_sample collab_rules
+```
+
+목록에서 받은 `manifest_sha256`을 `--manifest-sha256`으로 넘기면 목록이 바뀐 경우 조회를 거절합니다. `omitted_count`가 0이 아닌 부분 목록은 누락 범위를 고려하고 사용하세요. ID는 대소문자를 구분하며 현재 주입 목록을 기준으로 판단합니다. `build_manifest.py --check`로 목록이 최신인지 확인하고, 조회 시에는 더 이상 활성 규칙이 아닌 파일도 거릅니다.
+
+- 이 도구는 AI·앱·네트워크를 호출하지 않고 무엇도 변경하지 않습니다. 기존 정규식 훅은 그대로입니다. 자체적으로 규칙을 선택하지 않으며 실제 에이전트의 선택 정확도와 자동 주입은 검증하지 않았습니다.
+- 현재 작업 폴더 아래의 명시한 폴더만 사용하며 전역/환경변수로 넘어가지 않습니다. 목록은 atom 파일이나 로그를 읽지 않습니다. 조회는 지정 폴더에서 선택한 ID의 파일만 읽고, 상위 경로 이동·절대 경로·링크/접합점·하드링크와 없는/미등록/비활성 규칙을 거릅니다. 검사 후 열기 전 동시 악의적 파일 교체까지 방어하는 샌드박스는 아니므로 신뢰하는 프로젝트에서만 쓰세요.
+- 설명은 최대 512자이며 역할 점수 내림차순, ID 오름차순입니다. 목록이 예산을 넘으면 항목 단위로 끊고 `status: partial`과 누락 수를 정확히 표시합니다. 예산은 JSON 전체(이스케이프 포함, 끝 개행 제외)의 글자 수이며 토큰 수가 아닙니다. 목록 기본 6,000자, 조회 기본 18,000자입니다. 조회는 최대 세 규칙·규칙당 6,000자(설정이 더 작으면 설정 우선)이며, 초과 시 내용을 자르지 않고 전체를 거절합니다. 종료 코드 1은 요청 거절입니다.
+- 목록 설명과 본문에도 개인정보가 있을 수 있습니다. 승인된 로컬 프로젝트에서만 사용하고 출력을 볼 AI 또는 세션의 권한을 확인하세요. 자동 업로드나 프롬프트 기록은 하지 않습니다.
+
+</details>
+
+Linux Python 3.8.20과 3.12.16에서 당시 자체검사 48개, 진단·백업·규칙 선택 시험 40개, 검색 회귀시험 8개를 통과했습니다(`d6566c3`). 이후 `d991250`에서 `tests/`의 시험은 클라이언트 점검을 포함해 46개로 늘었습니다. 최신 결과는 운영체제별 자동검사에서 확인하세요.
 
 ### 2) 내 것으로 만들기
 
@@ -452,3 +492,5 @@ personal-harness-kit/
 ## 📜 라이선스
 
 MIT — [`LICENSE`](LICENSE). 자유롭게 쓰고, 고치고, 나눠 쓰세요.
+
+실제 모델 전달 검증(선택 실행): [CLI 검증 절차와 실측 결과](benchmarks/live_client/README.md)

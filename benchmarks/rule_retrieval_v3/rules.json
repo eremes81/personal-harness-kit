@@ -1,0 +1,38 @@
+[
+  {
+    "id": "invoice_check",
+    "score": 90,
+    "body": "Reconcile the invoice lines, subtotal, tax and final total. Report arithmetic discrepancies using the source values; never invent a missing amount.",
+    "regex": "\\b(?:invoices?|invoiced|tax invoice|billing statement)\\b|청구서|세금\\s*계산서|請求書|インボイス"
+  },
+  {
+    "id": "access_review",
+    "score": 80,
+    "body": "Audit, approve or revoke access only within the authorized approval boundary. Check least privilege and explicitly flag any permission that needs additional approval.",
+    "regex": "\\b(?:access permissions?|permissions?|access rights?|access control|privileges?|role assignments?)\\b|접근\\s*권한|권한|접근\\s*제어|アクセス権|権限|アクセス制御"
+  },
+  {
+    "id": "dependency_upgrade",
+    "score": 70,
+    "body": "For a package dependency version upgrade, review the changelog and compatibility, update the lockfile when applicable, and record the tests run before accepting the change.",
+    "regex": "\\b(?:dependenc(?:y|ies)|package upgrades?|package versions?|library upgrades?|dependency upgrades?|lockfiles?)\\b|의존성|패키지\\s*버전|라이브러리\\s*업데이트|依存関係|パッケージ\\s*バージョン|ライブラリ\\s*更新"
+  },
+  {
+    "id": "localization_export",
+    "score": 60,
+    "body": "When translating, localizing or exporting localized UI strings, preserve IDs and placeholders exactly. Modify the translated text, not its identity or format tokens.",
+    "regex": "\\b(?:locali[sz]ation|locali[sz]e[ds]?|UI strings?|string tables?|UI translation|locale files?)\\b|현지화|로컬라이징|UI\\s*(?:문자열|번역)|문자열\\s*테이블|ローカライズ|ローカリゼーション|UI\\s*(?:文字列|翻訳)|翻訳ファイル"
+  },
+  {
+    "id": "incident_summary",
+    "score": 50,
+    "body": "Prepare the incident status, report or handoff timeline using available events. Mark unknown facts and times as unknown instead of filling them in.",
+    "regex": "\\b(?:incidents?|incident reports?|outages?|incident status|incident timelines?)\\b|장애|사고\\s*(?:보고|상태|경위)|인시던트|インシデント|障害|事故報告"
+  },
+  {
+    "id": "dataset_nulls",
+    "score": 40,
+    "body": "Inspect or clean null, blank or missing dataset values. Distinguish a legitimate zero from missing data; do not silently replace one with the other.",
+    "regex": "\\b(?:nulls?|missing values?|blank values?|missing data|empty cells?|NA values?)\\b|결측(?:치|값)|누락(?:값|치)|빈\\s*(?:값|셀)|널\\s*값|欠損値|欠測|空欄|NULL"
+  }
+]

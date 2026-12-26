@@ -97,6 +97,28 @@ def split_doc(text: str) -> tuple[str | None, str]:
     return m.group(1), text[m.end():]
 
 
+def _without_comment(value: str) -> str:
+    """따옴표 밖에서 앞뒤에 공백이 있는 # 부터 주석으로 본다."""
+    quote = ""
+    escaped = False
+    for i, ch in enumerate(value):
+        if escaped:
+            escaped = False
+        elif quote:
+            if ch == "\\" and quote == '"':
+                escaped = True
+            elif ch == quote:
+                if quote == "'" and value.startswith("''", i):
+                    escaped = True
+                else:
+                    quote = ""
+        elif ch in "\"'" and (not i or value[i - 1].isspace() or value[i - 1] in "[{,:"):
+            quote = ch
+        elif ch == "#" and i and value[i - 1].isspace() and value[i + 1:i + 2].isspace():
+            return value[:i].rstrip()
+    return value
+
+
 def parse(text: str) -> dict | None:
     """머리말을 dict 로. 머리말이 없으면 None."""
     raw, _ = split_doc(text)
@@ -113,7 +135,7 @@ def parse(text: str) -> dict | None:
         key, _, val = line.strip().partition(":")
         key = key.strip()
         # 줄 끝 주석(값 뒤의 '  # ...')은 떼어 낸다 — 따옴표 안의 #는 남긴다
-        val = re.sub(r"\s+#\s.*$", "", val) if not val.strip().startswith(("\"", "'")) else val
+        val = _without_comment(val)
         if indent >= 2 and parent is not None:
             data[parent][key] = _scalar(val)
             continue

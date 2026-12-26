@@ -1,0 +1,8 @@
+[
+  {"id":"effect","score":90,"regex":"effect_id|효과 ID|スキル効果ID","body":"When validating skill effect references, zero is an explicit no-effect value; a missing field is invalid."},
+  {"id":"glossary","score":80,"regex":"glossary|용어집|用語集","body":"When translating glossary entries, preserve each term key and translate only its display label."},
+  {"id":"calendar","score":70,"regex":"calendar|캘린더|予定表","body":"When writing a timed calendar event, include the explicit numeric UTC offset in both timestamps."},
+  {"id":"release","score":60,"regex":"release note|릴리스 노트|リリースノート","body":"When drafting release notes, report shipped behavior separately from planned changes."},
+  {"id":"invoice","score":50,"regex":"invoice|청구서|請求書","body":"When totaling invoice line items, keep amounts in their original currency and group subtotals by currency."},
+  {"id":"save","score":40,"regex":"save file|세이브 파일|セーブデータ","body":"When migrating a game save file, preserve an unchanged backup before rewriting its schema."}
+]

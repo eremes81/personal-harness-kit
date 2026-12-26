@@ -78,6 +78,19 @@ def check_atom(p: Path, rel: str, names: set, errors: list, warns: list) -> None
                 re.compile(str(jit["regex"]))
             except re.error as e:
                 errors.append(f"[RX]     {rel}: jit.regex 깨짐 — {e}")
+        for key in ("intent_regex", "exclude_regex"):
+            if key not in jit:
+                continue
+            value = jit[key]
+            if not isinstance(value, str) or not value.strip():
+                errors.append(f"[RX]     {rel}: jit.{key} 는 빈 값이 아닌 정규식 문자열이어야 함")
+                continue
+            if not (jit.get("regex") or meta.get("keywords")):
+                errors.append(f"[RX]     {rel}: jit.{key} 에는 기본 regex 또는 keywords 가 필요함")
+            try:
+                re.compile(value, re.IGNORECASE)
+            except re.error as e:
+                errors.append(f"[RX]     {rel}: jit.{key} 깨짐 — {e}")
         if "score" in jit and not isinstance(jit["score"], (int, float)):
             errors.append(f"[SCORE]  {rel}: jit.score={jit['score']!r} 는 숫자여야 함")
     if "review_after" in meta:

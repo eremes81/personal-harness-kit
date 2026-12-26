@@ -14,11 +14,22 @@ permissions:
 
 jobs:
   selfcheck:
-    name: selfcheck (${{ matrix.os }})
+    name: selfcheck (${{ matrix.os }}, Python ${{ matrix.python-version }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          # 3.8 builds are unavailable on Ubuntu 26.04 (ubuntu-latest).
+          - os: ubuntu-24.04
+            python-version: "3.8"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: windows-latest
+            python-version: "3.8"
+          - os: windows-latest
+            python-version: "3.12"
+          - os: macos-latest
+            python-version: "3.12"
     runs-on: ${{ matrix.os }}
     env:
       PYTHONIOENCODING: utf-8
@@ -27,6 +38,19 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
+      - name: Local diagnostics and Git backup failure controls
+        run: python -B -m unittest discover -s tests -p "test_*.py"
       - name: kit selfcheck
         run: python tools/kit_selfcheck.py
+      - name: retrieval scorer regression
+        run: python -m unittest discover -s benchmarks/rule_retrieval_v1 -p test_metrics.py
+      - name: scoped matching regression
+        run: python -m unittest discover -s benchmarks/rule_retrieval_v2 -p test_scoped.py
+      - name: Replay frozen semantic IDs through bounded catalog fetch (no model calls)
+        run: python -B benchmarks/rule_retrieval_v3/exploratory_selector/replay_catalog.py
+      - name: Offline synthetic client delivery controls
+        run: python -B tools/live_client_probe.py
+
+      - name: Offline task outcome pilot injection controls
+        run: python -B benchmarks/task_outcome_pilot/run.py

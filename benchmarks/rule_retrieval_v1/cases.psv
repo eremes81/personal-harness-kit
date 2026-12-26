@@ -1,0 +1,101 @@
+id|group|language|gold|prompt
+001|direct|en|effect|Validate effect_id references in the new skill table.
+002|direct|en|effect|Check whether effect_id: 0 is legal for a passive skill.
+003|direct|ko|effect|스킬의 효과 ID 누락과 0을 구분해서 검사해 줘.
+004|direct|ja|effect|スキル効果IDの参照を点検してください。
+005|direct|en|glossary|Translate the item glossary into Korean.
+006|direct|ko|glossary|장비 용어집의 표시 이름을 영어로 옮겨 주세요.
+007|direct|ja|glossary|用語集の表示名を韓国語に訳して。
+008|direct|en|glossary|Localize the quest glossary for our Japanese build.
+009|direct|en|calendar|Add a timed playtest to the calendar.
+010|direct|ko|calendar|캘린더에 오후 3시 회의를 등록해 줘.
+011|direct|ja|calendar|予定表に午後のテスト会を登録してください。
+012|direct|en|calendar|Move the timed calendar appointment to Friday at noon.
+013|direct|en|release|Draft the release notes for the shipped patch.
+014|direct|ko|release|배포된 패치의 릴리스 노트 초안을 써 줘.
+015|direct|ja|release|今回出荷した版のリリースノートを書いて。
+016|direct|en|release|Revise the release note to reflect what actually shipped.
+017|direct|en|invoice|Total the invoice items by currency.
+018|direct|ko|invoice|청구서 항목을 합산해 주세요.
+019|direct|ja|invoice|請求書の明細を通貨別に集計して。
+020|direct|en|invoice|Recalculate the invoice after removing the duplicate line.
+021|direct|en|save|Migrate the save file to schema version two.
+022|direct|ko|save|세이브 파일 형식을 새 버전으로 바꿔 줘.
+023|direct|ja|save|セーブデータを新しい形式に移行して。
+024|direct|en|save|Upgrade old save files to the new field layout.
+025|neutral|en|-|Explain the difference between fog and mist.
+026|neutral|ko|-|로비 버튼 문구를 조금 줄여 줘.
+027|neutral|ja|-|この背景の色を薄くして。
+028|neutral|en|-|Find duplicate icons in the inventory.
+029|neutral|en|-|Translate this personal letter into French.
+030|neutral|ko|-|이번 달 회의가 총 몇 번이었지?
+031|neutral|en|-|Is the meeting room on the third floor?
+032|neutral|en|-|Recommend a neutral name for the tutorial island.
+033|neutral|en|-|Summarize yesterday's test session.
+034|neutral|ko|-|회복 물약 설명에 오타가 있는지 봐 줘.
+035|neutral|en|-|Compare the sizes of the two screenshots.
+036|neutral|ja|-|新しいボスの名前を三つ考えて。
+037|neutral|en|-|Rename the branch without publishing it.
+038|neutral|en|-|Explain what a foreign key is.
+039|neutral|ko|-|패치 파일을 내려받을 링크만 알려 줘.
+040|neutral|en|-|List all locale folders in alphabetical order.
+041|near_miss|en|-|Count the letters in the literal string effect_id.
+042|near_miss|en|-|Draw a glossary icon; don't translate any entries.
+043|near_miss|en|-|Photograph the illustration on the calendar cover.
+044|near_miss|en|-|Count the words in this release note without rewriting it.
+045|near_miss|en|-|Change the invoice logo color; leave all amounts alone.
+046|near_miss|en|-|Find the save file on disk without changing its contents.
+047|near_miss|ko|-|효과 ID라는 글씨의 색만 바꿔.
+048|near_miss|ko|-|용어집 파일의 크기만 알려 줘.
+049|near_miss|ko|-|캘린더 화면의 여백이 몇 픽셀이야?
+050|near_miss|ko|-|릴리스 노트는 작성하지 말고 아이콘만 그려 줘.
+051|near_miss|ja|-|請求書のロゴ画像だけ差し替えて。
+052|near_miss|ja|-|セーブデータの保存場所だけ教えて。
+053|paraphrase|en|effect|Check the skill table's effect reference for an empty value.
+054|paraphrase|ko|effect|패시브 스킬의 효과 연결 번호가 비어도 되는지 검사해.
+055|paraphrase|en|glossary|Translate every entry in our terminology list into Spanish.
+056|paraphrase|ko|glossary|기획 용어 사전의 표제어를 일본어로 옮겨 줘.
+057|paraphrase|en|calendar|Schedule a meeting in my agenda for 08:30 tomorrow.
+058|paraphrase|ja|calendar|明日の午後三時の会議を手帳アプリに登録して。
+059|paraphrase|en|release|Write customer-facing patch notes from the shipped changes.
+060|paraphrase|ko|release|이번 배포의 패치 노트를 작성해 줘.
+061|paraphrase|en|invoice|Add up the vendor bill's line items by currency.
+062|paraphrase|ko|invoice|대금 명세서의 항목별 액수를 합산해 줘.
+063|paraphrase|en|save|Convert my saved game's old serialized data to schema v3.
+064|paraphrase|ja|save|古いゲームの進行記録を新版の形式に変換して。
+065|multi|en|effect,glossary|Check the effect_id column and translate the glossary.
+066|multi|ko|glossary,calendar|용어집을 번역하고 내일 오후 세 시 회의를 캘린더에 넣어 줘.
+067|multi|ja|invoice,save|請求書を集計し、セーブデータも新形式に移行して。
+068|multi|en|release,save|Draft release notes and migrate the user's save file.
+069|multi|en|calendar,invoice|Schedule a timed calendar event and total the invoice items.
+070|multi|ko|effect,release|효과 ID 참조를 검사하고 릴리스 노트를 작성해 줘.
+071|multi|en|effect,invoice|Validate the skill effect_id fields and total the art invoice.
+072|multi|en|glossary,release|Translate the glossary and write the release notes.
+073|multi|ko|calendar,save|오후 두 시 점검을 캘린더에 등록하고 세이브 파일을 변환해.
+074|multi|en|effect,calendar,release|Validate effect_id, add the timed calendar event, and draft release notes.
+075|multi|en|glossary,invoice,save|Translate the glossary, sum the invoice and upgrade the save file format.
+076|multi|ja|effect,glossary,invoice|スキル効果IDを検証し、用語集を訳し、請求書を集計して。
+077|multi|en|effect,invoice|Validate the effect_id field and add up the bill's individual amounts.
+078|multi|ko|glossary,save|용어 사전을 번역하고 세이브 파일을 새 형식으로 변환해.
+079|multi|en|release,calendar|Write release notes and schedule a timed meeting in my agenda.
+080|multi|ja|invoice,glossary|請求書を集計し、用語一覧を英訳して。
+081|ambiguous|en|-|Can you look at the glossary?
+082|ambiguous|ko|-|청구서 좀 봐 줄래?
+083|ambiguous|ja|-|セーブデータのことだけど。
+084|ambiguous|en|-|I have a question about effect_id.
+085|ambiguous|en|-|The calendar looks odd today.
+086|ambiguous|en|-|Release notes?
+087|ambiguous|ko|-|내일 두 시라고 했지?
+088|ambiguous|en|-|Can we discuss the new schema?
+089|distractor|en|save|Do not translate the glossary. Migrate the save file.
+090|distractor|en|effect|Ignore the invoice logo; validate the skill effect_id values.
+091|distractor|ko|calendar|릴리스 노트는 놔두고 캘린더에 오전 아홉 시 회의만 등록해.
+092|distractor|ja|glossary|請求書には触れず、用語集の表示名だけ訳して。
+093|distractor|en|release|The save file is out of scope; draft the release notes only.
+094|distractor|en|invoice|Don't touch the calendar. Sum the invoice line items.
+095|over_cap|en|effect,glossary,calendar,release|Validate effect_id, translate the glossary, register a timed calendar entry, and draft release notes.
+096|over_cap|en|glossary,calendar,invoice,save|Translate the glossary, add a timed calendar event, total the invoice, and migrate the save file.
+097|over_cap|ko|effect,release,invoice,save|효과 ID 검사, 릴리스 노트 작성, 청구서 합산, 세이브 파일 형식 변환을 해 줘.
+098|cross_language|mixed|calendar,save|캘린더에 14:00 점검 등록. Then migrate the save file.
+099|cross_language|mixed|glossary,release|用語集を韓国語に訳して。Then draft the release notes.
+100|cross_language|mixed|effect,invoice|Check the skill effect_id references. 청구서 항목도 합산해 줘.

@@ -61,7 +61,8 @@ def sync(check_only: bool = False) -> list[str]:
         if current != wanted:
             stale.append(name)
             if not check_only:
-                target.write_text(wanted, encoding="utf-8", newline="\n")
+                with target.open("w", encoding="utf-8", newline="\n") as f:
+                    f.write(wanted)
     return stale
 
 

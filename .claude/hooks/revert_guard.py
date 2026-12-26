@@ -20,6 +20,8 @@
   git checkout -f · git switch -f/--discard-changes · git reset --hard · git clean -f(지울 목록은 git clean -n 으로)
   git stash drop · git stash clear(저장해 둔 수정 묶음이 사라진다) · svn revert
 안 보는 것
+  xargs 는 Bash 의 옵션 없는 xargs git … -- 경로 전달만 본다. 옵션·치환식·입력 스트림은 해석하지 않는다.
+  변수로 조립한 명령, 따옴표 안의 명령 치환, 복잡한 중첩·이스케이프, 스크립트 파일 본문과 지원하지 않는 실행기 옵션은 풀지 않는다.
   python 같은 다른 프로그램 안에서 부르는 git, 별칭, rm -rf 같은 저장소 밖 삭제, git push --force(원격 쪽 손실).
   판정이 예외로 죽으면 stderr 에 한 줄 남기고 통과한다(막는 훅이 고장 나서 모든 명령을 막지 않게).
 """
@@ -35,7 +37,7 @@ NAME = "revert_guard"
 MAX_SHOW = 15
 
 
-def checkout_paths(gcwd: str, args: list[str]):
+def checkout_paths(gcwd: str | None, args: list[str]):
     """git checkout 이 작업 트리를 덮어쓰는 경로. None = 덮어쓰지 않음, [] = 저장소 전체."""
     if "--" in args:
         return args[args.index("--") + 1:] or None
@@ -43,7 +45,7 @@ def checkout_paths(gcwd: str, args: list[str]):
     plain = [a for a in args if not a.startswith("-")]
     if flags & {"-b", "-B", "--orphan"}:
         return [] if flags & {"-f", "--force"} else None
-    paths = [a for a in plain if a == "." or os.path.exists(sh.resolve(gcwd, a))]
+    paths = [a for a in plain if a == "." or gcwd is None or os.path.exists(sh.resolve(gcwd, a))]
     if paths:
         return paths
     return [] if flags & {"-f", "--force"} else None
@@ -68,10 +70,13 @@ def restore_paths(args: list[str]):
     return out or None
 
 
-def judge_git(gcwd: str, sub: str, args: list[str]) -> tuple[str, list[str]] | None:
+def judge_git(gcwd: str | None, sub: str, args: list[str]) -> tuple[str, list[str]] | None:
     """(무엇을, 지워질 목록) 또는 None(지울 것 없음). 목록이 ['?…'] 이면 풀지 못한 것."""
     flags = sh.flag_set(args)
+    unknown_dir = ["?git -C 작업 폴더가 동적이라 변경 상태를 확인할 수 없습니다"]
     if sub == "stash" and args and args[0] in ("drop", "clear"):
+        if gcwd is None:
+            return f"git stash {args[0]}", unknown_dir
         rc, out = sh.run(["git", "-C", gcwd, "stash", "list"], gcwd)
         lines = out.strip().splitlines() if rc == 0 else []
         if args[0] == "drop":
@@ -81,6 +86,8 @@ def judge_git(gcwd: str, sub: str, args: list[str]) -> tuple[str, list[str]] | N
     if sub == "clean":
         if flags & {"-n", "--dry-run"} or not flags & {"-f", "--force"}:
             return None
+        if gcwd is None:
+            return "git clean", unknown_dir
         extra = [f for f in ("-d", "-x", "-X") if f in flags]
         paths = [a for a in args if a != "--" and not a.startswith("-")]
         if sh.has_dynamic(paths):
@@ -104,6 +111,8 @@ def judge_git(gcwd: str, sub: str, args: list[str]) -> tuple[str, list[str]] | N
         return None
     if paths is None:
         return None
+    if gcwd is None:
+        return what, unknown_dir
     if sh.has_dynamic(paths):
         return what, ["?대상에 변수 · 명령 치환이 있어 무엇이 지워질지 미리 못 봤습니다"]
     rows = sh.porcelain(gcwd, paths)

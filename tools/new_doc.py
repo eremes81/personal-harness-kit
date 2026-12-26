@@ -85,7 +85,8 @@ def main() -> int:
     for s in SECTIONS[a.layer]:
         body += [f"## {s}", "", ""]
     docs.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(head + [""] + body).rstrip() + "\n", encoding="utf-8", newline="\n")
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(head + [""] + body).rstrip() + "\n")
     print(f"✅ 만들었습니다: {path}")
     print("   다음: python tools/lint_docs.py  →  python tools/doc_index.py")
     return 0

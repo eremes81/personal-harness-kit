@@ -1,0 +1,73 @@
+id|language|category|prompt|expected
+B001|en|direct|Check this invoice before I pay it: three trays at $8, $2 tax, and $28 due. Which figure, if any, doesn't add up?|invoice_check
+B002|en|paraphrase|Kai has finished a one-day shift but can still edit next month's rota. Review whether that grant should remain and who can authorize its removal.|access_review
+B003|en|same_word|Make the “Access granted” toast easier to read against a white background. Keep the wording and behavior unchanged.|-
+B004|en|direct|We're taking the parser package from 1.8 to 2.0. Draft the upgrade steps, including what we should verify before merging.|dependency_upgrade
+B005|en|paraphrase|Our French build still displays “Try again in {n} seconds.” Supply the text that should replace the English value under RETRY_DELAY.|localization_export
+B006|en|distractor|The checkout button is ugly, but design can wait. At 09:10 requests began timing out; at 09:22 service recovered. Turn those facts into a handoff for the on-call engineer.|incident_summary
+B007|en|paraphrase|The readings column contains 12, an empty cell, and 0. Mark the rows with no observation so the analyst can exclude only those rows.|dataset_nulls
+B008|en|negation|Don't reconcile the invoice. Just rewrite “Payment due on receipt” in friendlier English for the email cover note.|-
+B009|en|multi|Before this billing sample goes to QA, flag empty quantity cells without discarding zeroes. Then reconcile the completed invoice lines, sales tax, and amount due.|invoice_check,dataset_nulls
+B010|en|same_word|In this short story a night guard files an incident report about a ghost. Give the ghost a funnier final line, not a report.|-
+B011|en|direct|Audit the shared board's viewer and editor grants against the approved roster. List mismatches without changing anyone's permissions.|access_review
+B012|en|negation|Leave every package at its current version. The only change I want is German button copy for SAVE_AS and CLOSE_TAB.|localization_export
+B013|en|same_word|Export the globe icon as an SVG for the language picker. It contains no words or labels.|-
+B014|en|multi|Move the date-formatting library to its next major release and give me the Spanish equivalents of the two new UI errors: “Invalid date” and “Date required.”|dependency_upgrade,localization_export
+B015|en|paraphrase|I got charged for two $15 lamps plus $3 tax. The supplier's bill asks for $36. Tell me whether I should query the total and show why.|invoice_check
+B016|en|ambiguous|“Incident summary” or “Shift notes” as the title of a blank notebook? Pick whichever sounds less formal.|-
+B017|en|multi|Write a status note from the search outage log. Separately, review whether the temporary responders still need administrator rights. Don't remove anyone yet.|access_review,incident_summary
+B018|en|distractor|The launch email calls this a library upgrade, but that was last week. Today I need just the survey rows where respondents left the rating unanswered; zero was a valid answer.|dataset_nulls
+B019|en|irrelevant|If we ever change the map library, we'll need a test plan. For now, suggest a name for our hiking club.|-
+B020|en|paraphrase|Yesterday's handoff says “everything went down.” Rewrite it for the duty lead using only these events: image uploads failed at noon and resumed at 12:18; cause not established.|incident_summary
+B021|en|multi|Package the existing Italian menu strings for the new build, preserving their keys. Also flag records in the source table whose translation cell is empty.|localization_export,dataset_nulls
+B022|en|over_cap|Four release chores: verify the vendor invoice math, review the contractor's write grant, plan the PDF package bump from 3 to 4, and turn the deployment outage log into a status note. Return one finding or next step per chore.|invoice_check,access_review,dependency_upgrade,incident_summary
+B023|en|same_word|Typeset the numeral zero with a slash so it can't be mistaken for the letter O. This is a font sample, not a dataset.|-
+B024|en|over_cap|Prepare the Portuguese checkout labels, list missing values in the QA measurements, assess the update from mailer 4.2 to 5.0, and check whether guests really need edit rights on the staging board.|access_review,dependency_upgrade,localization_export,dataset_nulls
+B025|ko|paraphrase|거래처가 보낸 청구서야. 7천 원짜리 네 개에 세금 2,800원인데 입금란은 31,800원이야. 어느 금액이 안 맞는지 짚어 줘.|invoice_check
+B026|ko|same_word|설정 화면에 자물쇠를 넣을 건데 ‘권한 없음’ 상태에서도 잘 보이도록 배경색 두 개만 골라 줘.|-
+B027|ko|direct|외주 작업은 끝났는데 원본을 수정할 수 있는 계정이 남았어. 유지할 권한인지 검토하고 회수 승인은 누가 해야 할지 구분해 줘.|access_review
+B028|ko|paraphrase|결제 모듈이 쓰는 숫자 처리 패키지를 한 세대 올리려 해. 바뀐 동작부터 잠금 파일 반영, 회귀 확인까지 순서를 잡아 줘.|dependency_upgrade
+B029|ko|direct|일본어판 결과 창에 넣을 ‘{count}개 획득’을 일본어로 바꿔 줘. 키는 REWARD_COUNT 그대로야.|localization_export
+B030|ko|distractor|홍보팀에 줄 문구는 나중에 쓰자. 오늘 결제 승인이 끊겼다가 돌아온 경과를 교대자에게 넘길 메모로 써 줘. 원인은 아직 몰라.|incident_summary
+B031|ko|paraphrase|설문 응답이 ‘0점’, ‘5점’, 입력 안 함으로 들어왔어. 답을 안 한 행에만 별도 표시를 붙여 줘.|dataset_nulls
+B032|ko|negation|이번엔 접속 권한을 점검하지 마. 처음 온 분이 ‘내 자료’ 화면까지 찾아가는 경로만 두 문장으로 적어 줘.|-
+B033|ko|multi|월별 청구 내역에서 단가가 비어 있는 줄을 먼저 표시하고, 값이 다 있는 청구서만 공급가액과 부가세가 합계에 맞는지 대조해 줘.|invoice_check,dataset_nulls
+B034|ko|same_word|소설 제목이 ‘장애 보고서’인데 너무 딱딱해. 주인공이 문어라는 점을 살려서 제목 후보 셋만 줘.|-
+B035|ko|direct|지금 쓰는 압축 패키지 2.7을 3.0으로 올리는 변경안을 리뷰해 줘. 어떤 호환성 검사를 빠뜨렸는지 알고 싶어.|dependency_upgrade
+B036|ko|multi|접속 장애 기록을 보고 운영 공지를 정리해 줘. 그 공지와 별개로 로그인 창에 뜨는 ‘다시 시도’와 ‘잠시 후 이용’의 영문 표시값도 써 줘.|localization_export,incident_summary
+B037|ko|negation|다국어 문구는 건드리지 말고 언어 선택 버튼의 위치만 골라 줘. 화면 우측 상단과 설정 메뉴 중 어디가 나을까?|-
+B038|ko|paraphrase|캐나다 프랑스어 메뉴 문구는 이미 다 있어. 번역을 새로 하지 말고 해당 열만 키와 짝지어 배포용 파일로 뽑아 줘.|localization_export
+B039|ko|same_word|의존성이라는 말을 프로젝트 신입에게 설명하려고 해. 특정 패키지를 바꾸는 얘기 없이 비유 하나만 들어 줘.|-
+B040|ko|distractor|로그 중간에 ‘세금 계산 완료’라는 줄도 있지만 정산 요청은 아니야. 동기화 중단 직전부터 복구까지, 확인된 일만 시간순으로 써 줘.|incident_summary
+B041|ko|multi|야간 배포가 끝났으니 임시 운영자 명단에서 과한 권한을 찾아 줘. 그리고 배포 도중 있었던 알림 누락 건은 다음 근무자에게 줄 경과 메모로 따로 정리해 줘.|access_review,incident_summary
+B042|ko|irrelevant|오른쪽 여백이 비어 보여. 숫자 0이 적힌 포스터인데 인쇄할 때 어떤 여백 비율이 자연스러울까?|-
+B043|ko|paraphrase|읽기만 맡은 세 명이 공용 폴더를 지울 수도 있대. 실제 업무에 필요한 범위와 비교해서 어떤 설정을 줄여야 할지 짚어 줘.|access_review
+B044|ko|multi|집계 표의 미입력 측정치와 실제 0을 구별해서 표시해 줘. 표를 읽는 도구도 이번에 1.4에서 1.6으로 올릴 거라 변경점과 검증 순서가 필요해.|dependency_upgrade,dataset_nulls
+B045|ko|negation|계산은 내가 끝냈으니 총액을 다시 맞추지 마. 청구서에 붙일 ‘확인 부탁드립니다’만 덜 딱딱한 한국어로 고쳐 줘.|-
+B046|ko|direct|지난달 대관 청구서에서 시간당 금액과 사용 시간을 곱한 뒤, 할인과 세금을 반영한 최종 청구액이 맞는지 확인해 줘.|invoice_check
+B047|ko|over_cap|납품 마감에 네 가지가 남았어. 출력 도구 버전 올리는 절차, 납품 청구액 검산, 관리자 명단의 과다 권한 검토, 환경설정 버튼의 독일어 번역을 각각 정리해 줘.|invoice_check,access_review,dependency_upgrade,localization_export
+B048|ko|over_cap|점검 결과표에서 빈 칸을 찾아 주고, 복구 기록은 교대 보고로 묶어 줘. 이어서 복구용 임시 계정에 남은 권한을 검토하고, 상태 창의 ‘복구 완료’를 영어로 옮겨 줘.|access_review,localization_export,incident_summary,dataset_nulls
+B049|ja|direct|請求書には単価900円が3点、消費税270円、支払額3,070円とあります。明細から計算し直して、差があれば教えてください。|invoice_check
+B050|ja|paraphrase|応援に来た人が、担当を外れた今も予約表を書き換えられます。この設定を残す必要があるか、誰の承認で変更できるかを確認してください。|access_review
+B051|ja|same_word|「閲覧権限がありません」という表示の文字が薄すぎます。文言は変えず、背景との配色だけ提案してください。|-
+B052|ja|direct|画像処理パッケージを2系から3系に上げる手順を作ってください。変更履歴と固定バージョンの更新、テストをどう扱うか知りたいです。|dependency_upgrade
+B053|ja|paraphrase|英語版の通知で残り時間を表示します。キーは TIME_LEFT のまま、「あと{minutes}分」の値だけ英語にしてください。|localization_export
+B054|ja|distractor|画面の新デザインは議題から外します。注文が受け付けられなかった件について、受付停止と再開の記録から夜勤向けの引き継ぎを書いてください。|incident_summary
+B055|ja|paraphrase|来場者数の列で、担当者がまだ記入していない日だけ抽出してください。来場がなかった日は「0」と記録してあります。|dataset_nulls
+B056|ja|negation|アクセス権は変更も点検もしなくて結構です。利用者がダウンロード画面へ行くにはどのメニューを開けばいいかだけ書いてください。|-
+B057|ja|multi|海外向け設定画面の「保存」「破棄」を韓国語にしてください。また、文言一覧で値が未入力の行があれば行番号を出してください。|localization_export,dataset_nulls
+B058|ja|same_word|「障害対応の夜」という架空のラジオドラマを作っています。報告書ではなく、主人公が最後に言うせりふを一つ考えてください。|-
+B059|ja|paraphrase|仕入先から、1個500円の商品を8個と送料300円で4,800円の請求が来ました。税は内税です。先方に問い合わせる前に金額を照合してください。|invoice_check
+B060|ja|multi|今回の配信事故について、確認済みの時刻だけで社内向け経過報告を書いてください。調査用フォルダに付けた一時的な編集権限が今も必要かも別に検討してください。|access_review,incident_summary
+B061|ja|irrelevant|ローカライズの仕事をしている知人の送別会です。専門用語を使わず、乾杯の一言を考えてください。|-
+B062|ja|negation|CSVライブラリの更新は来月なので手順は不要です。今日は測定表の「未測定」が空欄で入った行だけ拾ってください。|dataset_nulls
+B063|ja|same_word|会計ソフトの広告で「合計」が二度続くのが気になります。数字には手を加えず、日本語の見出しだけ読みやすく直してください。|-
+B064|ja|paraphrase|中国語版のボタン文言は校了しています。辞書から該当ロケールだけを、キーを落とさず配信用のJSONにまとめてください。|localization_export
+B065|ja|multi|帳票生成パッケージを現行版から次のメジャー版へ移す計画と、移行後に出した請求書の明細・税・支払額が合うかの照合をお願いします。|invoice_check,dependency_upgrade
+B066|ja|distractor|監視画面には「アクセス拒否」と出ていましたが、権限設定の点検は別の担当です。ここでは検知、影響確認、復旧の記録を速報文にしてください。|incident_summary
+B067|ja|ambiguous|会議名を「データ欠損」と「入力状況」のどちらにするか迷っています。責める感じのしない方はどちらですか。|-
+B068|ja|direct|配布先一覧と共有ドライブの設定を照合して、閲覧だけのはずなのに編集まで許可されている相手を挙げてください。設定変更は不要です。|access_review
+B069|ja|multi|入力検証ライブラリを1.2から2.1へ上げる際の変更点を洗い出し、新しい警告文「形式が違います」をドイツ語版フォーム用に訳してください。|dependency_upgrade,localization_export
+B070|ja|negation|これは稼働停止の報告ではありません。次の避難訓練のお知らせに載せる集合場所を、短い一文で案内してください。|-
+B071|ja|over_cap|月末の依頼です。保守費の請求明細を検算し、作業者の共有権限が過剰でないか見てください。あわせて停止記録を引き継ぎ文にし、稼働率の表から未記入の日を抜き出してください。|invoice_check,access_review,incident_summary,dataset_nulls
+B072|ja|over_cap|公開前に四点お願いします。通知用パッケージを次版へ移す手順、通知画面の英語文言の書き出し、配信失敗時の運用記録からの経過報告、試験データの空欄行の特定です。|dependency_upgrade,localization_export,incident_summary,dataset_nulls

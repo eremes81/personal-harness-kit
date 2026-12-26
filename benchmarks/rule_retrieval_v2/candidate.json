@@ -1,0 +1,32 @@
+{
+  "effect": {
+    "regex": "\\beffect[_\\s-]?(?:id|reference|identifier)s?\\b|\\bskill effect\\b|효과\\s*(?:ID|번호|연결|참조)|スキル効果(?:ID|参照)",
+    "intent_regex": "\\b(?:validat|verif|check|inspect|audit)\\w*\\b|검사|검증|점검|유효성|확인|点検|検証|確認",
+    "exclude_regex": "\\b(?:do not|don['’]t|no|not asking|out of scope|without)\\b|하지\\s*마|하지\\s*말|안\\s*해|しない|しないで"
+  },
+  "glossary": {
+    "regex": "\\b(?:glossar(?:y|ies)|terminology(?: list)?|(?:technical )?terms? (?:dictionary|list)|dictionary of (?:technical )?terms)\\b|용어\\s*(?:집|사전|목록)|用語(?:集|一覧|リスト|の一覧)",
+    "intent_regex": "\\b(?:translat|locali[sz])\\w*\\b|번역|옮겨|翻訳|英訳|訳して|訳す",
+    "exclude_regex": "\\b(?:do not|don['’]t|no|not asking|out of scope|without)\\b|하지\\s*마|하지\\s*말|안\\s*해|しない|しないで"
+  },
+  "calendar": {
+    "regex": "\\b(?:calendar|agenda|scheduling app|appointment)\\b|캘린더|일정표|予定表|手帳(?:アプリ)?",
+    "intent_regex": "\\b(?:add|register|enter|creat\\w*|schedul\\w*|mov\\w*|put)\\b|등록|추가|넣|입력|예약|登録|追加|入れて",
+    "exclude_regex": "\\b(?:do not|don['’]t|no|not asking|out of scope|without)\\b|하지\\s*마|하지\\s*말|안\\s*해|しない|しないで"
+  },
+  "release": {
+    "regex": "\\b(?:release notes?|patch notes?|changelogs?)\\b|릴리스\\s*노트|패치\\s*노트|リリースノート|パッチノート|変更履歴",
+    "intent_regex": "\\b(?:draft|writ\\w*|revis\\w*|prepar\\w*|creat\\w*)\\b|작성|초안|써|作成|書いて|作って",
+    "exclude_regex": "\\b(?:do not|don['’]t|no|not asking|out of scope|without)\\b|하지\\s*마|하지\\s*말|안\\s*해|しない|しないで"
+  },
+  "invoice": {
+    "regex": "\\b(?:invoic\\w*|bills?|billing statement)\\b|청구(?:서|\\s*내역)?|대금\\s*명세서|請求書|請求明細",
+    "intent_regex": "\\b(?:total\\w*|sum\\w*|add\\s+up|calculat\\w*|recalculat\\w*|aggregat\\w*)\\b|합산|합계|집계|통화별|集計|合計",
+    "exclude_regex": "\\b(?:do not|don['’]t|no|not asking|out of scope|without)\\b|하지\\s*마|하지\\s*말|안\\s*해|しない|しないで"
+  },
+  "save": {
+    "regex": "\\b(?:save files?|saved games?|game progress|save data)\\b|세이브(?:\\s*파일)?|게임\\s*진행(?:\\s*데이터|\\s*기록)|セーブデータ|ゲームの進行記録",
+    "intent_regex": "\\b(?:migrat\\w*|upgrad\\w*|convert\\w*|rewrit\\w*)\\b|변환|이관|마이그레이션|새\\s*(?:형식|버전)|포맷|移行|変換",
+    "exclude_regex": "\\b(?:do not|don['’]t|no|not asking|out of scope|without)\\b|하지\\s*마|하지\\s*말|안\\s*해|しない|しないで"
+  }
+}

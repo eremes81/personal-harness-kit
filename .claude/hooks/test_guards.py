@@ -68,6 +68,8 @@ def test_git_guards(t: Path) -> None:
     (repo / "a.txt").write_text("a changed\n", encoding="utf-8")
     (repo / "new.txt").write_text("new\n", encoding="utf-8")
 
+    (repo / "sub").mkdir()
+
     def p(cmd: str) -> dict:
         return {"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": str(repo)}
 
@@ -76,6 +78,11 @@ def test_git_guards(t: Path) -> None:
         ("git checkout -- .", "ask"), ("git checkout HEAD a.txt", "ask"), ("git checkout -b feature", "none"),
         ("git reset --hard", "ask"), ("git clean -fd", "ask"), ("git clean -n", "none"),
         ('git commit -m "git restore a.txt 를 설명"', "none"), ("cat > x.md <<'EOF'\ngit reset --hard\nEOF", "none"),
+        ("git clean -fd 2>&1", "ask"), ("(cd sub && git reset --hard)", "ask"),
+        ("timeout 30 git reset --hard", "ask"), ('bash -c "git checkout -- ."', "ask"),
+        ("git clean -nfd 2>&1", "none"), ("(cd sub && git status) && git restore b.txt", "none"),
+        ("timeout 30 git reset --soft", "none"), ('bash -c "git checkout -- b.txt"', "none"),
+        ('echo "bash -c git reset --hard"', "none"), ("git commit -m '(git reset --hard)'", "none"),
         ("git restore $FILE", "ask"), ("cd sub && git status", "none"), ("echo hi", "none"),
     ]:
         expect(f"revert_guard `{cmd.splitlines()[0]}`", decision(run("revert_guard", p(cmd))), want)

@@ -33,7 +33,8 @@ if sys.platform == "win32":
         pass
 
 DEFAULT_CONFIG = {"max_matches": 3, "max_atom_body": 6000, "case_insensitive": True,
-                  "log_enabled": True, "default_role": "worker"}
+                  "log_enabled": True, "default_role": "worker",
+                  "max_total_chars": 9000, "skip_machine_prompts": True, "reinject_every": 20}
 
 
 def keywords_to_regex(words) -> str:
@@ -64,6 +65,9 @@ def build(mem: Path, reset: bool = False, files: list[Path] | None = None,
         entry = {"name": name, "path": p.relative_to(mem).as_posix(), "regex": str(regex),
                  "score": float(jit.get("score", default_score)),
                  "description": str(meta.get("description", ""))}
+        for key in ("intent_regex", "exclude_regex"):
+            if key in jit:
+                entry[key] = jit[key]
         if isinstance(jit.get("scores"), dict):
             entry["scores"] = jit["scores"]
         prev = old_by_name.get(name)
@@ -90,7 +94,8 @@ def _one(label: str, mem: Path, argv: list[str], **kw) -> int:
         same = json.loads(current or "{}").get("atoms") == new["atoms"] if current else False
         print(f"{label}주입 목록 {'= atom 머리말과 일치' if same else '≠ atom 머리말 — python tools/build_manifest.py 실행'} ({len(new['atoms'])}건, {mem})")
         return 0 if same else 1
-    path.write_text(text, encoding="utf-8", newline="\n")
+    with path.open("w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
     print(f"{label}주입 목록 {len(new['atoms'])}건 → {path}")
     for n in notes:
         print(f"  · {n}")

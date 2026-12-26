@@ -50,14 +50,14 @@ ANSWER_RE = re.compile(r"^(?:Your questions have been answered|The user answered
 SAME_EVENT_SECONDS = 2   # identical text logged twice this close together is one event; later repeats are kept
 SCRIPT = Path(__file__).resolve().as_posix()
 # 회사 프로젝트(팀 저장소) 인계 위치와 팀 스크립트 — 환경변수로 지정
-TEAM_REPO = os.environ.get("COMPACT_HANDOFF_TEAM_REPO", "<회사 저장소>")
+TEAM_REPO = os.environ.get("COMPACT_HANDOFF_TEAM_REPO", "")
 COMMIT_RULES = os.environ.get("COMPACT_HANDOFF_COMMIT_RULES", f"{TEAM_REPO}/commit_rules.md")
 HANDOFF_NOTE = os.environ.get("COMPACT_HANDOFF_NOTE_SCRIPT", f"{TEAM_REPO}/scripts/handoff_note.py")
 # 닫기 도구: 지정 → 팀 저장소 → 키트의 tools/handoff_close.py (팀 저장소 없이 쓰는 개인 설치에서도 실제로 있는 도구를 가리키게)
 _KIT_CLOSE = Path(__file__).resolve().parents[2] / "tools" / "handoff_close.py"
 HANDOFF_CLOSE = os.environ.get("COMPACT_HANDOFF_CLOSE_SCRIPT") or (
-    f"{TEAM_REPO}/scripts/handoff_close.py" if os.environ.get("COMPACT_HANDOFF_TEAM_REPO") or not _KIT_CLOSE.is_file()
-    else _KIT_CLOSE.as_posix())
+    f"{TEAM_REPO}/scripts/handoff_close.py" if TEAM_REPO
+    else _KIT_CLOSE.as_posix() if _KIT_CLOSE.is_file() else "")
 
 
 # ---------- small helpers ----------
@@ -568,36 +568,41 @@ def handoff_steps(sid, existing=None):
         where = moved_to(existing)
         keep = (f"   이 세션의 이전 핸드오프 `{existing}` 는 이미 닫혔습니다"
                 + (f"(`{where}` 로 옮겨짐). " if where else "(파일이 없거나 닫힘 status). ")
-                + "다시 열지 말고, 남은 일이 회사 프로젝트면 위 회사 프로젝트 위치에 새로 쓰고, 남은 일이 개인 작업뿐이면 개인 위치에 씁니다.\n")
+                + "다시 열지 말고 위 위치에 새로 씁니다.\n")
     elif existing:
         keep = f"   이 세션의 핸드오프 `{existing}` 가 이미 있으므로 새로 만들지 말고 이 문서에 덧붙입니다.\n"
     else:
         keep = "   이 세션에 이미 쓴 핸드오프가 있으면 새로 만들지 말고 그 문서를 갱신합니다.\n"
     keep += (f"   다른 세션이 쓴 인계 문서에 이어 쓸 때는 절 제목에 세션 번호 앞 8자리 `{sid[:8]}` 를 넣습니다. "
              "그러면 done 은 그 절 안의 U 번호만 셉니다(다른 세션의 U 번호와 겹치지 않게).\n")
+    personal = (HOME / "personal" / "handoffs").as_posix()
+    close = (f"python {HANDOFF_CLOSE} <이름> --apply 로 닫습니다. " if HANDOFF_CLOSE
+             else "인계 닫기 도구를 쓰려면 COMPACT_HANDOFF_CLOSE_SCRIPT 를 지정합니다. ")
     return (
         f"1. 기계 요약: python {SCRIPT} digest --session {sid}\n"
         "   → 사용자 지시 원문(U 번호) · 고친 파일과 SVN 상태 · 커밋 리비전이 담긴 md 경로가 나옵니다. 그 파일을 읽고 씁니다.\n"
-        f"2. 위치: 회사 프로젝트 작업이면 {TEAM_REPO}/_HANDOFF_<YYYY-MM-DD>_<주제>_next.md 에 기존 인계 양식으로 씁니다"
+        + (f"2. 위치: 회사 프로젝트 작업이면 {TEAM_REPO}/_HANDOFF_<YYYY-MM-DD>_<주제>_next.md 에 기존 인계 양식으로 씁니다"
         "(frontmatter status: active · title: \"[인계][도메인] 주제\" — 도메인은 팀 제목 규약, 본문 첫 # 는 주제만). "
         "본문 첫 # 바로 아래에 <!-- NOW --> … <!-- /NOW --> 구역(25줄 이내)을 두고 지금 상태와 다음 한 걸음을 적습니다. 이어 쓸 때는 이 구역을 덮어쓰고 세션 절은 그 아래에 덧붙입니다(재개 도구가 이 구역을 먼저 읽습니다).\n"
         f"   회사 프로젝트가 아닌 개인 작업이면 {(HOME / 'personal' / 'handoffs').as_posix()}/ 에 쓰고 SVN 에 올리지 않습니다.\n"
+           if TEAM_REPO else f"2. 위치: 개인 인계는 {personal}/ 에 쓰고 SVN 에 올리지 않습니다.\n")
         + keep +
         "3. 무손실 기준: 기계 요약 §1 의 U 번호를 하나도 빠뜨리지 않습니다. 남음 · 보류 · 진행 중인 지시는 번호마다 요지와 상태를 적습니다. "
         "이미 반영된 지시는 「U1 ~ U5 반영(r100 ~ r120)」처럼 범위와 리비전을 한 줄로 묶어도 됩니다 — "
         "범위로만 적힌 번호는 그 줄에 리비전이나 「해당 없음」이 있어야 done 을 통과합니다(인계가 기록으로 불어나지 않게, 2026-11-18). "
         "여기에 결정과 근거, 바뀐 파일과 리비전, 커밋하지 않은 변경, 다음 할 일(해결할 사람: Claude · 저자 판단 · 화면 확인 · 팀원 · 바깥), "
         "확인하지 못한 범위를 더합니다. 기계 요약 파일은 저장소 밖에 있으므로 링크로 대신하지 말고 내용을 옮깁니다.\n"
-        f"4. 커밋: 핸드오프 파일 하나만 경로를 지정해 커밋합니다. 메시지 형식은 {COMMIT_RULES}, "
+        + (f"4. 커밋: 핸드오프 파일 하나만 경로를 지정해 커밋합니다. 메시지 형식은 {COMMIT_RULES}, "
         "한글 메시지는 -F <utf8 파일> --encoding utf-8 로 넘깁니다. "
         f"이미 있는 인계에 줄만 더할 때는 python {HANDOFF_NOTE} <인계> --text-file <utf8 글> "
         "--msg \"<첫 줄>\" --msg-tail-file <꼬리 줄 파일> --done-session <세션> [--now-file <지금 상태 글>] 이 덧붙이기 · NOW 구역 덮어쓰기 · 커밋 · 5번 확인을 한 번에 합니다(heredoc 파이썬으로 짜지 않습니다). "
         "이 세션의 다른 미커밋 변경은 함께 커밋하지 말고 핸드오프에 목록으로 남깁니다.\n"
-        f"5. 확인: python {SCRIPT} done --session {sid} --path <핸드오프 경로>\n"
+           if TEAM_REPO else "4. 개인 인계는 로컬에 보관하고 커밋하지 않은 변경을 적습니다.\n")
+        + f"5. 확인: python {SCRIPT} done --session {sid} --path <핸드오프 경로>\n"
         "   → U 번호가 빠졌거나 커밋되지 않았으면 실패합니다. 통과할 때까지 고친 뒤 사용자에게 핸드오프 경로와 리비전을 한 줄로 알립니다.\n"
         "6. 닫기(이 인계의 일이 끝났을 때): 남은 일이 해결됐으면 frontmatter 에 status: resolved · resolved_by, "
         "다른 문서로 등록됐으면 status: registered · registered_in, 더 이상 쓰지 않으면 status: closed · closed_reason 을 적고 "
-        f"python {HANDOFF_CLOSE} <이름> --apply 로 닫습니다. "
+        + close
         + ("머리말 적기 · 커밋 · 옮기기 · 옮김 커밋을 한 번에 하려면 handoff_note.py <인계> --status resolved|registered|closed --status-note \"<근거>\" --msg \"<첫 줄>\" --msg-tail-file <꼬리 줄 파일> --close [--done-session <세션>] 을 씁니다. "
            if os.environ.get("COMPACT_HANDOFF_TEAM_REPO") else
            "남은 일은 python tools/open_items.py add <이름> \"<한 줄>\" --owner <me|ai|check> 로 대장에 넣고 registered_in 에 open_items/<이름> 을 적습니다. ")

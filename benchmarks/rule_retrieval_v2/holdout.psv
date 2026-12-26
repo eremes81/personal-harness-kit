@@ -1,0 +1,73 @@
+id|group|language|gold|prompt
+H01|explicit|en|effect|Audit the table: every skill must have a valid effect_id reference.
+H02|explicit|en|glossary|Please localise the bilingual glossary for the museum's exhibition.
+H03|explicit|en|calendar|Create a timed calendar entry for the dentist at seven.
+H04|explicit|en|release|Write the release notes for the firmware that was delivered yesterday.
+H05|explicit|en|invoice|Calculate the vendor invoice subtotal per currency.
+H06|explicit|en|save|Convert the old save file so the new engine can read its fields.
+H07|explicit|ko|effect|스킬 테이블 효과 ID의 유효성을 확인해 주세요.
+H08|explicit|ko|glossary|의료 용어집의 표시명만 한국어로 번역해.
+H09|explicit|ko|calendar|내 캘린더에 모레 16시 치과 예약을 추가해 주세요.
+H10|explicit|ja|release|出荷分だけを対象にリリースノートを作成して。
+H11|explicit|ja|invoice|海外業者の請求書を通貨ごとに合計して。
+H12|explicit|ja|save|旧セーブデータを新スキーマに移行してほしい。
+H13|paraphrase|en|effect|Verify the numeric identifier of the skill effect in this row; is an absent value equivalent to zero?
+H14|paraphrase|ko|effect|스킬이 참조하는 효과 번호를 검증해 줘.
+H15|paraphrase|en|glossary|Translate the dictionary of technical terms for our visitors.
+H16|paraphrase|ja|glossary|医学用語の一覧を英語に翻訳して。
+H17|paraphrase|en|calendar|Put an appointment at 4:15 pm in my scheduling app.
+H18|paraphrase|ko|calendar|일정표에 다음 화요일 열 시 상담 일정을 추가해 줘.
+H19|paraphrase|en|release|Prepare the changelog for this completed public build.
+H20|paraphrase|ja|release|配信済み更新のパッチノートを作って。
+H21|paraphrase|en|invoice|Sum the amounts on the supplier's billing statement.
+H22|paraphrase|ko|invoice|거래처의 청구 내역 금액을 합계 내 줘.
+H23|paraphrase|en|save|Migrate the serialized game progress to the updated data model.
+H24|paraphrase|ko|save|저장된 게임 진행 데이터의 구조를 변환해.
+H25|unrelated_mention|en|-|Set the font size of the effect_id column heading.
+H26|unrelated_mention|en|-|Generate a CSS border for the glossary section.
+H27|unrelated_mention|en|-|What color is the calendar widget background?
+H28|unrelated_mention|en|-|Find me the URL of last month's release notes.
+H29|unrelated_mention|en|-|Place the invoice scan in an archive folder.
+H30|unrelated_mention|en|-|Tell me how large the save file is in bytes.
+H31|unrelated_mention|ko|-|청구서 종이의 가로세로 길이만 재 줘.
+H32|unrelated_mention|ja|-|予定表の背景を黒にして。
+H33|unrelated_mention|ja|-|用語集の表紙の幅を調べて。
+H34|unrelated_mention|ko|-|릴리스 노트의 글씨 크기가 몇 포인트인지 확인해 줘.
+H35|unrelated_mention|en|-|Translate “calendar” as a single word for the UI button.
+H36|unrelated_mention|en|-|Draw a sketch of an invoice template.
+H37|neutral|en|-|Estimate the width of this wooden cabinet.
+H38|neutral|en|-|Explain why a violin has four strings.
+H39|neutral|ko|-|올해 전시회 입장객 수 데이터의 원본 링크를 찾아.
+H40|neutral|ja|-|この庭園の花の種類を教えて。
+H41|neutral|en|-|What was the last stable version of this compiler?
+H42|neutral|en|-|Prepare a list of available train departures, without booking anything.
+H43|neutral|ko|-|패시브 공격의 아이콘을 작은 원형으로 그려 줘.
+H44|neutral|ja|-|写真フォルダを日付順に並べて。
+H45|negated|en|invoice|Do not draft release notes. Add up the invoice amounts.
+H46|negated|en|effect|Leave glossary translation out of scope; inspect the skill effect_id references.
+H47|negated|en|release|No save file migration is needed. Write the release notes for the shipped build.
+H48|negated|en|glossary|Don't total the invoice; localize our glossary instead.
+H49|negated|ko|save|용어집 번역은 하지 마. 세이브 파일은 신형 포맷으로 옮겨 줘.
+H50|negated|ja|calendar|請求書は集計しないで。予定表に10時の通院予約を追加して。
+H51|negated|en|-|I am not asking you to validate effect_id in the skills.
+H52|negated|ko|-|캘린더 일정을 추가하지 말고 잠깐 기다려 줘.
+H53|multi|en|effect,glossary|Validate effect_id in each skill row. Then localize the glossary.
+H54|multi|en|invoice,calendar|Calculate the invoice totals; create a calendar event at 9:45 tomorrow.
+H55|multi|ko|release,invoice|출시된 변경 사항의 릴리스 노트를 작성하고 청구서 금액을 합산해 줘.
+H56|multi|ja|save,glossary|セーブデータを移行し、用語集を翻訳してください。
+H57|multi|mixed|effect,calendar|Check the skill effect_id column. 일정표에 금요일 14시 회의 입력.
+H58|multi|mixed|release,save|配信された版のリリースノートを作成して。Convert the save file to the latest schema.
+H59|multi|en|effect,invoice,save|Audit effect_id references, sum all invoiced amounts, and upgrade the save file schema.
+H60|multi|en|glossary,calendar,release|Localize the glossary; add an agenda appointment at noon; prepare the delivered build's changelog.
+H61|over_cap|en|effect,calendar,invoice,save|Validate skill effect_id, add a timed calendar event, calculate the invoice total and migrate the save file.
+H62|over_cap|ko|glossary,calendar,release,invoice|용어집을 번역해 주고, 캘린더에 오후 세 시 일정을 넣고, 릴리스 노트를 작성해. 청구서도 합산해 줘.
+H63|ambiguous|en|-|There is something about last month's invoice I wanted to mention.
+H64|ambiguous|ko|-|용어집 관련해서 얘기 좀 할래?
+H65|ambiguous|ja|-|リリースノートの件ですが。
+H66|ambiguous|en|-|My game has a save file.
+H67|cross_scope|en|invoice|Print the calendar illustration. Total the invoice.
+H68|cross_scope|en|glossary|The invoice paper looks yellow. Translate the glossary into Arabic.
+H69|cross_scope|ko|effect|용어집 색상은 그대로 두고, 스킬의 효과 ID 값은 검사해.
+H70|cross_scope|ja|save|請求書の写真を撮って。セーブデータを新形式に変換して。
+H71|cross_scope|en|calendar|I already sent the release notes. Add the calendar event for 18:00.
+H72|cross_scope|en|release|The game's save file is huge. Draft release notes for this delivered update.

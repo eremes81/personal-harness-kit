@@ -1,0 +1,6 @@
+- invoice_check: reconcile/check invoice line subtotal, tax, final total; report arithmetic discrepancy without inventing values.
+- access_review: audit/approve/revoke access permission, least privilege and approval boundary; not mere navigation or visual mock.
+- dependency_upgrade: plan/review/perform dependency package version upgrade, changelog and lockfile/testing; not just mention a library.
+- localization_export: translate/localize UI strings or export localized UI strings, preserve placeholders/IDs; not design a language icon or discuss localization.
+- incident_summary: prepare incident status/report/handoff timeline from events, clearly mark unknowns; not fictional story or generic incident question.
+- dataset_nulls: inspect/clean data nulls/blank/missing values, distinguish zero from missing; not arithmetic zero alone or typography.
