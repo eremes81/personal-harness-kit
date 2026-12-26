@@ -7,6 +7,7 @@
     "max_atom_body": 6000,
     "case_insensitive": true,
     "log_enabled": true,
+    "log_prompt_chars": 0,
     "default_role": "worker",
     "max_total_chars": 9000,
     "overflow_head_chars": 1000,

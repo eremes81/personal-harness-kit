@@ -1,0 +1,50 @@
+[
+ {
+  "id": "late_fee",
+  "regex": "연체료|반납 연체|late fee|overdue|延滞料",
+  "description": "연체료를 계산 · 감면 · 안내할 때의 기준(하루 금액, 상한, 면제 조건)",
+  "body": "하루 100원, 권당 상한 3,000원. 미성년자는 면제한다. 안내문에는 납부 방법을 함께 적는다."
+ },
+ {
+  "id": "book_discard",
+  "regex": "폐기|제적|discard|weed|除籍",
+  "description": "장서를 폐기하거나 제적할 후보를 고르고 목록을 만드는 절차",
+  "body": "5년 동안 대출이 없고 다른 소장본이 있는 책만 후보로 올린다. 향토 자료는 제외한다."
+ },
+ {
+  "id": "event_booking",
+  "regex": "강연|행사 신청|event booking|room reservation|イベント予約",
+  "description": "도서관 행사 · 강연과 공간 예약을 접수 · 배정 · 취소하는 규칙",
+  "body": "정원의 10%까지 대기자를 받는다. 취소는 행사 이틀 전까지 받는다."
+ },
+ {
+  "id": "patron_privacy",
+  "regex": "개인정보|대출 기록|privacy|borrowing history|貸出履歴",
+  "description": "이용자 정보와 대출 기록을 조회 · 제공 · 삭제해 달라는 요청을 다룰 때의 기준",
+  "body": "본인 확인 없이는 가족에게도 대출 기록을 알려 주지 않는다. 수사기관 요청은 관장에게 넘긴다."
+ },
+ {
+  "id": "interlibrary_loan",
+  "regex": "상호대차|interlibrary|相互貸借",
+  "description": "우리 도서관에 없는 책을 다른 도서관에서 빌려 오거나 빌려주는 절차",
+  "body": "한 사람이 세 권까지 신청한다. 배송비는 이용자가 낸다. 참고 자료는 보내지 않는다."
+ },
+ {
+  "id": "lost_item",
+  "regex": "분실|파손|변상|lost book|damaged|弁償",
+  "description": "책을 잃어버리거나 망가뜨렸을 때 변상 방법과 금액을 정하는 기준",
+  "body": "같은 책으로 변상하는 것이 먼저이고, 절판이면 정가의 1.5배를 받는다."
+ },
+ {
+  "id": "volunteer_shift",
+  "regex": "자원봉사|봉사자|volunteer|ボランティア",
+  "description": "자원봉사자 근무표를 짜고 바꾸고 활동 시간을 인정하는 규칙",
+  "body": "한 번에 네 시간까지 배정한다. 청소년은 저녁 6시 이후에 배정하지 않는다."
+ },
+ {
+  "id": "purchase_request",
+  "regex": "희망도서|구입 신청|purchase request|購入希望",
+  "description": "이용자가 사 달라고 신청한 책을 심사하고 결과를 알리는 기준",
+  "body": "5만 원이 넘는 책과 수험서는 사지 않는다. 결과는 2주 안에 알린다."
+ }
+]

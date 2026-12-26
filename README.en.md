@@ -34,6 +34,8 @@ The public edition of the harness a game designer with 24 years in the industry 
 
 [Author-separated unseen-domain test: failure to generalize](benchmarks/rule_retrieval_v3/README.en.md). High scores on the earlier synthetic data did not transfer.
 
+[Rule menu: letting the model choose by description](benchmarks/rule_menu_v1/README.en.md). On 60 prompts from a new domain, recall rose from 39% to 100% (opt-in; Claude Code, AI-written prompts, eight rules). A smaller model also read rules it did not need. To turn it on, add `"rule_menu_chars": 2000` to `config` in `memory/_jit_manifest.json`.
+
 ---
 
 ## 🚀 5-minute quickstart: verify your first rule
@@ -126,7 +128,7 @@ flowchart LR
 - Standing rules use the regex `"."`. With `reinject_every` at 0 they are injected on every prompt; with a number (the sample list uses 20) an atom already injected in the same session is held back for that many prompts. The freed slot goes to the next atom by score, and everything is injected afresh after the conversation is compacted or cleared.
 - One injection carries **up to 9,000 characters** (`max_total_chars`). When the selected atoms do not fit, each first gets its opening 1,000 characters (`overflow_head_chars`) and the remaining room is filled in score order. A cut atom carries the path of its full file, and only an atom whose opening does not fit is listed as one line — name, description, path. Claude Code keeps only [the first 2,000 characters of hook context above 10,000 and moves the rest to a file](https://code.claude.com/docs/en/hooks). `tools/delivery_audit.py` counts the rules lost that way.
 - Prompts nobody typed, such as the notification that a background task finished, get no injection (`skip_machine_prompts`).
-- What was injected and when is logged in `.claude/hooks/_injection_log.txt` (not uploaded to the public repository).
+- What was injected and when is logged in `.claude/hooks/_injection_log.txt` (not uploaded to the public repository). It holds rule names, times and character counts, **not your prompt text**. v0.5.1 and earlier also stored the first 80 characters of each prompt, so delete the file if you do not need the old log.
 - If the input is empty or broken, it does nothing and exits quietly. It never blocks the session.
 </details>
 
@@ -416,6 +418,7 @@ python tools/build_manifest.py
 | `CLAUDE_MEMORY_PROJECT_KEY` | Memory folder name for a global install | — |
 | `CLAUDE_ROLE` | Session role (`memory/rnr.md`) | 단발 (one-off) |
 | `MEMORY_INJECT_ROLE` | Injection role (`worker` · `orchestrator`) | `worker` |
+| `HARNESS_INJECTION_LOG` | `off` turns the injection log off | on (without prompt text) |
 | `HUB_REPO` · `HUB_LABEL` | Memory repo path · name shown in the first line | Memory folder |
 | `CLAUDE_TRANSCRIPT_DIR` | Transcript folder the session digest reads | Auto-detected |
 | `HARNESS_DOCS_DIR` | Sets the documents folder directly | Opened folder → the kit's `docs/` |

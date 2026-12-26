@@ -120,7 +120,7 @@ flowchart LR
 - Quy tắc thường trực dùng regex `"."`. Khi `reinject_every` bằng 0, quy tắc được chèn ở mỗi lượt. Với giá trị mẫu 20, atom đã chèn sẽ được xét lại sau 20 lượt trong cùng phiên. Atom có điểm kế tiếp được dùng vào chỗ trống. Khi nén hoặc xóa hội thoại, lịch sử chèn được đặt lại.
 - Mỗi lần chèn tối đa 9.000 ký tự (`max_total_chars`). Nếu không đủ chỗ, lấy trước 1.000 ký tự đầu (`overflow_head_chars`) của mỗi atom rồi điền phần còn lại theo thứ tự điểm. Atom bị cắt có kèm đường dẫn đến tệp đầy đủ. Chỉ khi cả phần đầu cũng không vừa mới ghi tên, mô tả và đường dẫn trên một dòng. Claude Code [lưu đầu ra dài hơn 10.000 ký tự vào tệp và chỉ hiển thị 2.000 ký tự đầu](https://code.claude.com/docs/en/hooks). `tools/delivery_audit.py` đếm số quy tắc bị mất.
 - Thông báo tự động như khi tác vụ nền hoàn tất sẽ không kích hoạt chèn (`skip_machine_prompts`).
-- Việc gì được chèn và lúc nào được ghi trong `.claude/hooks/_injection_log.txt` (không tải lên kho công khai).
+- Việc gì được chèn và lúc nào được ghi trong `.claude/hooks/_injection_log.txt` (không tải lên kho công khai). Nhật ký chỉ có tên quy tắc, thời điểm và số ký tự, **không có nội dung yêu cầu của bạn**. Từ v0.5.1 trở về trước, 80 ký tự đầu của yêu cầu cũng được lưu; hãy xóa tệp này nếu không cần nhật ký cũ.
 - Nếu đầu vào rỗng hoặc hỏng, nó không làm gì và lặng lẽ thoát. Nó không bao giờ chặn phiên.
 </details>
 
@@ -379,6 +379,7 @@ python tools/build_manifest.py
 | `CLAUDE_MEMORY_PROJECT_KEY` | Tên thư mục bộ nhớ khi cài đặt toàn cục | — |
 | `CLAUDE_ROLE` | Vai trò phiên (`memory/rnr.md`) | 단발 (một lần) |
 | `MEMORY_INJECT_ROLE` | Vai trò chèn (`worker` · `orchestrator`) | `worker` |
+| `HARNESS_INJECTION_LOG` | `off` tắt nhật ký chèn | bật (không kèm nội dung yêu cầu) |
 | `HUB_REPO` · `HUB_LABEL` | Đường dẫn kho bộ nhớ · tên hiện ở dòng đầu | Thư mục bộ nhớ |
 | `CLAUDE_TRANSCRIPT_DIR` | Thư mục bản ghi hội thoại mà bản tóm tắt phiên đọc | Tự phát hiện |
 | `HARNESS_DOCS_DIR` | Chỉ định trực tiếp thư mục tài liệu | Thư mục đang mở → `docs/` của kit |
