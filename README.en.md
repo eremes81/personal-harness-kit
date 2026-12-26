@@ -359,7 +359,7 @@ Pass the returned `manifest_sha256` using `--manifest-sha256` to reject a change
 
 </details>
 
-Minimum-version compatibility: Linux Python 3.8.20 passed all 48 kit checks, 40 diagnostics/backup/catalog tests and 8 retrieval regressions; Python 3.12.16 passed the same set. Remote CI outcomes on each OS must be verified separately.
+On Linux, Python 3.8.20 and 3.12.16 passed the 48 kit checks, 40 diagnostics, backup and catalog tests, and 8 retrieval regressions available at `d6566c3`. By `d991250`, `tests/` contained 46 tests including client probes. Check the latest CI run for results on each OS.
 
 ### 2) Make it yours
 
