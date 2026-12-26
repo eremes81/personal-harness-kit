@@ -98,7 +98,7 @@ def split_doc(text: str) -> tuple[str | None, str]:
 
 
 def _without_comment(value: str) -> str:
-    """따옴표 밖에서 공백 뒤에 오는 # 부터 주석으로 본다."""
+    """따옴표 밖에서 앞뒤에 공백이 있는 # 부터 주석으로 본다."""
     quote = ""
     escaped = False
     for i, ch in enumerate(value):
@@ -108,10 +108,13 @@ def _without_comment(value: str) -> str:
             if ch == "\\" and quote == '"':
                 escaped = True
             elif ch == quote:
-                quote = ""
+                if quote == "'" and value.startswith("''", i):
+                    escaped = True
+                else:
+                    quote = ""
         elif ch in "\"'" and (not i or value[i - 1].isspace() or value[i - 1] in "[{,:"):
             quote = ch
-        elif ch == "#" and i and value[i - 1].isspace():
+        elif ch == "#" and i and value[i - 1].isspace() and value[i + 1:i + 2].isspace():
             return value[:i].rstrip()
     return value
 

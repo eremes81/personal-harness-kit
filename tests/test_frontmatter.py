@@ -20,3 +20,10 @@ class CommentTests(unittest.TestCase):
             'c: "x\\" # literal" # note\nd: don\'t # note\n---\n')
         self.assertEqual(data, {"a": "a # b", "b": ["a # b", "C#"],
                                 "c": 'x\\" # literal', "d": "don't"})
+
+    def test_hash_suffixes_and_doubled_single_quotes(self):
+        data = frontmatter.parse(
+            "---\ndescription: PR #12 대응\nt: 색 #fff\nr: 'it''s # x' # note\n"
+            "n: PR #12 # note\nq: \"a # b\" # note\n---\n")
+        self.assertEqual(data, {"description": "PR #12 대응", "t": "색 #fff",
+                                "r": "it''s # x", "n": "PR #12", "q": "a # b"})
