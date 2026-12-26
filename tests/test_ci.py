@@ -11,3 +11,7 @@ class WorkflowTests(unittest.TestCase):
             steps = [line.strip() for line in workflow.splitlines() if suite in line]
             self.assertEqual(len(steps), 1)
             self.assertTrue(steps[0].startswith("run: python -m unittest "), steps)
+
+    def test_checksum_manifests_force_lf(self):
+        rules = (ROOT / ".gitattributes").read_text(encoding="utf-8").splitlines()
+        self.assertIn("*.sha256 text eol=lf", rules)
