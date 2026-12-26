@@ -121,7 +121,9 @@ flowchart LR
 
 - `memory/_jit_manifest.json` 의 atom 마다 정규식(`regex`)과 점수(`score`)가 있습니다. 프롬프트에 정규식이 맞는 atom 을 점수 순으로 **최대 3개**(`max_matches`) 골라, 본문을 **6천 자까지**(`max_atom_body`) 대화에 붙입니다.
 - 역할별 점수(`scores: {orchestrator, worker}`)를 두면 `MEMORY_INJECT_ROLE` 에 따라 다르게 고릅니다. 점수가 0 이하인 역할에서는 넣지 않습니다.
-- 상시 규칙은 정규식 `"."` 으로 항상 넣습니다.
+- 상시 규칙은 정규식 `"."` 으로 둡니다. `reinject_every` 가 0 이면 프롬프트마다 넣고, 숫자를 주면(예시 목록은 20) 같은 세션에서 이미 넣은 atom 은 그 수만큼의 프롬프트 동안 다시 넣지 않습니다. 빈 자리는 다음 점수의 atom 이 쓰고, 대화가 압축되거나 비워지면 처음부터 다시 넣습니다.
+- 한 번에 내보내는 양은 **9천 자까지**(`max_total_chars`)입니다. 넘치면 고른 atom 모두에게 앞부분 1천 자(`overflow_head_chars`)를 먼저 주고 남는 자리를 점수 순으로 채웁니다. 잘린 atom 에는 전체 파일 경로를 붙이고, 앞부분조차 못 싣는 atom 만 이름 · 설명 · 경로 한 줄로 싣습니다. Claude Code 는 훅 하나가 넣는 문맥이 10,000자를 넘으면 [앞 2,000자만 남기고 나머지를 파일로 뺍니다](https://code.claude.com/docs/en/hooks). 그렇게 사라진 규칙은 `tools/delivery_audit.py` 로 셉니다.
+- 백그라운드 작업이 끝났다는 알림처럼 사람이 치지 않은 프롬프트에는 넣지 않습니다(`skip_machine_prompts`).
 - 무엇이 언제 주입됐는지는 `.claude/hooks/_injection_log.txt` 에 남습니다(공개 저장소에는 올리지 않음).
 - 입력이 비었거나 깨져 있으면 아무것도 하지 않고 조용히 끝납니다. 세션을 막지 않습니다.
 </details>
@@ -189,9 +191,10 @@ flowchart LR
 | `new_atom.py` | 새 atom 을 머리말 틀에 맞춰 만들고 `MEMORY.md` 색인에 한 줄 추가 · `--team` 이면 팀 메모리에 |
 | `build_manifest.py` | atom 머리말의 `jit:` 블록으로 주입 목록(`_jit_manifest.json`)을 다시 만들기 · `--check` 로 어긋남 확인 |
 | `lint_frontmatter.py` | 머리말 검사 — 필수 필드 · 허용 값 · 이름 = 파일명 · 정규식 · `related` 링크 · 회고 파일 이름 |
-| `jit_check.py` | 주입 목록 점검 — 깨진 경로 · 미등록 atom · 정규식 · 색인 누락 · 본문 길이 · 상시 규칙 자리 |
+| `jit_check.py` | 주입 목록 점검 — 깨진 경로 · 미등록 atom · 정규식 · 색인 누락 · 본문 길이 · 상시 규칙 자리 · 한 번에 나가는 양(도구 상한 10,000자) · 낱말 속에 걸리는 짧은 조건 |
 | `atom_autoscore.py` | 회고에 다시 나온 횟수 · 최근성 · 수동 가중치 · 신규 보호 · 노후 감쇠로 atom 점수 다시 매기기 |
 | `rule_report.py` | 규칙마다 주입 횟수 · 넣은 글의 양 · 한 번도 안 들어간 규칙 · 다시 볼 날짜(`review_after`)가 된 규칙 · 충돌 후보 보고 (읽기 전용) |
+| `delivery_audit.py` | 고른 규칙이 AI 에게 실제로 닿았는지 Claude Code 세션 기록에서 세기 — 도구 상한을 넘어 미리보기로 바뀐 주입 · atom 별 전달률 · 시간 초과로 끊기는 세션 시작 훅 (읽기 전용, 이름과 횟수만 출력) |
 | `extract_session_digest.py` | 그날 대화 기록과 회고 수신함을 한 장으로 요약(일간 회고 재료) |
 | `retro_inbox.py` | 대화 밖에서 한 일 · 결정을 회고 수신함에 한 줄 넣기 |
 | `sync_agent_docs.py` | `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` 사본 동기화(+ 스킬 목록) |

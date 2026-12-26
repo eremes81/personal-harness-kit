@@ -121,7 +121,9 @@ flowchart LR
 
 - Each atom in `memory/_jit_manifest.json` has a regex (`regex`) and a score (`score`). It picks **up to 3** atoms (`max_matches`) whose regex matches the prompt, in score order, and attaches their bodies to the conversation **up to 6,000 characters** (`max_atom_body`).
 - If you give per-role scores (`scores: {orchestrator, worker}`), it picks differently depending on `MEMORY_INJECT_ROLE`. In a role where the score is 0 or below, the atom is not injected.
-- Standing rules use the regex `"."` so they are always injected.
+- Standing rules use the regex `"."`. With `reinject_every` at 0 they are injected on every prompt; with a number (the sample list uses 20) an atom already injected in the same session is held back for that many prompts. The freed slot goes to the next atom by score, and everything is injected afresh after the conversation is compacted or cleared.
+- One injection carries **up to 9,000 characters** (`max_total_chars`). When the selected atoms do not fit, each first gets its opening 1,000 characters (`overflow_head_chars`) and the remaining room is filled in score order. A cut atom carries the path of its full file, and only an atom whose opening does not fit is listed as one line — name, description, path. Claude Code keeps only [the first 2,000 characters of hook context above 10,000 and moves the rest to a file](https://code.claude.com/docs/en/hooks). `tools/delivery_audit.py` counts the rules lost that way.
+- Prompts nobody typed, such as the notification that a background task finished, get no injection (`skip_machine_prompts`).
 - What was injected and when is logged in `.claude/hooks/_injection_log.txt` (not uploaded to the public repository).
 - If the input is empty or broken, it does nothing and exits quietly. It never blocks the session.
 </details>
@@ -189,9 +191,10 @@ flowchart LR
 | `new_atom.py` | Creates a new atom from the frontmatter template and adds one line to the `MEMORY.md` index · with `--team`, in team memory |
 | `build_manifest.py` | Rebuilds the injection list (`_jit_manifest.json`) from the `jit:` block in each atom's frontmatter · `--check` reports mismatches |
 | `lint_frontmatter.py` | Frontmatter lint — required fields · allowed values · name = file name · regexes · `related` links · retro file names |
-| `jit_check.py` | Injection list check — broken paths · unregistered atoms · regexes · missing index entries · body length · standing-rule slot |
+| `jit_check.py` | Injection list check — broken paths · unregistered atoms · regexes · missing index entries · body length · standing-rule slot · size of one injection (client cap 10,000 characters) · short conditions that match inside other words |
 | `atom_autoscore.py` | Re-scores atoms by how often they reappear in retros · recency · manual weight · new-atom protection · aging decay |
 | `rule_report.py` | Reports how often each rule was injected · how much text it added · rules never injected · rules past their review date (`review_after`) · conflict candidates (read-only) |
+| `delivery_audit.py` | Counts, from Claude Code session records, whether selected rules reached the AI — injections replaced by a preview above the client cap · delivery rate per atom · session-start hooks cut off by their timeout (read-only, prints names and counts only) |
 | `extract_session_digest.py` | Summarizes the day's transcript and the retro inbox on one page (material for the daily retro) |
 | `retro_inbox.py` | Adds one line to the retro inbox for work · decisions done outside the conversation |
 | `sync_agent_docs.py` | Syncs `CLAUDE.md` → `AGENTS.md` · `GEMINI.md` copies (+ skill list) |

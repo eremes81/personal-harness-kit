@@ -66,6 +66,7 @@ def env_for(home: Path) -> dict:
            if not k.startswith(("HARNESS_", "HUB_", "CLAUDE_", "GEMINI_", "MEMORY_INJECT", "PYTHONUTF8", "PYTHONIOENCODING"))}
     env["USERPROFILE"] = env["HOME"] = str(home)       # Path.home() 이 임시 폴더를 보게
     env["HARNESS_INJECTION_LOG"] = "off"               # 시험 주입이 사용자의 주입 기록에 섞이지 않게
+    env["HARNESS_INJECT_STATE"] = "off"                # 같은 입력을 되풀이해 넣으므로 「이미 넣은 atom 건너뛰기」는 끈다
     return env
 
 

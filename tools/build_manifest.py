@@ -33,7 +33,8 @@ if sys.platform == "win32":
         pass
 
 DEFAULT_CONFIG = {"max_matches": 3, "max_atom_body": 6000, "case_insensitive": True,
-                  "log_enabled": True, "default_role": "worker"}
+                  "log_enabled": True, "default_role": "worker",
+                  "max_total_chars": 9000, "skip_machine_prompts": True, "reinject_every": 20}
 
 
 def keywords_to_regex(words) -> str:

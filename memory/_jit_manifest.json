@@ -8,6 +8,11 @@
     "case_insensitive": true,
     "log_enabled": true,
     "default_role": "worker",
+    "max_total_chars": 9000,
+    "overflow_head_chars": 1000,
+    "skip_machine_prompts": true,
+    "reinject_every": 20,
+    "_delivery": "max_total_chars = 한 번에 내보내는 글자 수 상한. Claude Code 는 훅 문맥이 10,000자를 넘으면 앞 2,000자만 남긴다. overflow_head_chars = 상한을 넘칠 때 atom 마다 먼저 보장하는 앞부분(남는 자리는 점수 순). skip_machine_prompts = 백그라운드 작업 알림에는 넣지 않는다. reinject_every = 같은 세션에서 이미 넣은 atom 을 다시 넣기까지의 프롬프트 수(0 이면 프롬프트마다 넣는다).",
     "_role_schema": "atom 마다 scores{orchestrator,worker} 를 두면 역할별 점수로 정렬해 주입한다. scores 가 없으면 score 하나를 쓴다. 훅의 기본 역할은 default_role(worker)이고 환경변수 MEMORY_INJECT_ROLE 로 바꾼다. 역할 점수가 0 이하인 atom 은 그 역할에서 주입하지 않는다."
   },
   "_autoscored": "2026-01-05",
