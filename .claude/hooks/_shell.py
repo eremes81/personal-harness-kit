@@ -8,6 +8,7 @@
   - 나눈 명령에서 git · svn 호출을 찾아 (작업 폴더, 하위 명령, 인자)로 돌려준다. cd · git -C 를 따라간다.
   - Claude Code PreToolUse 결정(ask · deny)을 stdout JSON 으로 낸다.
 안 보는 것: 변수 · 명령 치환($VAR, $(…))의 실제 값, 다른 프로그램(python 등) 안에서 부르는 git, 별칭(alias).
+  xargs 는 Bash 의 옵션 없는 xargs git … -- 경로 전달만 본다. 옵션·치환식·입력 스트림은 해석하지 않는다.
   변수로 조립한 명령, 따옴표 안의 명령 치환, 복잡한 중첩·이스케이프, 스크립트 파일 본문과 지원하지 않는 실행기 옵션은 풀지 않는다.
 """
 from __future__ import annotations
@@ -219,6 +220,9 @@ def calls(cmd: str, cwd: str, powershell: bool = False):
             if target and "$" not in target:
                 cwd = resolve(cwd, target)
             continue
+        if not powershell and prog == "xargs" and rest[:1] == ["git"] and "--" in rest:
+            # 입력으로 붙는 경로를 알 수 없으므로 동적 대상 하나로 표시한다.
+            prog, rest = "git", [*rest[1:], "$XARGS"]
         if prog == "git":
             gcwd, k = cwd, 0
             while k < len(rest) and rest[k].startswith("-"):

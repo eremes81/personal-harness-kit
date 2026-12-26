@@ -138,3 +138,11 @@ class WrapperTests(unittest.TestCase):
                     "time -p printf 'git checkout -- .'"):
             with self.subTest(cmd=cmd):
                 self.assertIsNone(self.decide(cmd, "Bash"))
+
+    def test_xargs_appended_paths_are_dynamic(self):
+        cmd = "git diff --name-only | xargs git checkout --"
+        self.assertEqual(self.decide(cmd, "Bash"), "ask")
+        self.assertEqual(self.decide(cmd, "Bash", dirty=False), "ask")
+        self.assertIsNone(self.decide("xargs echo git checkout --", "Bash"))
+        self.assertIsNone(self.decide("xargs git restore --staged --", "Bash"))
+        self.assertIsNone(self.decide("xargs git clean -nfd --", "Bash"))
