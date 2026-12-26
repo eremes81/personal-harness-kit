@@ -35,7 +35,7 @@ class WrapperTests(unittest.TestCase):
         sh = guard.sh
         payload = {"tool_name": tool, "tool_input": {"command": cmd}}
         def status(cwd, paths):
-            return [(" M", "a.txt")] if dirty and paths in ([], ["."], ["a.txt"], ["b.txt"]) else []
+            return [(" M", "a.txt")] if dirty and paths in ([], ["."], ["a.txt"], ["b.txt"], ["sub/b.txt"]) else []
 
         def dry_run(args, cwd):
             self.assertIn("-n", args)
@@ -60,3 +60,66 @@ class WrapperTests(unittest.TestCase):
             for cmd in commands:
                 with self.subTest(cmd=cmd):
                     self.assertIsNone(self.decide(cmd, tool))
+
+    bash_substitutions = [
+        "git checkout $(git rev-parse HEAD) -- a.txt",
+        "git checkout `git rev-parse HEAD` -- a.txt",
+        "git restore --source=$(git rev-parse HEAD) a.txt",
+        "git restore -s $(git rev-parse HEAD) -- a.txt",
+        "git checkout $(git merge-base HEAD HEAD) -- sub/b.txt && echo ok",
+        "git reset $(git rev-parse HEAD) --hard",
+        "git -C $(pwd) reset --hard",
+    ]
+    ps_substitutions = [
+        "git checkout (git rev-parse HEAD) -- a.txt",
+        "git checkout $(git rev-parse HEAD) -- a.txt",
+        "git restore --source (git rev-parse HEAD) a.txt",
+    ]
+    safe_bash_substitutions = [
+        "git log $(git merge-base HEAD HEAD)..HEAD -- a.txt",
+        "git diff $(git rev-parse HEAD) -- a.txt > out.txt",
+        "echo $(git status --short) -- a.txt",
+        "git checkout $(git branch --show-current)",
+        "arr=(a b c); echo ${arr[0]}; git status",
+        "f() { git status; }; f",
+    ]
+    safe_ps_substitutions = [
+        "$h = @{ a = 1 }; git status",
+        "Get-ChildItem | ForEach-Object { git log -- $_.Name }",
+    ]
+
+    def test_substitutions_preserve_outer_targets(self):
+        for tool, commands in (("Bash", self.bash_substitutions), ("PowerShell", self.ps_substitutions)):
+            for cmd in commands:
+                with self.subTest(cmd=cmd):
+                    self.assertEqual(self.decide(cmd, tool), "ask")
+                    if " -C " not in cmd:
+                        self.assertIsNone(self.decide(cmd, tool, dirty=False))
+
+    def test_safe_substitutions_and_groups(self):
+        for tool, commands in (("Bash", self.safe_bash_substitutions),
+                               ("PowerShell", self.safe_ps_substitutions)):
+            for cmd in commands:
+                with self.subTest(cmd=cmd):
+                    self.assertIsNone(self.decide(cmd, tool))
+
+    def test_substitution_scope_and_arguments(self):
+        cwd = os.getcwd()
+        cmd = "git restore --source=$(cd sub && git rev-parse HEAD) -- a.txt && git status"
+        inner, outer, after = guard.sh.calls(cmd, cwd)
+        self.assertEqual(inner, (os.path.join(cwd, "sub"), "git", "rev-parse", ["HEAD"]))
+        self.assertEqual(outer[:3], (cwd, "git", "restore"))
+        self.assertEqual(len(outer[3]), 3)
+        self.assertTrue(outer[3][0].startswith("--source="))
+        self.assertTrue(guard.sh.has_dynamic(outer[3][:1]))
+        self.assertEqual(outer[3][1:], ["--", "a.txt"])
+        self.assertEqual(after, (cwd, "git", "status", []))
+        self.assertEqual(self.decide("echo $(git reset --hard) done", "Bash"), "ask")
+        self.assertEqual(self.decide("Write-Output (git reset --hard) done", "PowerShell"), "ask")
+        self.assertEqual(self.decide("git checkout -- (git diff --name-only)", "PowerShell"), "ask")
+        self.assertEqual(self.decide("git -C $(git rev-parse --show-toplevel) checkout -- .", "Bash"), "ask")
+        self.assertIsNone(self.decide("git -C $(pwd) status", "Bash"))
+        self.assertIsNone(self.decide("git -C $(pwd) clean -nfd", "Bash"))
+        self.assertIsNone(self.decide("git reset $(git rev-parse HEAD) --soft", "Bash"))
+        self.assertEqual(self.decide("git -C $(pwd) clean -fd", "Bash"), "ask")
+        self.assertEqual(self.decide("git -C $(pwd) stash clear", "Bash"), "ask")

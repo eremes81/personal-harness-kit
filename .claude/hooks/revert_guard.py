@@ -36,7 +36,7 @@ NAME = "revert_guard"
 MAX_SHOW = 15
 
 
-def checkout_paths(gcwd: str, args: list[str]):
+def checkout_paths(gcwd: str | None, args: list[str]):
     """git checkout 이 작업 트리를 덮어쓰는 경로. None = 덮어쓰지 않음, [] = 저장소 전체."""
     if "--" in args:
         return args[args.index("--") + 1:] or None
@@ -44,7 +44,7 @@ def checkout_paths(gcwd: str, args: list[str]):
     plain = [a for a in args if not a.startswith("-")]
     if flags & {"-b", "-B", "--orphan"}:
         return [] if flags & {"-f", "--force"} else None
-    paths = [a for a in plain if a == "." or os.path.exists(sh.resolve(gcwd, a))]
+    paths = [a for a in plain if a == "." or gcwd is None or os.path.exists(sh.resolve(gcwd, a))]
     if paths:
         return paths
     return [] if flags & {"-f", "--force"} else None
@@ -69,10 +69,13 @@ def restore_paths(args: list[str]):
     return out or None
 
 
-def judge_git(gcwd: str, sub: str, args: list[str]) -> tuple[str, list[str]] | None:
+def judge_git(gcwd: str | None, sub: str, args: list[str]) -> tuple[str, list[str]] | None:
     """(무엇을, 지워질 목록) 또는 None(지울 것 없음). 목록이 ['?…'] 이면 풀지 못한 것."""
     flags = sh.flag_set(args)
+    unknown_dir = ["?git -C 작업 폴더가 동적이라 변경 상태를 확인할 수 없습니다"]
     if sub == "stash" and args and args[0] in ("drop", "clear"):
+        if gcwd is None:
+            return f"git stash {args[0]}", unknown_dir
         rc, out = sh.run(["git", "-C", gcwd, "stash", "list"], gcwd)
         lines = out.strip().splitlines() if rc == 0 else []
         if args[0] == "drop":
@@ -82,6 +85,8 @@ def judge_git(gcwd: str, sub: str, args: list[str]) -> tuple[str, list[str]] | N
     if sub == "clean":
         if flags & {"-n", "--dry-run"} or not flags & {"-f", "--force"}:
             return None
+        if gcwd is None:
+            return "git clean", unknown_dir
         extra = [f for f in ("-d", "-x", "-X") if f in flags]
         paths = [a for a in args if a != "--" and not a.startswith("-")]
         if sh.has_dynamic(paths):
@@ -105,6 +110,8 @@ def judge_git(gcwd: str, sub: str, args: list[str]) -> tuple[str, list[str]] | N
         return None
     if paths is None:
         return None
+    if gcwd is None:
+        return what, unknown_dir
     if sh.has_dynamic(paths):
         return what, ["?대상에 변수 · 명령 치환이 있어 무엇이 지워질지 미리 못 봤습니다"]
     rows = sh.porcelain(gcwd, paths)

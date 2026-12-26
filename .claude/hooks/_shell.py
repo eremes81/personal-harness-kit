@@ -4,6 +4,7 @@
 무엇을 하나
   - 명령 글에서 heredoc 본문을 걷어 내고(본문 속 「git restore」 글자는 명령이 아니다),
     따옴표 밖의 ; && || | & 줄바꿈으로 명령을 나눈 뒤 낱말로 자른다(커밋 메시지 속 글자도 명령이 아니다).
+  - 명령 치환 안쪽도 검사하고 바깥 명령에는 치환값을 한 낱말로 남긴다.
   - 나눈 명령에서 git · svn 호출을 찾아 (작업 폴더, 하위 명령, 인자)로 돌려준다. cd · git -C 를 따라간다.
   - Claude Code PreToolUse 결정(ask · deny)을 stdout JSON 으로 낸다.
 안 보는 것: 변수 · 명령 치환($VAR, $(…))의 실제 값, 다른 프로그램(python 등) 안에서 부르는 git, 별칭(alias).
@@ -69,7 +70,7 @@ def split_commands(cmd: str, powershell: bool = False) -> list[list[str]]:
     """따옴표 밖의 구분자로 나눈 명령마다 낱말 목록."""
     cmd = strip_heredocs(cmd)
     segs, buf, quote, i = [], [], "", 0
-    backtick = False
+    groups = []  # 닫는 기호와 치환이 끝나면 이어 쓸 바깥 명령
     esc = "`" if powershell else "\\"
     while i < len(cmd):
         c = cmd[i]
@@ -89,13 +90,29 @@ def split_commands(cmd: str, powershell: bool = False) -> list[list[str]]:
             buf += [c, cmd[i + 1]]
             i += 2
             continue
-        elif not powershell and c == "`":
-            # 역따옴표 안의 명령도 별도 작업 폴더에서 검사한다.
-            if not backtick:
-                buf.append("$")  # 치환 결과를 경로로 쓰면 동적 대상으로 남긴다.
-            segs.extend(["".join(buf), ")" if backtick else "("])
-            backtick = not backtick
-            buf = []
+        elif c in "()" or (powershell and c in "{}") or (not powershell and c == "`"):
+            if groups and groups[-1][0] == c:
+                _, outer = groups.pop()
+                segs.extend(["".join(buf), ")"])
+                buf = outer if outer is not None else []
+            elif c in "({`":
+                # $(…) · 역따옴표 · PowerShell 인자 (…): 안쪽을 별도로 검사한 뒤
+                # 원래 인자 위치에 동적 값 하나를 남긴다. --source= 같은 접두어도 보존한다.
+                dollar = c == "(" and bool(buf) and buf[-1] == "$"
+                if dollar:
+                    buf.pop()
+                if dollar or c == "`" or (powershell and c == "(" and "".join(buf).strip()):
+                    buf.append("$SUBSTITUTION")
+                    outer = buf
+                else:
+                    segs.append("".join(buf))
+                    outer = None
+                groups.append(({"(": ")", "{": "}", "`": "`"}[c], outer))
+                segs.append("(")
+                buf = []
+            else:
+                segs.append("".join(buf))
+                buf = []
             i += 1
             continue
         elif c in "<>" or ((c.isdigit() or (powershell and c == "*")) and (not buf or buf[-1].isspace())):
@@ -104,10 +121,8 @@ def split_commands(cmd: str, powershell: bool = False) -> list[list[str]]:
                 buf.append(" ")
                 i = redirect.end()
                 continue
-        elif c in ";|&\n()" or (powershell and c in "{}"):
+        elif c in ";|&\n":
             segs.append("".join(buf))
-            if c in "(){}":
-                segs.append("(" if c in "({" else ")")
             buf = []
             i += 1
             continue
@@ -168,6 +183,7 @@ def _unwrap(toks):
 
 def calls(cmd: str, cwd: str, powershell: bool = False):
     """(작업 폴더, 'git' | 'svn', 하위 명령, 인자 목록)을 차례로 낸다."""
+    # -C 의 대상이 동적이면 작업 폴더를 추측하지 않고 None 을 넘긴다.
     stack = []
     for toks in split_commands(cmd, powershell):
         if toks == ["("]:
@@ -204,7 +220,8 @@ def calls(cmd: str, cwd: str, powershell: bool = False):
             gcwd, k = cwd, 0
             while k < len(rest) and rest[k].startswith("-"):
                 if rest[k] == "-C" and k + 1 < len(rest):
-                    gcwd = resolve(gcwd, rest[k + 1])
+                    target = rest[k + 1]
+                    gcwd = None if gcwd is None or has_dynamic([target]) else resolve(gcwd, target)
                     k += 2
                     continue
                 k += 2 if rest[k] == "-c" else 1
