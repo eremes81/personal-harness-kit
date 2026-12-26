@@ -77,6 +77,17 @@ class HubSyncTests(unittest.TestCase):
         self.assertTrue((sub / "scratch").exists())
         self.assertEqual(self.run_hook()["unpushed"], "0")
 
+    def test_linked_worktree_uses_its_own_state(self):
+        parent_state = self.state
+        linked = self.work.parent / "linked"
+        self.git(self.work, "worktree", "add", "--detach", "-q", str(linked))
+        self.work = linked
+        self.env["HUB_REPO"] = str(linked)
+        self.state = Path(self.git(linked, "rev-parse", "--absolute-git-dir")) / "hub_state.json"
+        self.state.write_text("{}", encoding="utf-8")
+        self.assertIn("변경 없음", self.run_hook().get("last_result", ""))
+        self.assertEqual(json.loads(parent_state.read_text(encoding="utf-8")), {"last_push_ok": "previous"})
+
     def test_clean_remote_is_not_a_new_backup(self):
         self.assert_not_backed_up(self.run_hook(), "변경 없음")
 

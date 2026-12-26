@@ -227,6 +227,13 @@ def sync(mode, tag=""):
                 pass
 
 def main(mode):
+    global GITDIR, LOCK, STATE
+    if os.path.isfile(GITDIR):
+        result = git("rev-parse", "--absolute-git-dir")
+        if not result.returncode and result.stdout.strip():
+            GITDIR = result.stdout.rstrip("\r\n")
+            LOCK = os.path.join(GITDIR, "hub_sync.lock")
+            STATE = os.path.join(GITDIR, "hub_state.json")
     if not os.path.isdir(GITDIR):
         if mode == "start":
             _emit("[허브] ⚠ 메모리 폴더가 git 저장소가 아님 — 허브 동기화 꺼짐")
