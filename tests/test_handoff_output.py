@@ -1,0 +1,26 @@
+import json
+import os
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class HandoffOutputTests(unittest.TestCase):
+    def test_personal_gate_and_configured_team(self):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("COMPACT_HANDOFF_")}
+        for team in ("", "team-root"):
+            env["COMPACT_HANDOFF_TEAM_REPO"] = team
+            if not team:
+                del env["COMPACT_HANDOFF_TEAM_REPO"]
+            with patch.dict(os.environ, env, clear=True):
+                hook = runpy.run_path(str(ROOT / ".claude/hooks/compact_handoff.py"))
+                steps = hook["handoff_steps"]("session")
+                self.assertNotIn("<회사 저장소>", steps)
+                self.assertEqual("handoff_note.py" in steps, bool(team))
+                self.assertIn("done --session", steps)
