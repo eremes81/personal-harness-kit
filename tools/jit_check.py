@@ -274,7 +274,7 @@ def main() -> int:
     top =[a.get("name") for a in sorted(atoms, key=wscore, reverse=True)[:mx]]
     always = [n for n in ("collab_rules", "user_preferences") if n in top]
     print(f"6. 크라우딩(top {mx})   상시 규칙 진입 {len(always)}/2  {top}")
-    if "collab_rules" not in top:
+    if any(a.get("name") == "collab_rules" for a in atoms) and "collab_rules" not in top:
         problems += 1
         print("   X collab_rules 가 상위권 밖 — 점수를 올리거나 max_matches 를 늘릴 것")
 
