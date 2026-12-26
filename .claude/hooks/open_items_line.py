@@ -24,7 +24,9 @@ def memory_dir() -> Path:
     env = os.environ.get("HARNESS_MEMORY_DIR")
     if env:
         return Path(env).expanduser()
-    bases = [Path(__file__).resolve().parents[2]]
+    # 전역 설치에서는 tools/ 와 hooks/ 가 같은 폴더 아래에 있다.
+    root = Path(__file__).resolve().parents[1]
+    bases = [root if root == (Path.home() / ".claude").resolve() else root.parent]
     for var in ("CLAUDE_PROJECT_DIR", "GEMINI_PROJECT_DIR"):
         if os.environ.get(var):
             bases.append(Path(os.environ[var]))
