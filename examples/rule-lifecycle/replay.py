@@ -40,7 +40,9 @@ def replay(work: Path) -> None:
     hook = work / ".claude" / "hooks" / "inject_memory.py"
     hook.parent.mkdir(parents=True)
     shutil.copy2(ROOT / ".claude/hooks/inject_memory.py", hook)
-    env = dict(os.environ, HARNESS_MEMORY_DIR=str(memory), HOME=str(home),
+    # Drop inherited kit settings: build_manifest.py would also rewrite the team manifest they point to.
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("HARNESS_", "CLAUDE_", "GEMINI_"))}
+    env.update(HARNESS_MEMORY_DIR=str(memory), HARNESS_TEAM_DIR="off", HOME=str(home),
                USERPROFILE=str(home), MEMORY_INJECT_ROLE="worker",
                PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8")
     manifest = memory / "_jit_manifest.json"
